@@ -4,31 +4,21 @@ import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import {
-  listPeople,
-  deletePerson,
-  type PersonRow,
-} from "@/lib/people.functions";
+import { listPeople, deletePerson, type PersonRow } from "@/lib/people.functions";
 import { PersonForm } from "@/components/person-form";
 import { Button } from "@/components/ui-bits";
-
-function peopleQueryOptions(search: string, page: number) {
-  return {
-    queryKey: ["people", search, page],
-    queryFn: listPeople, // bound via useServerFn in the component
-  } as const;
-}
 
 export const Route = createFileRoute("/_authenticated/people")({
   validateSearch: (search: Record<string, unknown>) => ({
     q: typeof search.q === "string" ? search.q : "",
-    page: typeof search.page === "number" && search.page >= 1 ? Math.floor(search.page) : 1,
+    page:
+      typeof search.page === "number" && search.page >= 1 ? Math.floor(search.page) : 1,
   }),
   loader: async ({ context, search }) => {
-    const fetchPeople = context.fetchPeople;
     await context.queryClient.ensureQueryData({
       queryKey: ["people", search.q, search.page],
-      queryFn: () => fetchPeople({ data: { search: search.q, page: search.page - 1, pageSize: 25 } }),
+      queryFn: () =>
+        listPeople({ data: { search: search.q, page: search.page - 1, pageSize: 25 } }),
     });
   },
   errorComponent: () => (
@@ -54,7 +44,7 @@ export const Route = createFileRoute("/_authenticated/people")({
 
 function PeoplePage() {
   const routeSearch = Route.useSearch();
-  const navigate = Route.useNavigate();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const fetchPeople = useServerFn(listPeople);
   const removePerson = useServerFn(deletePerson);
@@ -73,12 +63,12 @@ function PeoplePage() {
   const totalPages = Math.max(1, Math.ceil(data.total / data.pageSize));
 
   function goToPage(page: number) {
-    navigate({ to: ".", search: { q: routeSearch.q, page }, replace: false });
+    navigate({ to: "/people", search: { q: routeSearch.q, page } });
   }
 
   function submitSearch(e: React.FormEvent) {
     e.preventDefault();
-    navigate({ to: ".", search: { q: searchInput, page: 1 } });
+    navigate({ to: "/people", search: { q: searchInput, page: 1 } });
   }
 
   async function handleDelete(id: string) {
@@ -114,7 +104,7 @@ function PeoplePage() {
         </Button>
       </div>
 
-      <form onSubmit={submitSearch} className="mt-6 flex gap-2">
+      <form onSubmit={submitSearch} className="mt-6 flex flex-wrap gap-2">
         <input
           className="field-input max-w-sm"
           placeholder="Search name, email, phone, or ID number…"
@@ -130,7 +120,7 @@ function PeoplePage() {
             type="button"
             onClick={() => {
               setSearchInput("");
-              navigate({ to: ".", search: { q: "", page: 1 } });
+              navigate({ to: "/people", search: { q: "", page: 1 } });
             }}
           >
             Clear
@@ -158,7 +148,10 @@ function PeoplePage() {
             </thead>
             <tbody>
               {data.rows.map((row: PersonRow) => (
-                <tr key={row.id} className="border-b border-border/70 last:border-0 hover:bg-muted/50">
+                <tr
+                  key={row.id}
+                  className="border-b border-border/70 last:border-0 hover:bg-muted/50"
+                >
                   <td className="px-4 py-3 font-medium">
                     <Link
                       to="/people/$id"
@@ -188,7 +181,11 @@ function PeoplePage() {
                       >
                         Edit
                       </Button>
-                      <Button variant="destructive" disabled={deleting} onClick={() => handleDelete(row.id)}>
+                      <Button
+                        variant="destructive"
+                        disabled={deleting}
+                        onClick={() => handleDelete(row.id)}
+                      >
                         Delete
                       </Button>
                     </div>
@@ -200,7 +197,7 @@ function PeoplePage() {
         )}
       </div>
 
-      <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
         <span>
           Page {data.page + 1} of {totalPages}
         </span>
@@ -218,11 +215,7 @@ function PeoplePage() {
         </div>
       </div>
 
-      <PersonForm
-        open={dialogOpen}
-        person={editing}
-        onClose={() => setDialogOpen(false)}
-      />
+      <PersonForm open={dialogOpen} person={editing} onClose={() => setDialogOpen(false)} />
     </div>
   );
 }

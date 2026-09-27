@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -16,10 +16,9 @@ import { Button } from "@/components/ui-bits";
 
 export const Route = createFileRoute("/_authenticated/people/$id")({
   loader: async ({ context, params }) => {
-    const fetchPerson = context.fetchPerson;
     await context.queryClient.ensureQueryData({
       queryKey: ["person", params.id],
-      queryFn: () => fetchPerson({ data: { id: params.id } }),
+      queryFn: () => getPerson({ data: { id: params.id } }),
     });
   },
   errorComponent: () => (
@@ -44,11 +43,26 @@ export const Route = createFileRoute("/_authenticated/people/$id")({
 });
 
 function formatBytes(bytes: number | null): string {
-  if (!bytes && bytes !== 0) return "";
+  if (bytes == null) return "";
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+type PersonDetail = {
+  id: string;
+  full_name: string;
+  email: string | null;
+  phone: string | null;
+  gender: string | null;
+  date_of_birth: string | null;
+  national_id: string | null;
+  address: string | null;
+  notes: string | null;
+  photo_path: string | null;
+  created_at: string;
+  updated_at: string;
+};
 
 function PersonDetailPage() {
   const { id } = Route.useParams();
@@ -64,19 +78,7 @@ function PersonDetailPage() {
     queryFn: () => fetchPerson({ data: { id } }),
   });
 
-  const person = data.person as Record<string, unknown> & {
-    full_name: string;
-    email: string | null;
-    phone: string | null;
-    gender: string | null;
-    date_of_birth: string | null;
-    national_id: string | null;
-    address: string | null;
-    notes: string | null;
-    photo_path: string | null;
-    created_at: string;
-    updated_at: string;
-  };
+  const person = data.person as PersonDetail;
   const files = data.files as PersonFileRow[];
 
   const [editOpen, setEditOpen] = useState(false);
@@ -98,7 +100,7 @@ function PersonDetailPage() {
             person_id: id,
             file_name: file.name,
             file_path: path,
-            mime_type: file.type || null,
+            mime_type: file.type || "",
             file_size: file.size,
           },
         });
@@ -109,9 +111,7 @@ function PersonDetailPage() {
       toast.error(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setUploading(false);
-      event_target_reset();
     }
-    function event_target_reset() {}
   }
 
   async function handleDownload(file: PersonFileRow) {
@@ -221,7 +221,10 @@ function PersonDetailPage() {
 
       <dl className="mt-8 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
         {rows.map(([label, value]) => (
-          <div key={label} className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr] sm:gap-4 sm:px-5">
+          <div
+            key={label}
+            className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr] sm:gap-4 sm:px-5"
+          >
             <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:pt-0.5">
               {label}
             </dt>
@@ -254,7 +257,7 @@ function PersonDetailPage() {
         ) : (
           <ul className="divide-y divide-border">
             {files.map((file) => (
-              <li key={file.id} className="flex items-center gap-3 px-4 py-3">
+              <li key={file.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-xs font-bold text-secondary-foreground">
                   {file.file_name.split(".").pop()?.slice(0, 3).toUpperCase() || "FILE"}
                 </span>
@@ -262,9 +265,7 @@ function PersonDetailPage() {
                   <p className="truncate text-sm font-medium">{file.file_name}</p>
                   <p className="text-xs text-muted-foreground">
                     {formatBytes(file.file_size)}
-                    {file.created_at
-                      ? ` · ${new Date(file.created_at).toLocaleDateString()}`
-                      : ""}
+                    {file.created_at ? ` · ${new Date(file.created_at).toLocaleDateString()}` : ""}
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -285,19 +286,27 @@ function PersonDetailPage() {
         )}
       </div>
 
-      <PersonForm open={editOpen} person={person as never} onClose={() => setEditOpen(false)} />
+      <PersonForm open={editOpen} person={person} onClose={() => setEditOpen(false)} />
     </div>
   );
 }
 
 function PhotoThumb({ path }: { path: string }) {
   const [url, setUrl] = useState<string | null>(null);
-  useState(() => {
-    supabase.storage.from("person-files").createSignedUrl(path, 3600).then(({ data }) => {
-      if (data?.signedUrl) setUrl(data.signedUrl);
-    });
-    return null;
-  });
+
+  useEffect(() => {
+    let active = true;
+    supabase.storage
+      .from("person-files")
+      .createSignedUrl(path, 3600)
+      .then(({ data }) => {
+        if (active && data?.signedUrl) setUrl(data.signedUrl);
+      });
+    return () => {
+      active = false;
+    };
+  }, [path]);
+
   if (!url) {
     return (
       <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary text-sm text-muted-foreground">
@@ -305,11 +314,5 @@ function PhotoThumb({ path }: { path: string }) {
       </span>
     );
   }
-  return (
-    <img
-      src={url}
-      alt="Person photo"
-      className="h-16 w-16 rounded-2xl object-cover"
-    />
-  );
+  return <img src={url} alt="Person photo" className="h-16 w-16 rounded-2xl object-cover" />;
 }
