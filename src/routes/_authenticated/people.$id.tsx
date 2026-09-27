@@ -1,0 +1,318 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  getPerson,
+  addPersonFile,
+  deletePersonFile,
+  updatePerson,
+  type PersonFileRow,
+} from "@/lib/people.functions";
+import { PersonForm } from "@/components/person-form";
+import { Button } from "@/components/ui-bits";
+
+export const Route = createFileRoute("/_authenticated/people/$id")({
+  loader: async ({ context, params }) => {
+    await context.queryClient.ensureQueryData({
+      queryKey: ["person", params.id],
+      queryFn: () => getPerson({ data: { id: params.id } }),
+    });
+  },
+  errorComponent: () => (
+    <div className="page-shell">
+      <p className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+        Could not load this record. It may have been deleted.
+      </p>
+    </div>
+  ),
+  notFoundComponent: () => (
+    <div className="page-shell">
+      <p className="text-sm text-muted-foreground">This record does not exist.</p>
+    </div>
+  ),
+  head: () => ({
+    meta: [
+      { title: "Person Details — People Registry" },
+      { name: "description", content: "Personal information and attached documents." },
+    ],
+  }),
+  component: PersonDetailPage,
+});
+
+function formatBytes(bytes: number | null): string {
+  if (bytes == null) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+type PersonDetail = {
+  id: string;
+  full_name: string;
+  email: string | null;
+  phone: string | null;
+  gender: string | null;
+  date_of_birth: string | null;
+  national_id: string | null;
+  address: string | null;
+  notes: string | null;
+  photo_path: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+function PersonDetailPage() {
+  const { id } = Route.useParams();
+  const navigate = useNavigate({ from: "/_authenticated/people/$id" });
+  const queryClient = useQueryClient();
+  const fetchPerson = useServerFn(getPerson);
+  const savePerson = useServerFn(updatePerson);
+  const recordFile = useServerFn(addPersonFile);
+  const removeFile = useServerFn(deletePersonFile);
+
+  const { data } = useSuspenseQuery({
+    queryKey: ["person", id],
+    queryFn: () => fetchPerson({ data: { id } }),
+  });
+
+  const person = data.person as PersonDetail;
+  const files = data.files as PersonFileRow[];
+
+  const [editOpen, setEditOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [removingFileId, setRemovingFileId] = useState<string | null>(null);
+
+  async function handleUpload(fileList: FileList | null) {
+    if (!fileList || fileList.length === 0) return;
+    setUploading(true);
+    try {
+      for (const file of Array.from(fileList)) {
+        const path = `${id}/${crypto.randomUUID()}-${file.name.replace(/[/\\]/g, "_")}`;
+        const { error: uploadError } = await supabase.storage
+          .from("person-files")
+          .upload(path, file);
+        if (uploadError) throw uploadError;
+        await recordFile({
+          data: {
+            person_id: id,
+            file_name: file.name,
+            file_path: path,
+            mime_type: file.type || "",
+            file_size: file.size,
+          },
+        });
+      }
+      await queryClient.invalidateQueries({ queryKey: ["person", id] });
+      toast.success("File(s) uploaded");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleDownload(file: PersonFileRow) {
+    const { data: signed } = await supabase.storage
+      .from("person-files")
+      .createSignedUrl(file.file_path, 300);
+    if (signed?.signedUrl) window.open(signed.signedUrl, "_blank");
+  }
+
+  async function handleDeleteFile(file: PersonFileRow) {
+    if (!window.confirm(`Remove "${file.file_name}"?`)) return;
+    setRemovingFileId(file.id);
+    try {
+      await removeFile({ data: { id: file.id } });
+      await queryClient.invalidateQueries({ queryKey: ["person", id] });
+      toast.success("File removed");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not remove the file");
+    } finally {
+      setRemovingFileId(null);
+    }
+  }
+
+  async function handlePhotoUpload(fileList: FileList | null) {
+    const file = fileList?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const path = `${id}/photo-${crypto.randomUUID()}-${file.name.replace(/[/\\]/g, "_")}`;
+      const { error: uploadError } = await supabase.storage
+        .from("person-files")
+        .upload(path, file);
+      if (uploadError) throw uploadError;
+      await savePerson({
+        data: {
+          id,
+          full_name: person.full_name,
+          email: person.email ?? "",
+          phone: person.phone ?? "",
+          gender: person.gender ?? "",
+          date_of_birth: person.date_of_birth ?? "",
+          national_id: person.national_id ?? "",
+          address: person.address ?? "",
+          notes: person.notes ?? "",
+          photo_path: path,
+        },
+      });
+      await queryClient.invalidateQueries({ queryKey: ["person", id] });
+      await queryClient.invalidateQueries({ queryKey: ["people"] });
+      toast.success("Photo updated");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  const rows: Array<[string, string | null]> = [
+    ["Email", person.email],
+    ["Phone", person.phone],
+    ["Gender", person.gender],
+    ["Date of birth", person.date_of_birth],
+    ["ID number", person.national_id],
+    ["Address", person.address],
+    ["Notes", person.notes],
+  ];
+
+  return (
+    <div className="page-shell">
+      <button
+        onClick={() => navigate({ to: "/people" })}
+        className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+      >
+        ← Back to registry
+      </button>
+
+      <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
+        <div className="flex items-center gap-4">
+          {person.photo_path ? (
+            <PhotoThumb path={person.photo_path} />
+          ) : (
+            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary text-xl font-bold text-secondary-foreground">
+              {person.full_name.slice(0, 2).toUpperCase()}
+            </span>
+          )}
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">{person.full_name}</h1>
+            <p className="text-sm text-muted-foreground">
+              Added {new Date(person.created_at).toLocaleDateString()}
+            </p>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <label className="cursor-pointer rounded-lg border border-input bg-card px-3 py-2 text-sm font-medium transition-colors hover:bg-secondary">
+            {uploading ? "Uploading…" : "Set photo"}
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              disabled={uploading}
+              onChange={(e) => handlePhotoUpload(e.target.files)}
+            />
+          </label>
+          <Button onClick={() => setEditOpen(true)}>Edit details</Button>
+        </div>
+      </div>
+
+      <dl className="mt-8 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+        {rows.map(([label, value]) => (
+          <div
+            key={label}
+            className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr] sm:gap-4 sm:px-5"
+          >
+            <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:pt-0.5">
+              {label}
+            </dt>
+            <dd className="whitespace-pre-wrap text-sm">
+              {value ? value : <span className="text-muted-foreground">Not set</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold tracking-tight">Documents</h2>
+        <label className="cursor-pointer rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+          {uploading ? "Uploading…" : "+ Upload files"}
+          <input
+            type="file"
+            multiple
+            className="hidden"
+            disabled={uploading}
+            onChange={(e) => handleUpload(e.target.files)}
+          />
+        </label>
+      </div>
+
+      <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
+        {files.length === 0 ? (
+          <p className="p-8 text-center text-sm text-muted-foreground">
+            No documents attached yet.
+          </p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {files.map((file) => (
+              <li key={file.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-xs font-bold text-secondary-foreground">
+                  {file.file_name.split(".").pop()?.slice(0, 3).toUpperCase() || "FILE"}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{file.file_name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {formatBytes(file.file_size)}
+                    {file.created_at ? ` · ${new Date(file.created_at).toLocaleDateString()}` : ""}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="outline" onClick={() => handleDownload(file)}>
+                    Download
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    disabled={removingFileId === file.id}
+                    onClick={() => handleDeleteFile(file)}
+                  >
+                    Remove
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <PersonForm open={editOpen} person={person} onClose={() => setEditOpen(false)} />
+    </div>
+  );
+}
+
+function PhotoThumb({ path }: { path: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    supabase.storage
+      .from("person-files")
+      .createSignedUrl(path, 3600)
+      .then(({ data }) => {
+        if (active && data?.signedUrl) setUrl(data.signedUrl);
+      });
+    return () => {
+      active = false;
+    };
+  }, [path]);
+
+  if (!url) {
+    return (
+      <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary text-sm text-muted-foreground">
+        …
+      </span>
+    );
+  }
+  return <img src={url} alt="Person photo" className="h-16 w-16 rounded-2xl object-cover" />;
+}
