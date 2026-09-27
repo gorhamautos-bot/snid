@@ -8,17 +8,23 @@ import { listPeople, deletePerson, type PersonRow } from "@/lib/people.functions
 import { PersonForm } from "@/components/person-form";
 import { Button } from "@/components/ui-bits";
 
+type PeopleSearch = { q?: string; page?: number };
+
 export const Route = createFileRoute("/_authenticated/people")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    q: typeof search.q === "string" ? search.q : "",
-    page:
-      typeof search.page === "number" && search.page >= 1 ? Math.floor(search.page) : 1,
-  }),
+  validateSearch: (search: Record<string, unknown>): PeopleSearch => {
+    const q = typeof search["q"] === "string" && search["q"] !== "" ? search["q"] : undefined;
+    const page =
+      typeof search["page"] === "number" && search["page"] >= 1
+        ? Math.floor(search["page"])
+        : undefined;
+    return q === undefined && page === undefined ? {} : { q, page };
+  },
   loader: async ({ context, search }) => {
+    const q = search.q ?? "";
+    const page = search.page ?? 1;
     await context.queryClient.ensureQueryData({
-      queryKey: ["people", search.q, search.page],
-      queryFn: () =>
-        listPeople({ data: { search: search.q, page: search.page - 1, pageSize: 25 } }),
+      queryKey: ["people", q, page],
+      queryFn: () => listPeople({ data: { search: q, page: page - 1, pageSize: 25 } }),
     });
   },
   errorComponent: () => (
@@ -43,32 +49,33 @@ export const Route = createFileRoute("/_authenticated/people")({
 });
 
 function PeoplePage() {
-  const routeSearch = Route.useSearch();
+  const routeSearch = Route.useSearch() as PeopleSearch;
+  const q = routeSearch.q ?? "";
+  const page = routeSearch.page ?? 1;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const fetchPeople = useServerFn(listPeople);
   const removePerson = useServerFn(deletePerson);
 
   const { data } = useSuspenseQuery({
-    queryKey: ["people", routeSearch.q, routeSearch.page],
-    queryFn: () =>
-      fetchPeople({ data: { search: routeSearch.q, page: routeSearch.page - 1, pageSize: 25 } }),
+    queryKey: ["people", q, page],
+    queryFn: () => fetchPeople({ data: { search: q, page: page - 1, pageSize: 25 } }),
   });
 
-  const [searchInput, setSearchInput] = useState(routeSearch.q);
+  const [searchInput, setSearchInput] = useState(q);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<PersonRow | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   const totalPages = Math.max(1, Math.ceil(data.total / data.pageSize));
 
-  function goToPage(page: number) {
-    navigate({ to: "/people", search: { q: routeSearch.q, page } });
+  function goToPage(next: number) {
+    navigate({ to: "/people", search: { q: q || undefined, page: next === 1 ? undefined : next } });
   }
 
   function submitSearch(e: React.FormEvent) {
     e.preventDefault();
-    navigate({ to: "/people", search: { q: searchInput, page: 1 } });
+    navigate({ to: "/people", search: { q: searchInput || undefined, page: undefined } });
   }
 
   async function handleDelete(id: string) {
@@ -114,13 +121,13 @@ function PeoplePage() {
         <Button variant="secondary" type="submit">
           Search
         </Button>
-        {routeSearch.q && (
+        {q && (
           <Button
             variant="ghost"
             type="button"
             onClick={() => {
               setSearchInput("");
-              navigate({ to: "/people", search: { q: "", page: 1 } });
+              navigate({ to: "/people", search: {} });
             }}
           >
             Clear
@@ -131,7 +138,7 @@ function PeoplePage() {
       <div className="mt-5 overflow-hidden rounded-xl border border-border bg-card">
         {data.rows.length === 0 ? (
           <p className="p-8 text-center text-sm text-muted-foreground">
-            {routeSearch.q
+            {q
               ? "No records match your search."
               : "No people yet. Add the first entry with the button above."}
           </p>
@@ -202,13 +209,13 @@ function PeoplePage() {
           Page {data.page + 1} of {totalPages}
         </span>
         <div className="flex gap-2">
-          <Button variant="outline" disabled={data.page === 0} onClick={() => goToPage(data.page - 1)}>
+          <Button variant="outline" disabled={data.page === 0} onClick={() => goToPage(data.page)}>
             ← Previous
           </Button>
           <Button
             variant="outline"
             disabled={data.page + 1 >= totalPages}
-            onClick={() => goToPage(data.page + 1)}
+            onClick={() => goToPage(data.page + 2)}
           >
             Next →
           </Button>

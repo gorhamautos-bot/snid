@@ -1,4 +1,5 @@
-import { createServerFn } from "@tanstack/react-start";
+import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 /**
@@ -19,7 +20,8 @@ export const ensureProfile = createServerFn({ method: "POST" })
       const meta = (userData.user?.user_metadata ?? {}) as Record<string, unknown>;
       const values = {
         id: context.userId,
-        full_name: typeof meta.full_name === "string" ? meta.full_name : null,
+        full_name:
+          typeof meta["full_name"] === "string" ? (meta["full_name"] as string) : null,
         email: userData.user?.email ?? null,
       };
       const { data: created } = await context.supabase
