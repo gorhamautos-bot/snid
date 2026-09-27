@@ -66,7 +66,7 @@ type PersonDetail = {
 
 function PersonDetailPage() {
   const { id } = Route.useParams();
-  const navigate = useNavigate({ from: "/_authenticated/people/$id" });
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const fetchPerson = useServerFn(getPerson);
   const savePerson = useServerFn(updatePerson);
