@@ -18,4 +18,5 @@
 - [x] Courts list (name, jurisdiction, case prefix); records must use a listed court and matching case prefix
 - [x] Document expiry date; Cases page shows valid/expired court papers
 - [x] Printable case summary
-- [ ] Replace Ahmed Walkthrough with real cases — waiting on real case data from the user
+- [ ] Add real courts + replace Ahmed Walkthrough with real cases — waiting on real court list and case data from the user
+- [x] Expiry alerts on Cases page (court documents expiring within 30 days or expired)
