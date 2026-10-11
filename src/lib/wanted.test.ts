@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { wantedLevelSchema } from "./wanted";
+import { wantedLevelSchema, wantedClass, wantedLabel } from "./wanted";
 
 describe("wanted level rules", () => {
-  it("accepts Level 1", () => expect(wantedLevelSchema.parse(1)).toBe(1));
-  it("accepts Level 2", () => expect(wantedLevelSchema.parse(2)).toBe(2));
-  it("accepts Level 3", () => expect(wantedLevelSchema.parse(3)).toBe(3));
+  it("accepts Levels 1 through 5", () => {
+    for (const value of [1, 2, 3, 4, 5]) expect(wantedLevelSchema.parse(value)).toBe(value);
+  });
   it("allows clearing wanted status", () => expect(wantedLevelSchema.parse(null)).toBeNull());
-  it("rejects levels outside the three choices", () => {
-    for (const value of [0, 4, -1, 1.5, "1"]) expect(wantedLevelSchema.safeParse(value).success).toBe(false);
+  it("rejects levels outside the five choices", () => {
+    for (const value of [0, 6, -1, 1.5, "1"]) expect(wantedLevelSchema.safeParse(value).success).toBe(false);
+  });
+  it("labels and colors every level, none otherwise", () => {
+    for (const value of [1, 2, 3, 4, 5]) {
+      expect(wantedLabel(value)).toBe(`Wanted · Level ${value}`);
+      expect(wantedClass(value)).toBe(`wanted-level-${value}`);
+    }
+    expect(wantedLabel(null)).toBe("Not wanted");
+    expect(wantedClass(6)).toBe("");
   });
 });

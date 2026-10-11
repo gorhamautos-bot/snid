@@ -95,6 +95,8 @@
   --wanted-one: oklch(0.75 0.16 95);
   --wanted-two: oklch(0.68 0.19 50);
   --wanted-three: oklch(0.57 0.23 27);
+  --wanted-four: oklch(0.45 0.2 20);
+  --wanted-five: oklch(0.5 0.25 300);
 }
 
 .dark {
@@ -137,6 +139,8 @@
   --wanted-one: oklch(0.85 0.16 95);
   --wanted-two: oklch(0.78 0.17 50);
   --wanted-three: oklch(0.73 0.19 27);
+  --wanted-four: oklch(0.62 0.19 20);
+  --wanted-five: oklch(0.65 0.2 300);
 }
 
 @layer base {
@@ -159,6 +163,8 @@
   .wanted-level-1 { --wanted-tone: var(--wanted-one); }
   .wanted-level-2 { --wanted-tone: var(--wanted-two); }
   .wanted-level-3 { --wanted-tone: var(--wanted-three); }
+  .wanted-level-4 { --wanted-tone: var(--wanted-four); }
+  .wanted-level-5 { --wanted-tone: var(--wanted-five); }
   .wanted-photo {
     outline: 3px solid var(--wanted-tone, transparent);
     outline-offset: 2px;

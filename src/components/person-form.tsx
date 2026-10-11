@@ -201,7 +201,7 @@ export function PersonForm({
   const deleteVehicleFn = useServerFn(deleteVehicle);
   const [values, setValues] = useState(emptyValues);
   const [photo, setPhoto] = useState<File | null>(null);
-  const [wantedLevel, setWantedLevel] = useState<1 | 2 | 3 | null>(null);
+  const [wantedLevel, setWantedLevel] = useState<1 | 2 | 3 | 4 | 5 | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   useEffect(() => {
     if (!photo) { setPhotoPreview(null); return; }
@@ -288,7 +288,7 @@ export function PersonForm({
     }
     setValues(next);
     setPhoto(null);
-    setWantedLevel(person?.wanted_level === 1 || person?.wanted_level === 2 || person?.wanted_level === 3 ? person.wanted_level : null);
+    setWantedLevel(person?.wanted_level !== null && person?.wanted_level !== undefined && person.wanted_level >= 1 && person.wanted_level <= 5 ? (person.wanted_level as 1 | 2 | 3 | 4 | 5) : null);
     setRecords([]);
     setVehicles([]);
     setFamily([]);
@@ -478,6 +478,23 @@ export function PersonForm({
   return (
     <Modal open={open} title={person?.id ? "Edit person" : "Add person"} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="flex justify-end">
+          <div className="flex items-center gap-2">
+            <label className="field-label mb-0" htmlFor="pf-wanted-level">Wanted</label>
+            <select id="pf-wanted-level" className={`field-input wanted-select h-8 w-40 py-0 text-xs ${wantedClass(wantedLevel)}`} value={wantedLevel ?? ""} onChange={(e) => {
+              const value = e.target.value;
+              const n = Number(value);
+              setWantedLevel(n >= 1 && n <= 5 ? (n as 1 | 2 | 3 | 4 | 5) : null);
+            }}>
+              <option value="">Not wanted</option>
+              <option value="1">Level 1 · Yellow</option>
+              <option value="2">Level 2 · Orange</option>
+              <option value="3">Level 3 · Red</option>
+              <option value="4">Level 4 · Maroon</option>
+              <option value="5">Level 5 · Purple</option>
+            </select>
+          </div>
+        </div>
         <div>
           <label className="field-label" htmlFor="pf-photo">
             Profile picture
@@ -497,19 +514,6 @@ export function PersonForm({
             <span className={`wanted-label text-sm font-semibold ${wantedClass(wantedLevel)}`}>{wantedLabel(wantedLevel)}</span>
           </div>
         </div>
-        <fieldset className="space-y-3 rounded-lg border border-border p-4">
-          <legend className="px-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Wanted</legend>
-          <label className="field-label" htmlFor="pf-wanted-level">Wanted level</label>
-          <select id="pf-wanted-level" className={`field-input wanted-select ${wantedClass(wantedLevel)}`} value={wantedLevel ?? ""} onChange={(e) => {
-            const value = e.target.value;
-            setWantedLevel(value === "1" ? 1 : value === "2" ? 2 : value === "3" ? 3 : null);
-          }}>
-            <option value="">Not wanted</option>
-            <option value="1">Level 1 — Yellow</option>
-            <option value="2">Level 2 — Orange</option>
-            <option value="3">Level 3 — Red</option>
-          </select>
-        </fieldset>
         {sections.map((section) => (
           <fieldset key={section.title} className="space-y-4 rounded-lg border border-border p-4">
             <legend className="px-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">

@@ -71,6 +71,13 @@
       "when": 1791707248336,
       "tag": "0009_person_wanted_level",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1791707942647,
+      "tag": "0010_wanted_levels_1_to_5",
+      "breakpoints": true
     }
   ]
 }
