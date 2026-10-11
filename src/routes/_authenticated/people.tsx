@@ -8,7 +8,7 @@ import { listPeople, deletePerson, type PersonRow } from "@/lib/people.functions
 import { PersonForm } from "@/components/person-form";
 import { Button } from "@/components/ui-bits";
 
-type PeopleSearch = { q?: string; page?: number };
+type PeopleSearch = { q?: string | undefined; page?: number | undefined };
 
 export const Route = createFileRoute("/_authenticated/people")({
   validateSearch: (search: Record<string, unknown>): PeopleSearch => {
@@ -17,9 +17,13 @@ export const Route = createFileRoute("/_authenticated/people")({
       typeof search["page"] === "number" && search["page"] >= 1
         ? Math.floor(search["page"])
         : undefined;
-    return q === undefined && page === undefined ? {} : { q, page };
+    const out: PeopleSearch = {};
+    if (q !== undefined) out.q = q;
+    if (page !== undefined) out.page = page;
+    return out;
   },
-  loader: async ({ context, search }) => {
+  loaderDeps: ({ search }) => ({ q: search.q, page: search.page }),
+  loader: async ({ context, deps: search }) => {
     const q = search.q ?? "";
     const page = search.page ?? 1;
     await context.queryClient.ensureQueryData({
