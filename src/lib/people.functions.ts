@@ -546,6 +546,7 @@ export const listCases = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false })
       .limit(500);
     if (data.status) q = q.eq("status", data.status);
+    if (docIds) q = q.in("id", docIds);
     const term = data.search.trim();
     if (term) {
       const like = `%${term.replace(/[%_,()]/g, " ")}%`;
