@@ -174,6 +174,7 @@ export const addPersonFile = createServerFn({ method: "POST" })
         document_type: optionalText(120),
         document_date: optionalText(10),
         expiry_date: optionalText(10),
+        case_status: optionalText(20),
       })
       .parse(data),
   )
@@ -190,6 +191,7 @@ export const addPersonFile = createServerFn({ method: "POST" })
         document_type: data.document_type,
         document_date: data.document_date,
         expiry_date: data.expiry_date,
+        case_status: data.case_status,
       })
       .select("*")
       .single();
