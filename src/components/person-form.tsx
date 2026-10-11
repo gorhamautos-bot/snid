@@ -237,6 +237,7 @@ export function PersonForm({
           document_type: d.type,
           document_date: d.date,
           expiry_date: d.expiry ?? "",
+          case_status: d.caseStatus,
         },
       });
     }
