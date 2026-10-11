@@ -447,7 +447,7 @@ const spouseLike: Relation[] = ["spouse", "wife", "husband"];
 export type FamilyLink = {
   id: string;
   relationship: Relation;
-  person: { id: string; full_name: string; photo_path: string | null; date_of_birth: string | null };
+  person: { id: string; full_name: string; photo_path: string | null; date_of_birth: string | null; gender: string | null };
 };
 
 async function loadFamily(supabase: SupabaseClient<Database>, personId: string): Promise<FamilyLink[]> {
@@ -461,7 +461,7 @@ async function loadFamily(supabase: SupabaseClient<Database>, personId: string):
   if (otherIds.length === 0) return [];
   const { data: people, error: pe } = await supabase
     .from("people")
-    .select("id, full_name, photo_path, date_of_birth")
+    .select("id, full_name, photo_path, date_of_birth, gender")
     .in("id", otherIds);
   if (pe) throw pe;
   const byId = new Map((people ?? []).map((p) => [p.id, p]));
@@ -471,7 +471,7 @@ async function loadFamily(supabase: SupabaseClient<Database>, personId: string):
     const other = byId.get(mine ? r.related_person_id : r.person_id);
     if (!other) continue;
     const rel = r.relationship as Relation;
-    links.push({ id: r.id, relationship: mine ? rel : inverse[rel], person: other });
+    links.push({ id: r.id, relationship: mine ? rel : inverseOf(rel, other.gender), person: other });
   }
   return links;
 }
