@@ -28,8 +28,7 @@ import {
 } from "@/lib/people.functions";
 import { Modal, Button } from "@/components/ui-bits";
 import { caseStatusSelectClass } from "@/lib/utils";
-import { PersonPhoto } from "@/components/person-photo";
-import { wantedClass, wantedLabel } from "@/lib/wanted";
+import { wantedClass } from "@/lib/wanted";
 
 const emptyValues = {
   first_name: "",
@@ -202,13 +201,6 @@ export function PersonForm({
   const [values, setValues] = useState(emptyValues);
   const [photo, setPhoto] = useState<File | null>(null);
   const [wantedLevel, setWantedLevel] = useState<1 | 2 | 3 | 4 | 5 | null>(null);
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
-  useEffect(() => {
-    if (!photo) { setPhotoPreview(null); return; }
-    const url = URL.createObjectURL(photo);
-    setPhotoPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [photo]);
   const [records, setRecords] = useState<RecordEntry[]>([]);
   const [vehicles, setVehicles] = useState<VehicleEntry[]>([]);
   const [busy, setBusy] = useState(false);
