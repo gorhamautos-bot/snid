@@ -6,6 +6,7 @@ import { listCases } from "@/lib/people.functions";
 import { listExpiringCourtDocs } from "@/lib/cases.functions";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
+import { caseStatusBadgeClass } from "@/lib/utils";
 
 type CasesSearch = { q?: string | undefined; status?: string | undefined; doc?: string | undefined };
 
@@ -130,7 +131,7 @@ function CasesPage() {
                   <th className="px-4 py-3 font-semibold">Offense</th>
                   <th className="px-4 py-3 font-semibold">Case no.</th>
                   <th className="px-4 py-3 font-semibold">Status</th>
-                  <th className="px-4 py-3 font-semibold">Sentence</th>
+                  <th className="px-4 py-3 font-semibold">Sentence Date (Jail Time)</th>
                   <th className="px-4 py-3 font-semibold">Docs</th>
                   <th className="px-4 py-3 font-semibold">Court papers</th>
                   <th className="px-4 py-3" />
@@ -149,7 +150,7 @@ function CasesPage() {
                     <td className="px-4 py-3 text-muted-foreground">{r.case_number ?? "—"}</td>
                     <td className="px-4 py-3">
                       {r.status ? (
-                        <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+                        <span className={caseStatusBadgeClass(r.status)}>
                           {r.status}
                         </span>
                       ) : (

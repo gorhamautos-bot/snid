@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getDocument, updateDocument } from "@/lib/cases.functions";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
+import { caseStatusSelectClass } from "@/lib/utils";
 import { DOCUMENT_TYPES } from "@/components/person-form";
 
 export const Route = createFileRoute("/documents/$id")({
@@ -150,7 +151,7 @@ function DocumentPage() {
               <label className="field-label" htmlFor="doc-status">Case</label>
               <select
                 id="doc-status"
-                className="field-input"
+                className={`field-input ${caseStatusSelectClass(form.case_status)}`}
                 value={form.case_status}
                 onChange={(e) => setForm({ ...form, case_status: e.target.value })}
               >

@@ -27,6 +27,7 @@ import {
   type VehicleRow,
 } from "@/lib/people.functions";
 import { Modal, Button } from "@/components/ui-bits";
+import { caseStatusSelectClass } from "@/lib/utils";
 
 const emptyValues = {
   first_name: "",
@@ -109,8 +110,8 @@ const recordFields: { key: keyof RecordFields; label: string; type?: string; wid
   { key: "offense", label: "Offense" },
   { key: "offense_date", label: "Offense date", type: "date" },
   { key: "case_number", label: "Case number" },
-  { key: "jurisdiction", label: "Court" },
-  { key: "sentence", label: "Sentence" },
+  { key: "jurisdiction", label: "Court Names" },
+  { key: "sentence", label: "Sentence Date (Jail Time)" },
   { key: "notes", label: "Notes", wide: true },
 ];
 
@@ -557,7 +558,7 @@ export function PersonForm({
                   </label>
                   <select
                     id={`pf-rec-${r.key}-status`}
-                    className="field-input"
+                    className={`field-input ${caseStatusSelectClass(r.status)}`}
                     value={r.status}
                     onChange={(e) => setRecord(r.key, "status", e.target.value)}
                   >
@@ -820,7 +821,7 @@ export function PersonForm({
                 <label className="field-label" htmlFor={`pf-doc-${d.key}-status`}>Case</label>
                 <select
                   id={`pf-doc-${d.key}-status`}
-                  className="field-input"
+                  className={`field-input ${caseStatusSelectClass(d.caseStatus)}`}
                   value={d.caseStatus}
                   onChange={(e) => setDocs((ds) => ds.map((x) => (x.key === d.key ? { ...x, caseStatus: e.target.value } : x)))}
                 >

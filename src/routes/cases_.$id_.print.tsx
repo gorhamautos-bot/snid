@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getCase } from "@/lib/cases.functions";
 import { Button } from "@/components/ui-bits";
+import { caseStatusBadgeClass } from "@/lib/utils";
 
 export const Route = createFileRoute("/cases_/$id_/print")({
   loader: ({ context, params }) =>
@@ -60,7 +61,7 @@ function PrintPage() {
           {row("Case number", record.case_number)}
           {row("Court", record.jurisdiction)}
           {row("Status", record.status)}
-          {row("Sentence", record.sentence)}
+          {row("Sentence Date (Jail Time)", record.sentence)}
           {record.closed_at && row("Closed", `${record.closed_at}${record.closure_reason ? ` — ${record.closure_reason}` : ""}`)}
         </tbody>
       </table>
@@ -87,7 +88,7 @@ function PrintPage() {
                   {h.entry_type === "note" ? "Note" : h.entry_type === "closure" ? "Closure" : "Status"}
                 </td>
                 <td className="whitespace-pre-wrap border border-border px-3 py-1.5">
-                  {[h.entry_type !== "note" && h.status, h.sentence && `Sentence: ${h.sentence}`, h.notes]
+                  {[h.entry_type !== "note" && h.status, h.sentence && `Sentence Date (Jail Time): ${h.sentence}`, h.notes]
                     .filter(Boolean)
                     .join("\n")}
                 </td>
