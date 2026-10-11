@@ -296,18 +296,6 @@ export function checkCaseAgainstCourts(
   return null;
 }
 
-async function validateCourt(
-  supabase: ReturnType<typeof getSupabase>,
-  jurisdiction: string | null,
-  caseNumber: string | null,
-) {
-  if (!jurisdiction && !caseNumber) return;
-  const { data: courts, error } = await supabase.from("courts").select("name, case_prefix");
-  if (error) throw error;
-  const msg = checkCaseAgainstCourts(courts ?? [], jurisdiction, caseNumber);
-  if (msg) throw new Error(msg);
-}
-
 export const addCriminalRecord = createServerFn({ method: "POST" })
   .inputValidator((data) =>
     z
