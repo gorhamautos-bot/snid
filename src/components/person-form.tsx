@@ -60,8 +60,20 @@ export function PersonForm({
   const queryClient = useQueryClient();
   const saveNew = useServerFn(createPerson);
   const saveExisting = useServerFn(updatePerson);
+  const savePhoto = useServerFn(setPersonPhoto);
   const [values, setValues] = useState(emptyValues);
+  const [photo, setPhoto] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+
+  async function uploadPhoto(personId: string) {
+    if (!photo) return;
+    const path = `${personId}/photo-${crypto.randomUUID()}-${photo.name.replace(/[/\\]/g, "_")}`;
+    const { error: uploadError } = await supabase.storage
+      .from("person-files")
+      .upload(path, photo);
+    if (uploadError) throw uploadError;
+    await savePhoto({ data: { id: personId, photo_path: path } });
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -85,12 +97,14 @@ export function PersonForm({
     try {
       if (person?.id) {
         await saveExisting({ data: { id: person.id, ...values } });
+        await uploadPhoto(person.id);
         await queryClient.invalidateQueries({ queryKey: ["people"] });
         await queryClient.invalidateQueries({ queryKey: ["person", person.id] });
         toast.success("Details saved");
         onClose();
       } else {
         const created = await saveNew({ data: values });
+        await uploadPhoto(created.id);
         await queryClient.invalidateQueries({ queryKey: ["people"] });
         onClose();
         navigate({ to: "/people/$id", params: { id: created.id } });
