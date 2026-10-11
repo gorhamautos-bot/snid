@@ -14,3 +14,8 @@
 - [x] Family events page (births, marriages, deaths) + marriage date on spouse links
 - [x] Case notes on the timeline; Close case page with reason (shown on timeline) + reopen
 - [x] End-to-end case walkthrough verified (demo person "Ahmed Walkthrough", case MOG-2026-0412)
+- [x] Document search on person detail page
+- [x] Courts list (name, jurisdiction, case prefix); records must use a listed court and matching case prefix
+- [x] Document expiry date; Cases page shows valid/expired court papers
+- [x] Printable case summary
+- [ ] Replace Ahmed Walkthrough with real cases — waiting on real case data from the user

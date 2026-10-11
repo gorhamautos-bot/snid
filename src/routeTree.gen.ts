@@ -18,6 +18,7 @@ import { Route as CasesIdRouteImport } from './routes/cases_.$id'
 import { Route as DocumentsIdRouteImport } from './routes/documents.$id'
 import { Route as PeopleIdRouteImport } from './routes/people_.$id'
 import { Route as CasesIdCloseRouteImport } from './routes/cases_.$id_.close'
+import { Route as CasesIdPrintRouteImport } from './routes/cases_.$id_.print'
 import { Route as PeopleIdFamilyRouteImport } from './routes/people_.$id_.family'
 
 const IndexRoute = IndexRouteImport.update({
@@ -65,6 +66,11 @@ const CasesIdCloseRoute = CasesIdCloseRouteImport.update({
   path: '/cases/$id/close',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CasesIdPrintRoute = CasesIdPrintRouteImport.update({
+  id: '/cases_/$id_/print',
+  path: '/cases/$id/print',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PeopleIdFamilyRoute = PeopleIdFamilyRouteImport.update({
   id: '/people_/$id_/family',
   path: '/people/$id/family',
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/documents/$id': typeof DocumentsIdRoute
   '/people/$id': typeof PeopleIdRoute
   '/cases/$id/close': typeof CasesIdCloseRoute
+  '/cases/$id/print': typeof CasesIdPrintRoute
   '/people/$id/family': typeof PeopleIdFamilyRoute
 }
 export interface FileRoutesByTo {
@@ -93,6 +100,7 @@ export interface FileRoutesByTo {
   '/documents/$id': typeof DocumentsIdRoute
   '/people/$id': typeof PeopleIdRoute
   '/cases/$id/close': typeof CasesIdCloseRoute
+  '/cases/$id/print': typeof CasesIdPrintRoute
   '/people/$id/family': typeof PeopleIdFamilyRoute
 }
 export interface FileRoutesById {
@@ -106,6 +114,7 @@ export interface FileRoutesById {
   '/documents/$id': typeof DocumentsIdRoute
   '/people_/$id': typeof PeopleIdRoute
   '/cases_/$id_/close': typeof CasesIdCloseRoute
+  '/cases_/$id_/print': typeof CasesIdPrintRoute
   '/people_/$id_/family': typeof PeopleIdFamilyRoute
 }
 export interface FileRouteTypes {
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
     | '/documents/$id'
     | '/people/$id'
     | '/cases/$id/close'
+    | '/cases/$id/print'
     | '/people/$id/family'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -132,6 +142,7 @@ export interface FileRouteTypes {
     | '/documents/$id'
     | '/people/$id'
     | '/cases/$id/close'
+    | '/cases/$id/print'
     | '/people/$id/family'
   id:
     | '__root__'
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/documents/$id'
     | '/people_/$id'
     | '/cases_/$id_/close'
+    | '/cases_/$id_/print'
     | '/people_/$id_/family'
   fileRoutesById: FileRoutesById
 }
@@ -157,6 +169,7 @@ export interface RootRouteChildren {
   DocumentsIdRoute: typeof DocumentsIdRoute
   PeopleIdRoute: typeof PeopleIdRoute
   CasesIdCloseRoute: typeof CasesIdCloseRoute
+  CasesIdPrintRoute: typeof CasesIdPrintRoute
   PeopleIdFamilyRoute: typeof PeopleIdFamilyRoute
 }
 
@@ -225,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CasesIdCloseRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cases_/$id_/print': {
+      id: '/cases_/$id_/print'
+      path: '/cases/$id/print'
+      fullPath: '/cases/$id/print'
+      preLoaderRoute: typeof CasesIdPrintRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/people_/$id_/family': {
       id: '/people_/$id_/family'
       path: '/people/$id/family'
@@ -245,6 +265,7 @@ const rootRouteChildren: RootRouteChildren = {
   DocumentsIdRoute: DocumentsIdRoute,
   PeopleIdRoute: PeopleIdRoute,
   CasesIdCloseRoute: CasesIdCloseRoute,
+  CasesIdPrintRoute: CasesIdPrintRoute,
   PeopleIdFamilyRoute: PeopleIdFamilyRoute,
 }
 export const routeTree = rootRouteImport
