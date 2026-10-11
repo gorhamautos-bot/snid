@@ -4,7 +4,17 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { createPerson, updatePerson, setPersonPhoto, type PersonRow } from "@/lib/people.functions";
+import {
+  createPerson,
+  updatePerson,
+  setPersonPhoto,
+  getPerson,
+  addCriminalRecord,
+  updateCriminalRecord,
+  deleteCriminalRecord,
+  type PersonRow,
+  type CriminalRecordRow,
+} from "@/lib/people.functions";
 import { Modal, Button } from "@/components/ui-bits";
 
 const emptyValues = {
@@ -70,6 +80,34 @@ const sections: Section[] = [
   },
 ];
 
+const emptyRecord = {
+  offense: "",
+  offense_date: "",
+  case_number: "",
+  jurisdiction: "",
+  status: "",
+  sentence: "",
+  notes: "",
+};
+type RecordFields = typeof emptyRecord;
+type RecordEntry = RecordFields & { key: string; id?: string };
+
+const recordFields: { key: keyof RecordFields; label: string; type?: string; wide?: boolean }[] = [
+  { key: "offense", label: "Offense" },
+  { key: "offense_date", label: "Offense date", type: "date" },
+  { key: "case_number", label: "Case number" },
+  { key: "jurisdiction", label: "Jurisdiction" },
+  { key: "status", label: "Status" },
+  { key: "sentence", label: "Sentence" },
+  { key: "notes", label: "Notes", wide: true },
+];
+
+let recordKeyCounter = 0;
+const nextRecordKey = () => `rec-${++recordKeyCounter}`;
+
+const isBlankRecord = (r: RecordEntry) =>
+  recordFields.every((f) => r[f.key].trim() === "");
+
 export function PersonForm({
   open,
   person,
@@ -84,8 +122,13 @@ export function PersonForm({
   const saveNew = useServerFn(createPerson);
   const saveExisting = useServerFn(updatePerson);
   const savePhoto = useServerFn(setPersonPhoto);
+  const loadPerson = useServerFn(getPerson);
+  const addRecordFn = useServerFn(addCriminalRecord);
+  const updateRecordFn = useServerFn(updateCriminalRecord);
+  const deleteRecordFn = useServerFn(deleteCriminalRecord);
   const [values, setValues] = useState(emptyValues);
   const [photo, setPhoto] = useState<File | null>(null);
+  const [records, setRecords] = useState<RecordEntry[]>([]);
   const [busy, setBusy] = useState(false);
 
   async function uploadPhoto(personId: string) {
@@ -111,9 +154,68 @@ export function PersonForm({
     }
     setValues(next);
     setPhoto(null);
-  }, [open, person]);
+    setRecords([]);
+    if (person?.id) {
+      loadPerson({ data: { id: person.id } })
+        .then((res) => {
+          setRecords(
+            (res.records as CriminalRecordRow[]).map((r) => ({
+              key: nextRecordKey(),
+              id: r.id,
+              offense: r.offense ?? "",
+              offense_date: r.offense_date ?? "",
+              case_number: r.case_number ?? "",
+              jurisdiction: r.jurisdiction ?? "",
+              status: r.status ?? "",
+              sentence: r.sentence ?? "",
+              notes: r.notes ?? "",
+            })),
+          );
+        })
+        .catch(() => {});
+    }
+  }, [open, person, loadPerson]);
 
   const set = (field: FieldName, value: string) => setValues((v) => ({ ...v, [field]: value }));
+
+  const setRecord = (key: string, field: keyof RecordFields, value: string) =>
+    setRecords((rs) => rs.map((r) => (r.key === key ? { ...r, [field]: value } : r)));
+
+  const addRecord = () => setRecords((rs) => [...rs, { key: nextRecordKey(), ...emptyRecord }]);
+
+  async function removeRecord(entry: RecordEntry) {
+    if (entry.id) {
+      try {
+        await deleteRecordFn({ data: { id: entry.id } });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Could not remove record");
+        return;
+      }
+      if (person?.id) {
+        await queryClient.invalidateQueries({ queryKey: ["person", person.id] });
+      }
+    }
+    setRecords((rs) => rs.filter((r) => r.key !== entry.key));
+  }
+
+  async function saveRecords(personId: string) {
+    for (const r of records) {
+      const payload = {
+        offense: r.offense,
+        offense_date: r.offense_date,
+        case_number: r.case_number,
+        jurisdiction: r.jurisdiction,
+        status: r.status,
+        sentence: r.sentence,
+        notes: r.notes,
+      };
+      if (r.id) {
+        await updateRecordFn({ data: { id: r.id, ...payload } });
+      } else if (!isBlankRecord(r)) {
+        await addRecordFn({ data: { person_id: personId, ...payload } });
+      }
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -122,6 +224,7 @@ export function PersonForm({
       if (person?.id) {
         await saveExisting({ data: { id: person.id, ...values } });
         await uploadPhoto(person.id);
+        await saveRecords(person.id);
         await queryClient.invalidateQueries({ queryKey: ["people"] });
         await queryClient.invalidateQueries({ queryKey: ["person", person.id] });
         toast.success("Details saved");
@@ -129,6 +232,7 @@ export function PersonForm({
       } else {
         const created = await saveNew({ data: values });
         await uploadPhoto(created.id);
+        await saveRecords(created.id);
         await queryClient.invalidateQueries({ queryKey: ["people"] });
         onClose();
         navigate({ to: "/people/$id", params: { id: created.id } });
@@ -195,6 +299,46 @@ export function PersonForm({
             </div>
           </fieldset>
         ))}
+        <fieldset className="space-y-4 rounded-lg border border-border p-4">
+          <legend className="px-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            Criminal records
+          </legend>
+          {records.length === 0 && (
+            <p className="text-sm text-muted-foreground">No criminal records added.</p>
+          )}
+          {records.map((r, idx) => (
+            <div key={r.key} className="space-y-4 rounded-md border border-border p-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium">
+                  Record {idx + 1}
+                  {!r.id && <span className="ml-2 text-xs text-muted-foreground">(new)</span>}
+                </span>
+                <Button variant="outline" type="button" onClick={() => removeRecord(r)}>
+                  Remove
+                </Button>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {recordFields.map((f) => (
+                  <div key={f.key} className={f.wide ? "sm:col-span-2" : undefined}>
+                    <label className="field-label" htmlFor={`pf-rec-${r.key}-${f.key}`}>
+                      {f.label}
+                    </label>
+                    <input
+                      id={`pf-rec-${r.key}-${f.key}`}
+                      type={f.type ?? "text"}
+                      className="field-input"
+                      value={r[f.key]}
+                      onChange={(e) => setRecord(r.key, f.key, e.target.value)}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+          <Button variant="outline" type="button" onClick={addRecord}>
+            + Add criminal record
+          </Button>
+        </fieldset>
         <div>
           <label className="field-label" htmlFor="pf-notes">
             Notes
