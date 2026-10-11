@@ -10,27 +10,31 @@ import { PersonPhoto } from "@/components/person-photo";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 
-type PeopleSearch = { q?: string | undefined; page?: number | undefined };
+type PeopleSearch = { q?: string | undefined; nat?: string | undefined; page?: number | undefined };
 
 export const Route = createFileRoute("/people")({
   validateSearch: (search: Record<string, unknown>): PeopleSearch => {
     const q = typeof search["q"] === "string" && search["q"] !== "" ? search["q"] : undefined;
+    const nat = typeof search["nat"] === "string" && search["nat"] !== "" ? search["nat"] : undefined;
     const page =
       typeof search["page"] === "number" && search["page"] >= 1
         ? Math.floor(search["page"])
         : undefined;
     const out: PeopleSearch = {};
     if (q !== undefined) out.q = q;
+    if (nat !== undefined) out.nat = nat;
     if (page !== undefined) out.page = page;
     return out;
   },
-  loaderDeps: ({ search }) => ({ q: search.q, page: search.page }),
+  loaderDeps: ({ search }) => ({ q: search.q, nat: search.nat, page: search.page }),
   loader: async ({ context, deps: search }) => {
     const q = search.q ?? "";
+    const nat = search.nat ?? "";
     const page = search.page ?? 1;
     await context.queryClient.ensureQueryData({
-      queryKey: ["people", q, page],
-      queryFn: () => listPeople({ data: { search: q, page: page - 1, pageSize: 25 } }),
+      queryKey: ["people", q, nat, page],
+      queryFn: () =>
+        listPeople({ data: { search: q, nationality: nat, page: page - 1, pageSize: 25 } }),
     });
   },
   errorComponent: () => (
