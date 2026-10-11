@@ -83,6 +83,7 @@ export type Database = {
           last_name: string | null
           middle_name: string | null
           national_id: string | null
+          nationality: string | null
           notes: string | null
           phone: string | null
           photo_path: string | null
@@ -108,6 +109,7 @@ export type Database = {
           last_name?: string | null
           middle_name?: string | null
           national_id?: string | null
+          nationality?: string | null
           notes?: string | null
           phone?: string | null
           photo_path?: string | null
@@ -133,6 +135,7 @@ export type Database = {
           last_name?: string | null
           middle_name?: string | null
           national_id?: string | null
+          nationality?: string | null
           notes?: string | null
           phone?: string | null
           photo_path?: string | null

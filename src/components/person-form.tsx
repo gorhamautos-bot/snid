@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { countries } from "@/lib/countries";
 import {
   createPerson,
   updatePerson,
@@ -28,6 +29,7 @@ const emptyValues = {
   date_of_birth: "",
   date_of_death: "",
   gender: "",
+  nationality: "",
   national_id: "",
   phone: "",
   email: "",
@@ -56,6 +58,10 @@ const sections: Section[] = [
       { key: "date_of_birth", label: "Date of birth", type: "date" },
       { key: "date_of_death", label: "Date of death", type: "date" },
     ],
+  },
+  {
+    title: "Nationality",
+    fields: [{ key: "nationality", label: "Nationality" }],
   },
   {
     title: "Somali National Identification Number",
@@ -371,6 +377,20 @@ export function PersonForm({
                       <option value="">—</option>
                       <option value="Male">Male</option>
                       <option value="Female">Female</option>
+                    </select>
+                  ) : f.key === "nationality" ? (
+                    <select
+                      id="pf-nationality"
+                      className="field-input"
+                      value={values.nationality}
+                      onChange={(e) => set("nationality", e.target.value)}
+                    >
+                      <option value="">—</option>
+                      {countries.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
                     </select>
                   ) : (
                     <input
