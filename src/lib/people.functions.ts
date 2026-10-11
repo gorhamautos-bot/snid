@@ -51,8 +51,10 @@ export const personInputSchema = z.object({
 });
 
 function withFullName(v: PersonInput) {
+  const { wanted_level, ...fields } = v;
   return {
-    ...v,
+    ...fields,
+    ...(wanted_level !== undefined ? { wanted_level } : {}),
     full_name: [v.first_name, v.middle_name, v.last_name].filter(Boolean).join(" "),
   };
 }
