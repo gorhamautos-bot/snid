@@ -708,6 +708,20 @@ export function PersonForm({
                   onChange={(e) => setDocs((ds) => ds.map((x) => (x.key === d.key ? { ...x, expiry: e.target.value } : x)))}
                 />
               </div>
+              <div>
+                <label className="field-label" htmlFor={`pf-doc-${d.key}-status`}>Case</label>
+                <select
+                  id={`pf-doc-${d.key}-status`}
+                  className="field-input"
+                  value={d.caseStatus}
+                  onChange={(e) => setDocs((ds) => ds.map((x) => (x.key === d.key ? { ...x, caseStatus: e.target.value } : x)))}
+                >
+                  <option value="">—</option>
+                  <option value="PENDING">PENDING</option>
+                  <option value="OPEN">OPEN</option>
+                  <option value="CLOSED">CLOSED</option>
+                </select>
+              </div>
               <div className="sm:col-span-2">
                 <label className="field-label" htmlFor={`pf-doc-${d.key}-file`}>File</label>
                 <input
