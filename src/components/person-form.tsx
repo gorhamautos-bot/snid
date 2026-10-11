@@ -26,25 +26,48 @@ const emptyValues = {
   country: "",
   notes: "",
 };
-type Field = keyof typeof emptyValues;
+type FieldName = keyof typeof emptyValues;
 
-const fields: Array<{ key: Field; label: string; type?: string; wide?: boolean }> = [
-  { key: "first_name", label: "First name *" },
-  { key: "middle_name", label: "Middle name" },
-  { key: "last_name", label: "Last name" },
-  { key: "gender", label: "Gender" },
-  { key: "date_of_birth", label: "Date of birth", type: "date" },
-  { key: "date_of_death", label: "Date of death", type: "date" },
-  { key: "national_id", label: "ID number" },
-  { key: "phone", label: "Phone number" },
-  { key: "email", label: "Email", type: "email", wide: true },
-  { key: "house_number", label: "House number" },
-  { key: "apartment_number", label: "Apartment number" },
-  { key: "address", label: "Street address", wide: true },
-  { key: "city", label: "City" },
-  { key: "state", label: "State" },
-  { key: "zip_code", label: "Zip code" },
-  { key: "country", label: "Country" },
+type Field = { key: FieldName; label: string; type?: string; wide?: boolean };
+type Section = { title: string; fields: Field[] };
+
+const sections: Section[] = [
+  {
+    title: "Personal details",
+    fields: [
+      { key: "first_name", label: "First name *" },
+      { key: "middle_name", label: "Middle name" },
+      { key: "last_name", label: "Last name" },
+      { key: "gender", label: "Gender" },
+      { key: "date_of_birth", label: "Date of birth", type: "date" },
+    ],
+  },
+  {
+    title: "Other details",
+    fields: [
+      { key: "date_of_death", label: "Date of death", type: "date" },
+      { key: "national_id", label: "ID number" },
+    ],
+  },
+  {
+    title: "Contact",
+    fields: [
+      { key: "phone", label: "Phone number" },
+      { key: "email", label: "Email", type: "email" },
+    ],
+  },
+  {
+    title: "Address",
+    fields: [
+      { key: "house_number", label: "House number" },
+      { key: "apartment_number", label: "Apartment number" },
+      { key: "address", label: "Street address", wide: true },
+      { key: "city", label: "City" },
+      { key: "state", label: "State" },
+      { key: "zip_code", label: "Zip code" },
+      { key: "country", label: "Country" },
+    ],
+  },
 ];
 
 export function PersonForm({
@@ -79,7 +102,7 @@ export function PersonForm({
     if (!open) return;
     const next = { ...emptyValues };
     const src = (person ?? {}) as Record<string, unknown>;
-    for (const k of Object.keys(next) as Field[]) {
+    for (const k of Object.keys(next) as FieldName[]) {
       const v = src[k];
       if (typeof v === "string") next[k] = v;
     }
@@ -90,7 +113,7 @@ export function PersonForm({
     setPhoto(null);
   }, [open, person]);
 
-  const set = (field: Field, value: string) => setValues((v) => ({ ...v, [field]: value }));
+  const set = (field: FieldName, value: string) => setValues((v) => ({ ...v, [field]: value }));
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -135,36 +158,43 @@ export function PersonForm({
             <p className="mt-1 text-xs text-muted-foreground">Selected: {photo.name}</p>
           )}
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {fields.map((f) => (
-            <div key={f.key} className={f.wide ? "sm:col-span-2" : undefined}>
-              <label className="field-label" htmlFor={`pf-${f.key}`}>
-                {f.label}
-              </label>
-              {f.key === "gender" ? (
-                <select
-                  id="pf-gender"
-                  className="field-input"
-                  value={values.gender}
-                  onChange={(e) => set("gender", e.target.value)}
-                >
-                  <option value="">—</option>
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                </select>
-              ) : (
-                <input
-                  id={`pf-${f.key}`}
-                  type={f.type ?? "text"}
-                  className="field-input"
-                  required={f.key === "first_name"}
-                  value={values[f.key]}
-                  onChange={(e) => set(f.key, e.target.value)}
-                />
-              )}
+        {sections.map((section) => (
+          <fieldset key={section.title} className="space-y-4 rounded-lg border border-border p-4">
+            <legend className="px-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              {section.title}
+            </legend>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {section.fields.map((f) => (
+                <div key={f.key} className={f.wide ? "sm:col-span-2" : undefined}>
+                  <label className="field-label" htmlFor={`pf-${f.key}`}>
+                    {f.label}
+                  </label>
+                  {f.key === "gender" ? (
+                    <select
+                      id="pf-gender"
+                      className="field-input"
+                      value={values.gender}
+                      onChange={(e) => set("gender", e.target.value)}
+                    >
+                      <option value="">—</option>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                    </select>
+                  ) : (
+                    <input
+                      id={`pf-${f.key}`}
+                      type={f.type ?? "text"}
+                      className="field-input"
+                      required={f.key === "first_name"}
+                      value={values[f.key]}
+                      onChange={(e) => set(f.key, e.target.value)}
+                    />
+                  )}
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </fieldset>
+        ))}
         <div>
           <label className="field-label" htmlFor="pf-notes">
             Notes
