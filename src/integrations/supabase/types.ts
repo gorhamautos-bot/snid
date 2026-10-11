@@ -64,6 +64,45 @@ export type Database = {
           },
         ]
       }
+      family_relationships: {
+        Row: {
+          created_at: string
+          id: string
+          person_id: string
+          related_person_id: string
+          relationship: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          person_id: string
+          related_person_id: string
+          relationship: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          person_id?: string
+          related_person_id?: string
+          relationship?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_relationships_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_relationships_related_person_id_fkey"
+            columns: ["related_person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       people: {
         Row: {
           address: string | null
@@ -157,6 +196,8 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string | null
+          document_date: string | null
+          document_type: string | null
           file_name: string
           file_path: string
           file_size: number | null
@@ -167,6 +208,8 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by?: string | null
+          document_date?: string | null
+          document_type?: string | null
           file_name: string
           file_path: string
           file_size?: number | null
@@ -177,6 +220,8 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string | null
+          document_date?: string | null
+          document_type?: string | null
           file_name?: string
           file_path?: string
           file_size?: number | null

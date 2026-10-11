@@ -171,6 +171,8 @@ export const addPersonFile = createServerFn({ method: "POST" })
         file_path: z.string().trim().min(1).max(600),
         mime_type: z.string().trim().max(120).optional().transform((v) => (v ? v : null)),
         file_size: z.number().int().min(0).optional().transform((v) => (typeof v === "number" ? v : null)),
+        document_type: optionalText(120),
+        document_date: optionalText(10),
       })
       .parse(data),
   )
@@ -184,6 +186,8 @@ export const addPersonFile = createServerFn({ method: "POST" })
         file_path: data.file_path,
         mime_type: data.mime_type,
         file_size: data.file_size,
+        document_type: data.document_type,
+        document_date: data.document_date,
       })
       .select("*")
       .single();
@@ -240,6 +244,8 @@ export type PersonFileRow = {
   file_path: string;
   mime_type: string | null;
   file_size: number | null;
+  document_type: string | null;
+  document_date: string | null;
   created_by: string | null;
   created_at: string;
 };
@@ -378,3 +384,155 @@ export type VehicleRow = {
   insurance: string | null;
   created_at: string;
 };
+
+
+// ---------- Family relationships ----------
+// A row (person_id=A, related_person_id=B, relationship=R) means "B is A's R".
+export type Relation = "spouse" | "child" | "parent";
+const inverse: Record<Relation, Relation> = { spouse: "spouse", child: "parent", parent: "child" };
+
+export type FamilyLink = {
+  id: string;
+  relationship: Relation;
+  person: { id: string; full_name: string; photo_path: string | null; date_of_birth: string | null };
+};
+
+async function loadFamily(supabase: SupabaseClient<Database>, personId: string): Promise<FamilyLink[]> {
+  const { data, error } = await supabase
+    .from("family_relationships")
+    .select("id, person_id, related_person_id, relationship")
+    .or(`person_id.eq.${personId},related_person_id.eq.${personId}`);
+  if (error) throw error;
+  const rows = data ?? [];
+  const otherIds = rows.map((r) => (r.person_id === personId ? r.related_person_id : r.person_id));
+  if (otherIds.length === 0) return [];
+  const { data: people, error: pe } = await supabase
+    .from("people")
+    .select("id, full_name, photo_path, date_of_birth")
+    .in("id", otherIds);
+  if (pe) throw pe;
+  const byId = new Map((people ?? []).map((p) => [p.id, p]));
+  const links: FamilyLink[] = [];
+  for (const r of rows) {
+    const mine = r.person_id === personId;
+    const other = byId.get(mine ? r.related_person_id : r.person_id);
+    if (!other) continue;
+    const rel = r.relationship as Relation;
+    links.push({ id: r.id, relationship: mine ? rel : inverse[rel], person: other });
+  }
+  return links;
+}
+
+export const getFamily = createServerFn({ method: "GET" })
+  .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
+  .handler(async ({ data }) => loadFamily(getSupabase(), data.id));
+
+export const getFamilyTree = createServerFn({ method: "GET" })
+  .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
+  .handler(async ({ data }) => {
+    const supabase = getSupabase();
+    const { data: person, error } = await supabase
+      .from("people")
+      .select("id, full_name, photo_path, date_of_birth")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (error) throw error;
+    if (!person) throw new Response("Not found", { status: 404 });
+    const family = await loadFamily(supabase, data.id);
+    const parents = family.filter((f) => f.relationship === "parent");
+    const children = family.filter((f) => f.relationship === "child");
+    const grandparents = (
+      await Promise.all(parents.map((p) => loadFamily(supabase, p.person.id)))
+    )
+      .flat()
+      .filter((f) => f.relationship === "parent");
+    const grandchildren = (
+      await Promise.all(children.map((c) => loadFamily(supabase, c.person.id)))
+    )
+      .flat()
+      .filter((f) => f.relationship === "child" && f.person.id !== data.id);
+    const uniq = (l: FamilyLink[]) => [...new Map(l.map((x) => [x.person.id, x.person])).values()];
+    return {
+      person,
+      grandparents: uniq(grandparents),
+      parents: uniq(parents),
+      spouses: uniq(family.filter((f) => f.relationship === "spouse")),
+      children: uniq(children),
+      grandchildren: uniq(grandchildren),
+    };
+  });
+
+export const addRelationship = createServerFn({ method: "POST" })
+  .inputValidator((data) =>
+    z
+      .object({
+        person_id: z.string().uuid(),
+        related_person_id: z.string().uuid(),
+        relationship: z.enum(["spouse", "child", "parent"]),
+      })
+      .refine((d) => d.person_id !== d.related_person_id, "A person cannot be related to themselves")
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    const supabase = getSupabase();
+    const { data: existing } = await supabase
+      .from("family_relationships")
+      .select("id")
+      .or(
+        `and(person_id.eq.${data.person_id},related_person_id.eq.${data.related_person_id}),and(person_id.eq.${data.related_person_id},related_person_id.eq.${data.person_id})`,
+      );
+    if (existing && existing.length > 0) throw new Error("These people are already linked");
+    const { error } = await supabase.from("family_relationships").insert(data);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const deleteRelationship = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
+  .handler(async ({ data }) => {
+    const { error } = await getSupabase().from("family_relationships").delete().eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const listPeopleOptions = createServerFn({ method: "GET" }).handler(async () => {
+  const { data, error } = await getSupabase()
+    .from("people")
+    .select("id, full_name, date_of_birth")
+    .order("full_name")
+    .limit(1000);
+  if (error) throw error;
+  return data ?? [];
+});
+
+// ---------- Case tracking ----------
+export const listCases = createServerFn({ method: "GET" })
+  .inputValidator((data) =>
+    z.object({ search: z.string().max(120).default(""), status: z.string().max(80).default("") }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    const supabase = getSupabase();
+    let q = supabase
+      .from("criminal_records")
+      .select("id, person_id, offense, offense_date, case_number, jurisdiction, status, sentence, created_at, people(full_name)")
+      .order("offense_date", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .limit(500);
+    if (data.status) q = q.eq("status", data.status);
+    const term = data.search.trim();
+    if (term) {
+      const like = `%${term.replace(/[%_,()]/g, " ")}%`;
+      q = q.or(`offense.ilike.${like},case_number.ilike.${like},jurisdiction.ilike.${like}`);
+    }
+    const { data: rows, error } = await q;
+    if (error) throw error;
+    const { data: all } = await supabase.from("criminal_records").select("status");
+    const statuses = [...new Set((all ?? []).map((r) => r.status).filter((s): s is string => !!s))].sort();
+    return {
+      rows: (rows ?? []).map((r) => ({
+        ...r,
+        person_name: (r.people as { full_name: string } | null)?.full_name ?? "Unknown",
+      })),
+      statuses,
+    };
+  });
