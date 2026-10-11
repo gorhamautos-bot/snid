@@ -280,3 +280,31 @@ export const reopenCase = createServerFn({ method: "POST" })
     });
     return { ok: true };
   });
+
+export const listExpiringCourtDocs = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ days: z.number().int().min(1).max(365).default(30) }).parse(d ?? {}))
+  .handler(async ({ data }) => {
+    const today = new Date();
+    const limit = new Date(today.getTime() + data.days * 86400000).toISOString().slice(0, 10);
+    const { data: rows, error } = await getSupabase()
+      .from("person_files")
+      .select("id, file_name, expiry_date, criminal_record_id, criminal_records(case_number, offense), people(full_name)")
+      .eq("document_type", "Court document")
+      .not("expiry_date", "is", null)
+      .lte("expiry_date", limit)
+      .order("expiry_date");
+    if (error) throw error;
+    const t = today.toISOString().slice(0, 10);
+    return (rows ?? []).map((r) => ({
+      id: r.id,
+      file_name: r.file_name,
+      expiry_date: r.expiry_date as string,
+      expired: (r.expiry_date as string) < t,
+      case_id: r.criminal_record_id,
+      case_label:
+        (r.criminal_records as { case_number: string | null; offense: string } | null)?.case_number ??
+        (r.criminal_records as { offense: string } | null)?.offense ??
+        null,
+      person_name: (r.people as { full_name: string } | null)?.full_name ?? "Unknown",
+    }));
+  });

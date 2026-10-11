@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { listCases } from "@/lib/people.functions";
+import { listExpiringCourtDocs } from "@/lib/cases.functions";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 
@@ -41,6 +42,11 @@ function CasesPage() {
     queryKey: ["cases", q, status, doc],
     queryFn: () => fetchCases({ data: { search: q, status, doc } }),
   });
+  const fetchExpiring = useServerFn(listExpiringCourtDocs);
+  const { data: expiring } = useSuspenseQuery({
+    queryKey: ["cases", "expiring"],
+    queryFn: () => fetchExpiring({ data: { days: 30 } }),
+  });
   const [term, setTerm] = useState(q);
   const [docTerm, setDocTerm] = useState(doc);
 
@@ -52,6 +58,30 @@ function CasesPage() {
         <p className="mt-1 text-sm text-muted-foreground">
           {data.rows.length} case{data.rows.length === 1 ? "" : "s"}, newest first.
         </p>
+        {expiring.length > 0 && (
+          <div role="alert" className="mt-6 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm">
+            <p className="font-semibold text-destructive">
+              Court document alerts: {expiring.filter((e) => !e.expired).length} expiring within 30 days,{" "}
+              {expiring.filter((e) => e.expired).length} already expired
+            </p>
+            <ul className="mt-2 space-y-1">
+              {expiring.map((e) => (
+                <li key={e.id} className="flex flex-wrap gap-2">
+                  <span className={e.expired ? "font-medium text-destructive" : "font-medium"}>
+                    {e.expired ? "Expired" : "Expires"} {e.expiry_date}
+                  </span>
+                  <Link to="/documents/$id" params={{ id: e.id }} className="hover:underline">{e.file_name}</Link>
+                  <span className="text-muted-foreground">· {e.person_name}</span>
+                  {e.case_id && (
+                    <Link to="/cases/$id" params={{ id: e.case_id }} className="text-primary hover:underline">
+                      {e.case_label ?? "Open case"}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <form
           className="mt-6 flex flex-wrap gap-2"
           onSubmit={(e) => {
