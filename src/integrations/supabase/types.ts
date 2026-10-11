@@ -268,6 +268,7 @@ export type Database = {
       }
       person_files: {
         Row: {
+          case_status: string | null
           created_at: string
           created_by: string | null
           criminal_record_id: string | null
@@ -282,6 +283,7 @@ export type Database = {
           person_id: string
         }
         Insert: {
+          case_status?: string | null
           created_at?: string
           created_by?: string | null
           criminal_record_id?: string | null
@@ -296,6 +298,7 @@ export type Database = {
           person_id: string
         }
         Update: {
+          case_status?: string | null
           created_at?: string
           created_by?: string | null
           criminal_record_id?: string | null
