@@ -295,6 +295,44 @@ function PersonDetailPage() {
       </div>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold tracking-tight">Vehicle information</h2>
+        <Button onClick={() => setEditOpen(true)}>+ Add vehicle</Button>
+      </div>
+      <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
+        {vehicles.length === 0 ? (
+          <p className="p-8 text-center text-sm text-muted-foreground">No vehicles added. Use “Edit details” to add one.</p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {vehicles.map((v) => (
+              <li key={v.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
+                <div className="min-w-0 flex-1 text-sm">
+                  <p className="font-semibold">
+                    {[v.year, v.make, v.model].filter(Boolean).join(" ") || "Vehicle"}
+                    {v.color ? (
+                      <span className="ml-2 rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+                        {v.color}
+                      </span>
+                    ) : null}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {[
+                      v.plate_number && `Plate ${v.plate_number}`,
+                      v.insurance && `Insurance: ${v.insurance}`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
+                <Button variant="destructive" onClick={() => handleDeleteVehicle(v)}>
+                  Remove
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold tracking-tight">Documents</h2>
         <label className="cursor-pointer rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
           {uploading ? "Uploading…" : "+ Upload files"}
