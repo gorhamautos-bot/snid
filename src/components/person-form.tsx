@@ -102,7 +102,7 @@ export function PersonForm({
     if (!open) return;
     const next = { ...emptyValues };
     const src = (person ?? {}) as Record<string, unknown>;
-    for (const k of Object.keys(next) as Field[]) {
+    for (const k of Object.keys(next) as FieldName[]) {
       const v = src[k];
       if (typeof v === "string") next[k] = v;
     }
@@ -113,7 +113,7 @@ export function PersonForm({
     setPhoto(null);
   }, [open, person]);
 
-  const set = (field: Field, value: string) => setValues((v) => ({ ...v, [field]: value }));
+  const set = (field: FieldName, value: string) => setValues((v) => ({ ...v, [field]: value }));
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
