@@ -29,6 +29,7 @@ const emptyValues = {
   date_of_birth: "",
   date_of_death: "",
   gender: "",
+  nationality: "",
   national_id: "",
   phone: "",
   email: "",
@@ -376,6 +377,20 @@ export function PersonForm({
                       <option value="">—</option>
                       <option value="Male">Male</option>
                       <option value="Female">Female</option>
+                    </select>
+                  ) : f.key === "nationality" ? (
+                    <select
+                      id="pf-nationality"
+                      className="field-input"
+                      value={values.nationality}
+                      onChange={(e) => set("nationality", e.target.value)}
+                    >
+                      <option value="">—</option>
+                      {countries.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
                     </select>
                   ) : (
                     <input
