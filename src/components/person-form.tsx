@@ -173,7 +173,7 @@ const relationLabel: Record<Relation, string> = {
   wife: "Wife",
   husband: "Husband",
 };
-const SPOUSE_RELATIONS: Relation[] = ["spouse", "wife", "husband"];
+const SPOUSE_RELATIONS: Relation[] = ["wife", "husband"];
 
 export function PersonForm({
   open,
