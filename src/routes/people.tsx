@@ -151,17 +151,30 @@ function PeoplePage() {
         </Button>
       </div>
 
-      <form onSubmit={submitSearch} className="mt-6 flex flex-wrap gap-2">
+      <form onSubmit={submitSearch} className="mt-6 flex flex-wrap items-center gap-2">
         <input
           className="field-input max-w-sm"
           placeholder="Search name, email, phone, or ID Number (NIRA)…"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
         />
+        <select
+          aria-label="Filter by nationality"
+          className="field-input w-56"
+          value={nationality}
+          onChange={(e) => changeNationality(e.target.value)}
+        >
+          <option value="">All nationalities</option>
+          {countries.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
         <Button variant="secondary" type="submit">
           Search
         </Button>
-        {q && (
+        {(q || nationality) && (
           <Button
             variant="ghost"
             type="button"
