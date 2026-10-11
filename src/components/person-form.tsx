@@ -158,7 +158,7 @@ export const DOCUMENT_TYPES = [
 ];
 
 type FamilyEntry = { key: string; id?: string; relationship: Relation; related_person_id: string; name?: string; marriage_date?: string };
-type DocEntry = { key: string; type: string; date: string; expiry?: string; file: File | null };
+type DocEntry = { key: string; type: string; date: string; expiry?: string; caseStatus: string; file: File | null };
 let miscKey = 0;
 const nextKey = (p: string) => `${p}-${++miscKey}`;
 const relationLabel: Record<Relation, string> = { spouse: "Spouse", child: "Child", parent: "Parent" };
