@@ -538,7 +538,7 @@ export const listCases = createServerFn({ method: "GET" })
       if (fe) throw fe;
       const ids = [...new Set((files ?? []).map((f) => f.criminal_record_id).filter((x): x is string => !!x))];
       if (ids.length === 0) return { rows: [], statuses: [] };
-      var docIds = ids;
+      docIds = ids;
     }
     let q = supabase
       .from("criminal_records")
