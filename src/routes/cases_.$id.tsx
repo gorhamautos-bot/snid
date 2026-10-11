@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { getCase, updateCaseStatus, linkDocumentToCase, addCaseNote, reopenCase } from "@/lib/cases.functions";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
+import { caseStatusBadgeClass } from "@/lib/utils";
 
 const STATUSES = ["Charged", "Pending", "Under investigation", "In court", "Convicted", "Acquitted", "Dismissed", "Appealed", "Complete"];
 
@@ -114,10 +115,10 @@ function CasePage() {
               .join("")}
           </p>
           <div className="mt-3 flex flex-wrap gap-2 text-sm">
-            <span className="rounded-md bg-secondary px-2 py-0.5 font-medium text-secondary-foreground">
+            <span className={caseStatusBadgeClass(record.status)}>
               {record.status ?? "No status"}
             </span>
-            {record.sentence && <span className="text-muted-foreground">Sentence: {record.sentence}</span>}
+            {record.sentence && <span className="text-muted-foreground">Sentence Date (Jail Time): {record.sentence}</span>}
             <Link to="/cases/$id/print" params={{ id }} className="ml-auto font-medium text-primary hover:underline">
               Printable summary
             </Link>
@@ -171,7 +172,7 @@ function CasePage() {
                       </span>
                     </p>
                     {h.entry_type !== "note" && <p className="mt-0.5 font-semibold">{h.status ?? "Status not set"}</p>}
-                    {h.sentence && <p className="text-sm">Sentence: {h.sentence}</p>}
+                    {h.sentence && <p className="text-sm">Sentence Date (Jail Time): {h.sentence}</p>}
                     {h.notes && (
                       <p className={`whitespace-pre-wrap text-sm ${h.entry_type === "note" ? "mt-1 rounded-lg border border-border bg-card p-3 text-foreground" : "text-muted-foreground"}`}>
                         {h.notes}
@@ -271,7 +272,7 @@ function CasePage() {
                 <input id="cs-date" type="date" className="field-input" value={form.status_date} onChange={(e) => setForm({ ...form, status_date: e.target.value })} />
               </div>
               <div>
-                <label className="field-label" htmlFor="cs-sentence">Sentence</label>
+                <label className="field-label" htmlFor="cs-sentence">Sentence Date (Jail Time)</label>
                 <input id="cs-sentence" className="field-input" placeholder={record.sentence ?? ""} value={form.sentence} onChange={(e) => setForm({ ...form, sentence: e.target.value })} />
               </div>
               <div>

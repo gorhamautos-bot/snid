@@ -22,6 +22,7 @@ import {
 import { PersonForm } from "@/components/person-form";
 import { AppHeader } from "@/components/app-header";
 import { Button, Modal } from "@/components/ui-bits";
+import { caseStatusBadgeClass } from "@/lib/utils";
 import { generateProfileSummary } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/people_/$id")({
@@ -370,7 +371,7 @@ function PersonDetailPage() {
                   <p className="font-semibold">
                     {r.offense}
                     {r.status ? (
-                      <span className="ml-2 rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+                      <span className={`ml-2 ${caseStatusBadgeClass(r.status)}`}>
                         {r.status}
                       </span>
                     ) : null}
@@ -380,7 +381,7 @@ function PersonDetailPage() {
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
-                  {r.sentence && <p className="mt-1">Sentence: {r.sentence}</p>}
+                  {r.sentence && <p className="mt-1">Sentence Date (Jail Time): {r.sentence}</p>}
                   {r.notes && <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{r.notes}</p>}
                 </div>
                 <Button variant="destructive" onClick={() => handleDeleteRecord(r)}>
@@ -566,7 +567,7 @@ function PersonDetailPage() {
                       </span>
                     )}
                     {file.case_status && (
-                      <span className="mr-2 rounded-md bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                      <span className={`mr-2 ${caseStatusBadgeClass(file.case_status)}`}>
                         {file.case_status}
                       </span>
                     )}
@@ -696,7 +697,7 @@ function RecordForm({
             <input id="cr-case" className="field-input" placeholder={courts.find((c) => c.name === v.jurisdiction)?.case_prefix} value={v.case_number} onChange={(e) => set("case_number", e.target.value)} />
           </div>
           <div>
-            <label className="field-label" htmlFor="cr-jur">Court</label>
+            <label className="field-label" htmlFor="cr-jur">Court Names</label>
             <select id="cr-jur" className="field-input" value={v.jurisdiction} onChange={(e) => set("jurisdiction", e.target.value)}>
               <option value="">—</option>
               {courts.map((c) => (
@@ -722,7 +723,7 @@ function RecordForm({
           </div>
         </div>
         <div>
-          <label className="field-label" htmlFor="cr-sentence">Sentence</label>
+          <label className="field-label" htmlFor="cr-sentence">Sentence Date (Jail Time)</label>
           <input id="cr-sentence" className="field-input" value={v.sentence} onChange={(e) => set("sentence", e.target.value)} />
         </div>
         <div>
