@@ -532,33 +532,52 @@ export function PersonForm({
                     <label className="field-label" htmlFor={`pf-rec-${r.key}-${f.key}`}>
                       {f.label}
                     </label>
-                    {f.key === "jurisdiction" ? (
-                      <select
-                        id={`pf-rec-${r.key}-${f.key}`}
-                        className="field-input"
-                        value={r[f.key]}
-                        onChange={(e) => setRecord(r.key, f.key, e.target.value)}
-                      >
-                        <option value="">—</option>
-                        {r.jurisdiction && !courts.some((c) => c.name === r.jurisdiction) && (
-                          <option value={r.jurisdiction}>{r.jurisdiction} (not in court list)</option>
-                        )}
-                        {courts.map((c) => (
-                          <option key={c.id} value={c.name}>{c.name} — {c.jurisdiction}</option>
-                        ))}
-                      </select>
-                    ) : (
-                      <input
-                        id={`pf-rec-${r.key}-${f.key}`}
-                        type={f.type ?? "text"}
-                        className="field-input"
-                        placeholder={f.key === "case_number" ? courts.find((c) => c.name === r.jurisdiction)?.case_prefix : undefined}
-                        value={r[f.key]}
-                        onChange={(e) => setRecord(r.key, f.key, e.target.value)}
-                      />
-                    )}
+                    <input
+                      id={`pf-rec-${r.key}-${f.key}`}
+                      type={f.type ?? "text"}
+                      className="field-input"
+                      value={r[f.key]}
+                      onChange={(e) => setRecord(r.key, f.key, e.target.value)}
+                    />
                   </div>
                 ))}
+                <div>
+                  <label className="field-label" htmlFor={`pf-rec-${r.key}-status`}>
+                    Case status
+                  </label>
+                  <select
+                    id={`pf-rec-${r.key}-status`}
+                    className="field-input"
+                    value={r.status}
+                    onChange={(e) => setRecord(r.key, "status", e.target.value)}
+                  >
+                    <option value="">—</option>
+                    {r.status && !CASE_STATUSES.includes(r.status) && (
+                      <option value={r.status}>{r.status}</option>
+                    )}
+                    {CASE_STATUSES.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="field-label" htmlFor={`pf-rec-${r.key}-file`}>
+                    Document
+                  </label>
+                  <input
+                    id={`pf-rec-${r.key}-file`}
+                    type="file"
+                    className="field-input file:mr-3 file:rounded-md file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-sm file:font-medium"
+                    onChange={(e) =>
+                      setRecords((rs) =>
+                        rs.map((x) => (x.key === r.key ? { ...x, file: e.target.files?.[0] ?? null } : x)),
+                      )
+                    }
+                  />
+                  {r.file && (
+                    <p className="mt-1 text-xs text-muted-foreground">Selected: {r.file.name}</p>
+                  )}
+                </div>
               </div>
             </div>
           ))}
