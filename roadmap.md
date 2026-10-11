@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Wanted section beneath profile picture: Levels 1–3 with distinct picture colors; verify save and clear
+- [x] Wanted section beneath profile picture: Levels 1–3 with distinct picture colors; save, reload and clear verified
 
 - [x] Remove login (routes public, anon DB access, auth pages deleted)
 - [x] Verify detail page + criminal record add works without login

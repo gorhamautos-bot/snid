@@ -49,6 +49,10 @@ export const Route = createFileRoute("/people")({
     meta: [
       { title: "People Registry" },
       { name: "description", content: "Browse and manage personal information entries." },
+      { property: "og:title", content: "People Registry" },
+      { property: "og:description", content: "Browse and manage personal information entries." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: PeoplePage,
