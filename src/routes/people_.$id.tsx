@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { listCourts } from "@/lib/courts.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -95,6 +96,13 @@ function PersonDetailPage() {
   const [editOpen, setEditOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [removingFileId, setRemovingFileId] = useState<string | null>(null);
+  const [docSearch, setDocSearch] = useState("");
+  const docNeedle = docSearch.trim().toLowerCase();
+  const shownFiles = docNeedle
+    ? files.filter((f) =>
+        [f.file_name, f.document_type ?? ""].some((t) => t.toLowerCase().includes(docNeedle)),
+      )
+    : files;
 
   // AI summary state: selected record/vehicle ids, generation status, output.
   const [selectedRecordIds, setSelectedRecordIds] = useState<Set<string>>(new Set());
@@ -527,14 +535,25 @@ function PersonDetailPage() {
         </label>
       </div>
 
+      {files.length > 0 && (
+        <input
+          className="field-input mt-4 max-w-sm"
+          placeholder="Search documents by name or type…"
+          aria-label="Search documents"
+          value={docSearch}
+          onChange={(e) => setDocSearch(e.target.value)}
+        />
+      )}
       <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
         {files.length === 0 ? (
           <p className="p-8 text-center text-sm text-muted-foreground">
             No documents attached yet.
           </p>
+        ) : shownFiles.length === 0 ? (
+          <p className="p-8 text-center text-sm text-muted-foreground">No documents match "{docSearch}".</p>
         ) : (
           <ul className="divide-y divide-border">
-            {files.map((file) => (
+            {shownFiles.map((file) => (
               <li key={file.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-xs font-bold text-secondary-foreground">
                   {file.file_name.split(".").pop()?.slice(0, 3).toUpperCase() || "FILE"}
@@ -552,6 +571,9 @@ function PersonDetailPage() {
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {file.document_date ? `Dated ${file.document_date} · ` : ""}
+                    {file.expiry_date
+                      ? `${file.expiry_date < new Date().toISOString().slice(0, 10) ? "Expired" : "Expires"} ${file.expiry_date} · `
+                      : ""}
                     {formatBytes(file.file_size)}
                     {file.created_at ? ` · ${new Date(file.created_at).toLocaleDateString()}` : ""}
                   </p>
@@ -631,6 +653,7 @@ function RecordForm({
   const save = useServerFn(addCriminalRecord);
   const [v, setV] = useState(emptyRecord);
   const [busy, setBusy] = useState(false);
+  const { data: courts = [] } = useQuery({ queryKey: ["courts"], queryFn: () => listCourts() });
   useEffect(() => {
     if (open) setV(emptyRecord);
   }, [open]);
@@ -665,11 +688,21 @@ function RecordForm({
           </div>
           <div>
             <label className="field-label" htmlFor="cr-case">Case number</label>
-            <input id="cr-case" className="field-input" value={v.case_number} onChange={(e) => set("case_number", e.target.value)} />
+            <input id="cr-case" className="field-input" placeholder={courts.find((c) => c.name === v.jurisdiction)?.case_prefix} value={v.case_number} onChange={(e) => set("case_number", e.target.value)} />
           </div>
           <div>
-            <label className="field-label" htmlFor="cr-jur">Court / jurisdiction</label>
-            <input id="cr-jur" className="field-input" value={v.jurisdiction} onChange={(e) => set("jurisdiction", e.target.value)} />
+            <label className="field-label" htmlFor="cr-jur">Court</label>
+            <select id="cr-jur" className="field-input" value={v.jurisdiction} onChange={(e) => set("jurisdiction", e.target.value)}>
+              <option value="">—</option>
+              {courts.map((c) => (
+                <option key={c.id} value={c.name}>{c.name} — {c.jurisdiction}</option>
+              ))}
+            </select>
+            {courts.length === 0 && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                No courts yet — add them on the <Link to="/courts" className="underline">Courts</Link> page.
+              </p>
+            )}
           </div>
           <div>
             <label className="field-label" htmlFor="cr-status">Status</label>

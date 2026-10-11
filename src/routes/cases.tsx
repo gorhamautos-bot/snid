@@ -102,6 +102,7 @@ function CasesPage() {
                   <th className="px-4 py-3 font-semibold">Status</th>
                   <th className="px-4 py-3 font-semibold">Sentence</th>
                   <th className="px-4 py-3 font-semibold">Docs</th>
+                  <th className="px-4 py-3 font-semibold">Court papers</th>
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
@@ -127,6 +128,20 @@ function CasesPage() {
                     </td>
                     <td className="px-4 py-3">{r.sentence ?? "—"}</td>
                     <td className="px-4 py-3 text-muted-foreground">{r.document_count}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-xs">
+                      {r.court_valid + r.court_expired === 0 ? (
+                        <span className="text-muted-foreground">—</span>
+                      ) : (
+                        <span className="flex gap-1">
+                          {r.court_valid > 0 && (
+                            <span className="rounded-md bg-primary/10 px-2 py-0.5 font-medium text-primary">{r.court_valid} valid</span>
+                          )}
+                          {r.court_expired > 0 && (
+                            <span className="rounded-md bg-destructive/10 px-2 py-0.5 font-medium text-destructive">{r.court_expired} expired</span>
+                          )}
+                        </span>
+                      )}
+                    </td>
                     <td className="px-4 py-3">
                       <Link to="/cases/$id" params={{ id: r.id }} className="font-medium text-primary hover:underline">
                         Open case
