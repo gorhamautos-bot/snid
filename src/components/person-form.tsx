@@ -3,7 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { createPerson, updatePerson, type PersonRow } from "@/lib/people.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { createPerson, updatePerson, setPersonPhoto, type PersonRow } from "@/lib/people.functions";
 import { Modal, Button } from "@/components/ui-bits";
 
 const emptyValues = {
@@ -59,8 +60,20 @@ export function PersonForm({
   const queryClient = useQueryClient();
   const saveNew = useServerFn(createPerson);
   const saveExisting = useServerFn(updatePerson);
+  const savePhoto = useServerFn(setPersonPhoto);
   const [values, setValues] = useState(emptyValues);
+  const [photo, setPhoto] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+
+  async function uploadPhoto(personId: string) {
+    if (!photo) return;
+    const path = `${personId}/photo-${crypto.randomUUID()}-${photo.name.replace(/[/\\]/g, "_")}`;
+    const { error: uploadError } = await supabase.storage
+      .from("person-files")
+      .upload(path, photo);
+    if (uploadError) throw uploadError;
+    await savePhoto({ data: { id: personId, photo_path: path } });
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -74,6 +87,7 @@ export function PersonForm({
       next.first_name = src["full_name"] as string;
     }
     setValues(next);
+    setPhoto(null);
   }, [open, person]);
 
   const set = (field: Field, value: string) => setValues((v) => ({ ...v, [field]: value }));
@@ -84,12 +98,14 @@ export function PersonForm({
     try {
       if (person?.id) {
         await saveExisting({ data: { id: person.id, ...values } });
+        await uploadPhoto(person.id);
         await queryClient.invalidateQueries({ queryKey: ["people"] });
         await queryClient.invalidateQueries({ queryKey: ["person", person.id] });
         toast.success("Details saved");
         onClose();
       } else {
         const created = await saveNew({ data: values });
+        await uploadPhoto(created.id);
         await queryClient.invalidateQueries({ queryKey: ["people"] });
         onClose();
         navigate({ to: "/people/$id", params: { id: created.id } });
@@ -104,6 +120,21 @@ export function PersonForm({
   return (
     <Modal open={open} title={person?.id ? "Edit person" : "Add person"} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="field-label" htmlFor="pf-photo">
+            Profile picture
+          </label>
+          <input
+            id="pf-photo"
+            type="file"
+            accept="image/*"
+            className="field-input file:mr-3 file:rounded-md file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-sm file:font-medium"
+            onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+          />
+          {photo && (
+            <p className="mt-1 text-xs text-muted-foreground">Selected: {photo.name}</p>
+          )}
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           {fields.map((f) => (
             <div key={f.key} className={f.wide ? "sm:col-span-2" : undefined}>

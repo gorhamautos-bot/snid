@@ -1,6 +1,29 @@
 import { createServerFn } from "@tanstack/react-start";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
+
+// Public registry: no sign-in required. Server functions use the publishable
+// key; database policies grant anonymous access.
+function getSupabase(): SupabaseClient<Database> {
+  const url = process.env["SUPABASE_URL"];
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  if (!url || !key) throw new Error("Missing Supabase environment variables");
+  return createClient<Database>(url, key, {
+    global: {
+      fetch: (input, init) => {
+        const headers = new Headers(
+          typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined,
+        );
+        if (init?.headers) new Headers(init.headers).forEach((v, k) => headers.set(k, v));
+        if (headers.get("Authorization") === `Bearer ${key}`) headers.delete("Authorization");
+        headers.set("apikey", key);
+        return fetch(input, { ...init, headers });
+      },
+    },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
 
 const optionalText = (max: number) =>
   z.string().trim().max(max).optional().transform((v) => (v ? v : null));
@@ -35,7 +58,6 @@ function withFullName(v: PersonInput) {
 export type PersonInput = z.infer<typeof personInputSchema>;
 
 export const listPeople = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((data) =>
     z
       .object({
@@ -45,11 +67,10 @@ export const listPeople = createServerFn({ method: "GET" })
       })
       .parse(data),
   )
-  .handler(async ({ data, context }) => {
+  .handler(async ({ data }) => {
+    const supabase = getSupabase();
     const PAGE_SIZE = data.pageSize;
-    let query = context.supabase
-      .from("people")
-      .select("*", { count: "exact" });
+    let query = supabase.from("people").select("*", { count: "exact" });
 
     const term = data.search.trim();
     if (term) {
@@ -75,10 +96,10 @@ export const listPeople = createServerFn({ method: "GET" })
   });
 
 export const getPerson = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
-  .handler(async ({ data, context }) => {
-    const { data: person, error } = await context.supabase
+  .handler(async ({ data }) => {
+    const supabase = getSupabase();
+    const { data: person, error } = await supabase
       .from("people")
       .select("*")
       .eq("id", data.id)
@@ -86,13 +107,13 @@ export const getPerson = createServerFn({ method: "GET" })
     if (error) throw error;
     if (!person) throw new Response("Not found", { status: 404 });
 
-    const { data: files, error: filesError } = await context.supabase
+    const { data: files, error: filesError } = await supabase
       .from("person_files")
       .select("*")
       .eq("person_id", data.id)
       .order("created_at", { ascending: false });
     if (filesError) throw filesError;
-    const { data: records, error: recError } = await context.supabase
+    const { data: records, error: recError } = await supabase
       .from("criminal_records")
       .select("*")
       .eq("person_id", data.id)
@@ -102,12 +123,12 @@ export const getPerson = createServerFn({ method: "GET" })
   });
 
 export const createPerson = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((data) => personInputSchema.parse(data))
-  .handler(async ({ data, context }) => {
-    const { data: person, error } = await context.supabase
+  .handler(async ({ data }) => {
+    const supabase = getSupabase();
+    const { data: person, error } = await supabase
       .from("people")
-      .insert({ ...withFullName(data), created_by: context.userId })
+      .insert(withFullName(data))
       .select("id")
       .single();
     if (error) throw error;
@@ -115,28 +136,27 @@ export const createPerson = createServerFn({ method: "POST" })
   });
 
 export const updatePerson = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((data) =>
     z.object({ id: z.string().uuid() }).extend(personInputSchema.shape).parse(data),
   )
-  .handler(async ({ data, context }) => {
+  .handler(async ({ data }) => {
+    const supabase = getSupabase();
     const { id, ...values } = data;
-    const { error } = await context.supabase.from("people").update(withFullName(values)).eq("id", id);
+    const { error } = await supabase.from("people").update(withFullName(values)).eq("id", id);
     if (error) throw error;
     return { ok: true };
   });
 
 export const deletePerson = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
-  .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("people").delete().eq("id", data.id);
+  .handler(async ({ data }) => {
+    const supabase = getSupabase();
+    const { error } = await supabase.from("people").delete().eq("id", data.id);
     if (error) throw error;
     return { ok: true };
   });
 
 export const addPersonFile = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((data) =>
     z
       .object({
@@ -148,8 +168,9 @@ export const addPersonFile = createServerFn({ method: "POST" })
       })
       .parse(data),
   )
-  .handler(async ({ data, context }) => {
-    const { data: file, error } = await context.supabase
+  .handler(async ({ data }) => {
+    const supabase = getSupabase();
+    const { data: file, error } = await supabase
       .from("person_files")
       .insert({
         person_id: data.person_id,
@@ -157,7 +178,6 @@ export const addPersonFile = createServerFn({ method: "POST" })
         file_path: data.file_path,
         mime_type: data.mime_type,
         file_size: data.file_size,
-        created_by: context.userId,
       })
       .select("*")
       .single();
@@ -166,10 +186,10 @@ export const addPersonFile = createServerFn({ method: "POST" })
   });
 
 export const deletePersonFile = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
-  .handler(async ({ data, context }) => {
-    const { data: row, error } = await context.supabase
+  .handler(async ({ data }) => {
+    const supabase = getSupabase();
+    const { data: row, error } = await supabase
       .from("person_files")
       .delete()
       .eq("id", data.id)
@@ -219,12 +239,12 @@ export type PersonFileRow = {
 };
 
 export const setPersonPhoto = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((data) =>
     z.object({ id: z.string().uuid(), photo_path: z.string().min(1).max(600) }).parse(data),
   )
-  .handler(async ({ data, context }) => {
-    const { error } = await context.supabase
+  .handler(async ({ data }) => {
+    const supabase = getSupabase();
+    const { error } = await supabase
       .from("people")
       .update({ photo_path: data.photo_path })
       .eq("id", data.id);
@@ -233,7 +253,6 @@ export const setPersonPhoto = createServerFn({ method: "POST" })
   });
 
 export const addCriminalRecord = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((data) =>
     z
       .object({
@@ -248,19 +267,18 @@ export const addCriminalRecord = createServerFn({ method: "POST" })
       })
       .parse(data),
   )
-  .handler(async ({ data, context }) => {
-    const { error } = await context.supabase
-      .from("criminal_records")
-      .insert({ ...data, created_by: context.userId });
+  .handler(async ({ data }) => {
+    const supabase = getSupabase();
+    const { error } = await supabase.from("criminal_records").insert(data);
     if (error) throw error;
     return { ok: true };
   });
 
 export const deleteCriminalRecord = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
-  .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("criminal_records").delete().eq("id", data.id);
+  .handler(async ({ data }) => {
+    const supabase = getSupabase();
+    const { error } = await supabase.from("criminal_records").delete().eq("id", data.id);
     if (error) throw error;
     return { ok: true };
   });
