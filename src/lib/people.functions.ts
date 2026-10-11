@@ -426,18 +426,20 @@ export type Relation =
   | "son"
   | "wife"
   | "husband";
-const inverse: Record<Relation, Relation> = {
-  spouse: "spouse",
-  child: "parent",
-  parent: "child",
-  father: "child",
-  mother: "child",
-  daughter: "parent",
-  son: "parent",
-  wife: "spouse",
-  husband: "spouse",
-};
-export const RELATION_VALUES = Object.keys(inverse) as Relation[];
+// Selectable in the form. "spouse", "child" and "parent" remain only as
+// display fallbacks for links saved before they were removed.
+export const RELATION_VALUES: Relation[] = ["father", "mother", "daughter", "son", "wife", "husband"];
+function inverseOf(rel: Relation, otherGender: string | null): Relation {
+  if (rel === "wife") return "husband";
+  if (rel === "husband") return "wife";
+  const male = otherGender === "Male";
+  const female = otherGender === "Female";
+  if (rel === "father" || rel === "mother" || rel === "parent")
+    return male ? "son" : female ? "daughter" : "child";
+  if (rel === "son" || rel === "daughter" || rel === "child")
+    return male ? "father" : female ? "mother" : "parent";
+  return "spouse";
+}
 const parentLike: Relation[] = ["parent", "father", "mother"];
 const childLike: Relation[] = ["child", "son", "daughter"];
 const spouseLike: Relation[] = ["spouse", "wife", "husband"];
@@ -445,7 +447,7 @@ const spouseLike: Relation[] = ["spouse", "wife", "husband"];
 export type FamilyLink = {
   id: string;
   relationship: Relation;
-  person: { id: string; full_name: string; photo_path: string | null; date_of_birth: string | null };
+  person: { id: string; full_name: string; photo_path: string | null; date_of_birth: string | null; gender: string | null };
 };
 
 async function loadFamily(supabase: SupabaseClient<Database>, personId: string): Promise<FamilyLink[]> {
@@ -459,7 +461,7 @@ async function loadFamily(supabase: SupabaseClient<Database>, personId: string):
   if (otherIds.length === 0) return [];
   const { data: people, error: pe } = await supabase
     .from("people")
-    .select("id, full_name, photo_path, date_of_birth")
+    .select("id, full_name, photo_path, date_of_birth, gender")
     .in("id", otherIds);
   if (pe) throw pe;
   const byId = new Map((people ?? []).map((p) => [p.id, p]));
@@ -469,7 +471,7 @@ async function loadFamily(supabase: SupabaseClient<Database>, personId: string):
     const other = byId.get(mine ? r.related_person_id : r.person_id);
     if (!other) continue;
     const rel = r.relationship as Relation;
-    links.push({ id: r.id, relationship: mine ? rel : inverse[rel], person: other });
+    links.push({ id: r.id, relationship: mine ? rel : inverseOf(rel, other.gender), person: other });
   }
   return links;
 }
@@ -519,17 +521,7 @@ export const addRelationship = createServerFn({ method: "POST" })
       .object({
         person_id: z.string().uuid(),
         related_person_id: z.string().uuid(),
-        relationship: z.enum([
-          "spouse",
-          "child",
-          "parent",
-          "father",
-          "mother",
-          "daughter",
-          "son",
-          "wife",
-          "husband",
-        ]),
+        relationship: z.enum(["father", "mother", "daughter", "son", "wife", "husband"]),
         marriage_date: optionalText(10),
         divorce_date: optionalText(10),
       })

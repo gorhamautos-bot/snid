@@ -20,6 +20,7 @@ import {
   addRelationship,
   deleteRelationship,
   listPeopleOptions,
+  RELATION_VALUES,
   type Relation,
   type PersonRow,
   type CriminalRecordRow,
@@ -172,7 +173,7 @@ const relationLabel: Record<Relation, string> = {
   wife: "Wife",
   husband: "Husband",
 };
-const SPOUSE_RELATIONS: Relation[] = ["spouse", "wife", "husband"];
+const SPOUSE_RELATIONS: Relation[] = ["wife", "husband"];
 
 export function PersonForm({
   open,
@@ -656,7 +657,7 @@ export function PersonForm({
                       setFamily((fs) => fs.map((x) => (x.key === f.key ? { ...x, relationship: e.target.value as Relation } : x)))
                     }
                   >
-                    {(Object.keys(relationLabel) as Relation[]).map((r) => (
+                    {RELATION_VALUES.map((r) => (
                       <option key={r} value={r}>{relationLabel[r]}</option>
                     ))}
                   </select>
@@ -765,7 +766,7 @@ export function PersonForm({
             variant="outline"
             type="button"
             onClick={() =>
-              setFamily((fs) => [...fs, { key: nextKey("fam"), relationship: "spouse", related_person_id: "" }])
+              setFamily((fs) => [...fs, { key: nextKey("fam"), relationship: "father", related_person_id: "" }])
             }
           >
             + Add family member

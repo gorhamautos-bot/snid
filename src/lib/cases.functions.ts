@@ -148,22 +148,22 @@ export const listFamilyEvents = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const sb = getSupabase();
     const [{ data: people, error }, { data: rels, error: re }] = await Promise.all([
-      sb.from("people").select("id, full_name, date_of_birth, date_of_death").limit(2000),
+      sb.from("people").select("id, full_name, date_of_birth, date_of_death, gender").limit(2000),
       sb.from("family_relationships").select("person_id, related_person_id, relationship, marriage_date"),
     ]);
     if (error) throw error;
     if (re) throw re;
     const byId = new Map((people ?? []).map((p) => [p.id, p]));
-    const inverse: Record<string, string> = {
-      spouse: "spouse",
-      child: "parent",
-      parent: "child",
-      father: "child",
-      mother: "child",
-      daughter: "parent",
-      son: "parent",
-      wife: "spouse",
-      husband: "spouse",
+    const inverseOf = (rel: string, otherGender: string | null | undefined): string => {
+      if (rel === "wife") return "husband";
+      if (rel === "husband") return "wife";
+      const male = otherGender === "Male";
+      const female = otherGender === "Female";
+      if (rel === "father" || rel === "mother" || rel === "parent")
+        return male ? "son" : female ? "daughter" : "child";
+      if (rel === "son" || rel === "daughter" || rel === "child")
+        return male ? "father" : female ? "mother" : "parent";
+      return "spouse";
     };
     const parentLike = ["parent", "father", "mother"];
     const spouseLike = ["spouse", "wife", "husband"];
@@ -173,7 +173,7 @@ export const listFamilyEvents = createServerFn({ method: "GET" })
         if (!mine && r.related_person_id !== id) return [];
         const other = byId.get(mine ? r.related_person_id : r.person_id);
         if (!other) return [];
-        return [{ id: other.id, full_name: other.full_name, relationship: mine ? r.relationship : inverse[r.relationship]! }];
+        return [{ id: other.id, full_name: other.full_name, relationship: mine ? r.relationship : inverseOf(r.relationship, other.gender) }];
       });
     const events: FamilyEvent[] = [];
     for (const p of people ?? []) {
