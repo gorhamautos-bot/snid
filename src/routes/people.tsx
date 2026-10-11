@@ -8,6 +8,7 @@ import { listPeople, deletePerson, type PersonRow } from "@/lib/people.functions
 import { PersonForm } from "@/components/person-form";
 import { PersonPhoto } from "@/components/person-photo";
 import { AppHeader } from "@/components/app-header";
+import { countries } from "@/lib/countries";
 import { Button } from "@/components/ui-bits";
 
 type PeopleSearch = { q?: string | undefined; nat?: string | undefined; page?: number | undefined };
@@ -166,7 +167,6 @@ function PeoplePage() {
             type="button"
             onClick={() => {
               setSearchInput("");
-              setNat("");
               navigate({ to: "/people", search: {} });
             }}
           >
