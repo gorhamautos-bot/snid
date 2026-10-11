@@ -28,6 +28,8 @@ import {
 } from "@/lib/people.functions";
 import { Modal, Button } from "@/components/ui-bits";
 import { caseStatusSelectClass } from "@/lib/utils";
+import { PersonPhoto } from "@/components/person-photo";
+import { wantedClass, wantedLabel } from "@/lib/wanted";
 
 const emptyValues = {
   first_name: "",
@@ -199,6 +201,14 @@ export function PersonForm({
   const deleteVehicleFn = useServerFn(deleteVehicle);
   const [values, setValues] = useState(emptyValues);
   const [photo, setPhoto] = useState<File | null>(null);
+  const [wantedLevel, setWantedLevel] = useState<1 | 2 | 3 | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  useEffect(() => {
+    if (!photo) { setPhotoPreview(null); return; }
+    const url = URL.createObjectURL(photo);
+    setPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
   const [records, setRecords] = useState<RecordEntry[]>([]);
   const [vehicles, setVehicles] = useState<VehicleEntry[]>([]);
   const [busy, setBusy] = useState(false);
@@ -278,6 +288,7 @@ export function PersonForm({
     }
     setValues(next);
     setPhoto(null);
+    setWantedLevel(person?.wanted_level === 1 || person?.wanted_level === 2 || person?.wanted_level === 3 ? person.wanted_level : null);
     setRecords([]);
     setVehicles([]);
     setFamily([]);
@@ -436,7 +447,7 @@ export function PersonForm({
     setBusy(true);
     try {
       if (person?.id) {
-        await saveExisting({ data: { id: person.id, ...values } });
+        await saveExisting({ data: { id: person.id, ...values, wanted_level: wantedLevel } });
         await uploadPhoto(person.id);
         await saveRecords(person.id);
         await saveVehicles(person.id);
@@ -447,7 +458,7 @@ export function PersonForm({
         toast.success("Details saved");
         onClose();
       } else {
-        const created = await saveNew({ data: values });
+        const created = await saveNew({ data: { ...values, wanted_level: wantedLevel } });
         await uploadPhoto(created.id);
         await saveRecords(created.id);
         await saveVehicles(created.id);
@@ -481,7 +492,24 @@ export function PersonForm({
           {photo && (
             <p className="mt-1 text-xs text-muted-foreground">Selected: {photo.name}</p>
           )}
+          <div className="mt-3 flex items-center gap-3">
+            <PersonPhoto path={person?.photo_path ?? null} name={[values.first_name, values.last_name].filter(Boolean).join(" ") || "Person"} wantedLevel={wantedLevel} previewSrc={photoPreview} />
+            <span className={`wanted-label text-sm font-semibold ${wantedClass(wantedLevel)}`}>{wantedLabel(wantedLevel)}</span>
+          </div>
         </div>
+        <fieldset className="space-y-3 rounded-lg border border-border p-4">
+          <legend className="px-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Wanted</legend>
+          <label className="field-label" htmlFor="pf-wanted-level">Wanted level</label>
+          <select id="pf-wanted-level" className={`field-input wanted-select ${wantedClass(wantedLevel)}`} value={wantedLevel ?? ""} onChange={(e) => {
+            const value = e.target.value;
+            setWantedLevel(value === "1" ? 1 : value === "2" ? 2 : value === "3" ? 3 : null);
+          }}>
+            <option value="">Not wanted</option>
+            <option value="1">Level 1 — Yellow</option>
+            <option value="2">Level 2 — Orange</option>
+            <option value="3">Level 3 — Red</option>
+          </select>
+        </fieldset>
         {sections.map((section) => (
           <fieldset key={section.title} className="space-y-4 rounded-lg border border-border p-4">
             <legend className="px-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">

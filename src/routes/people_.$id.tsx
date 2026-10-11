@@ -20,6 +20,8 @@ import {
   type VehicleRow,
 } from "@/lib/people.functions";
 import { PersonForm } from "@/components/person-form";
+import { PersonPhoto } from "@/components/person-photo";
+import { wantedClass, wantedLabel } from "@/lib/wanted";
 import { AppHeader } from "@/components/app-header";
 import { Button, Modal } from "@/components/ui-bits";
 import { caseStatusBadgeClass } from "@/lib/utils";
@@ -52,6 +54,10 @@ export const Route = createFileRoute("/people_/$id")({
     meta: [
       { title: "Person Details — People Registry" },
       { name: "description", content: "Personal information and attached documents." },
+      { property: "og:title", content: "Person Details — People Registry" },
+      { property: "og:description", content: "Personal information and attached documents." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: PersonDetailPage,
@@ -276,15 +282,10 @@ function PersonDetailPage() {
 
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-4">
-          {person.photo_path ? (
-            <PhotoThumb path={person.photo_path} />
-          ) : (
-            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary text-xl font-bold text-secondary-foreground">
-              {person.full_name.slice(0, 2).toUpperCase()}
-            </span>
-          )}
+          <PersonPhoto path={person.photo_path} name={person.full_name} wantedLevel={person.wanted_level} />
           <div>
             <h1 className="text-2xl font-bold tracking-tight">{person.full_name}</h1>
+            {person.wanted_level != null && <p className={`wanted-label text-sm font-semibold ${wantedClass(person.wanted_level)}`}>{wantedLabel(person.wanted_level)}</p>}
             <p className="text-sm text-muted-foreground">
               Added {new Date(person.created_at).toLocaleDateString()}
             </p>
@@ -608,32 +609,6 @@ function PersonDetailPage() {
       </main>
     </div>
   );
-}
-
-function PhotoThumb({ path }: { path: string }) {
-  const [url, setUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    supabase.storage
-      .from("person-files")
-      .createSignedUrl(path, 3600)
-      .then(({ data }) => {
-        if (active && data?.signedUrl) setUrl(data.signedUrl);
-      });
-    return () => {
-      active = false;
-    };
-  }, [path]);
-
-  if (!url) {
-    return (
-      <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary text-sm text-muted-foreground">
-        …
-      </span>
-    );
-  }
-  return <img src={url} alt="Person photo" className="h-16 w-16 rounded-2xl object-cover" />;
 }
 
 const emptyRecord = {

@@ -177,7 +177,7 @@ function PeoplePage() {
                       params={{ id: row.id }}
                       className="flex items-center gap-3 hover:text-primary"
                     >
-                      <PersonPhoto path={row.photo_path} name={row.full_name} size="sm" />
+                      <PersonPhoto path={row.photo_path} name={row.full_name} size="sm" wantedLevel={row.wanted_level} />
                       <span className="hover:underline">{row.full_name}</span>
                     </Link>
                   </td>
