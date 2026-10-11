@@ -20,6 +20,7 @@ import {
   addRelationship,
   deleteRelationship,
   listPeopleOptions,
+  RELATION_VALUES,
   type Relation,
   type PersonRow,
   type CriminalRecordRow,
