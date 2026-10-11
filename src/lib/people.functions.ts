@@ -416,8 +416,31 @@ export type VehicleRow = {
 
 // ---------- Family relationships ----------
 // A row (person_id=A, related_person_id=B, relationship=R) means "B is A's R".
-export type Relation = "spouse" | "child" | "parent";
-const inverse: Record<Relation, Relation> = { spouse: "spouse", child: "parent", parent: "child" };
+export type Relation =
+  | "spouse"
+  | "child"
+  | "parent"
+  | "father"
+  | "mother"
+  | "daughter"
+  | "son"
+  | "wife"
+  | "husband";
+const inverse: Record<Relation, Relation> = {
+  spouse: "spouse",
+  child: "parent",
+  parent: "child",
+  father: "child",
+  mother: "child",
+  daughter: "parent",
+  son: "parent",
+  wife: "spouse",
+  husband: "spouse",
+};
+export const RELATION_VALUES = Object.keys(inverse) as Relation[];
+const parentLike: Relation[] = ["parent", "father", "mother"];
+const childLike: Relation[] = ["child", "son", "daughter"];
+const spouseLike: Relation[] = ["spouse", "wife", "husband"];
 
 export type FamilyLink = {
   id: string;
@@ -467,24 +490,24 @@ export const getFamilyTree = createServerFn({ method: "GET" })
     if (error) throw error;
     if (!person) throw new Response("Not found", { status: 404 });
     const family = await loadFamily(supabase, data.id);
-    const parents = family.filter((f) => f.relationship === "parent");
-    const children = family.filter((f) => f.relationship === "child");
+    const parents = family.filter((f) => parentLike.includes(f.relationship));
+    const children = family.filter((f) => childLike.includes(f.relationship));
     const grandparents = (
       await Promise.all(parents.map((p) => loadFamily(supabase, p.person.id)))
     )
       .flat()
-      .filter((f) => f.relationship === "parent");
+      .filter((f) => parentLike.includes(f.relationship));
     const grandchildren = (
       await Promise.all(children.map((c) => loadFamily(supabase, c.person.id)))
     )
       .flat()
-      .filter((f) => f.relationship === "child" && f.person.id !== data.id);
+      .filter((f) => childLike.includes(f.relationship) && f.person.id !== data.id);
     const uniq = (l: FamilyLink[]) => [...new Map(l.map((x) => [x.person.id, x.person])).values()];
     return {
       person,
       grandparents: uniq(grandparents),
       parents: uniq(parents),
-      spouses: uniq(family.filter((f) => f.relationship === "spouse")),
+      spouses: uniq(family.filter((f) => spouseLike.includes(f.relationship))),
       children: uniq(children),
       grandchildren: uniq(grandchildren),
     };
@@ -496,8 +519,19 @@ export const addRelationship = createServerFn({ method: "POST" })
       .object({
         person_id: z.string().uuid(),
         related_person_id: z.string().uuid(),
-        relationship: z.enum(["spouse", "child", "parent"]),
+        relationship: z.enum([
+          "spouse",
+          "child",
+          "parent",
+          "father",
+          "mother",
+          "daughter",
+          "son",
+          "wife",
+          "husband",
+        ]),
         marriage_date: optionalText(10),
+        divorce_date: optionalText(10),
       })
       .refine((d) => d.person_id !== d.related_person_id, "A person cannot be related to themselves")
       .parse(data),

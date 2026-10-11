@@ -138,6 +138,7 @@ export type Database = {
       family_relationships: {
         Row: {
           created_at: string
+          divorce_date: string | null
           id: string
           marriage_date: string | null
           person_id: string
@@ -146,6 +147,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          divorce_date?: string | null
           id?: string
           marriage_date?: string | null
           person_id: string
@@ -154,6 +156,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          divorce_date?: string | null
           id?: string
           marriage_date?: string | null
           person_id?: string
