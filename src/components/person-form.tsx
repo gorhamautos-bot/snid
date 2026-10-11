@@ -87,6 +87,7 @@ export function PersonForm({
       next.first_name = src["full_name"] as string;
     }
     setValues(next);
+    setPhoto(null);
   }, [open, person]);
 
   const set = (field: Field, value: string) => setValues((v) => ({ ...v, [field]: value }));
@@ -119,6 +120,21 @@ export function PersonForm({
   return (
     <Modal open={open} title={person?.id ? "Edit person" : "Add person"} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="field-label" htmlFor="pf-photo">
+            Profile picture
+          </label>
+          <input
+            id="pf-photo"
+            type="file"
+            accept="image/*"
+            className="field-input file:mr-3 file:rounded-md file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-sm file:font-medium"
+            onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+          />
+          {photo && (
+            <p className="mt-1 text-xs text-muted-foreground">Selected: {photo.name}</p>
+          )}
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           {fields.map((f) => (
             <div key={f.key} className={f.wide ? "sm:col-span-2" : undefined}>

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { listPeople, deletePerson, type PersonRow } from "@/lib/people.functions";
 import { PersonForm } from "@/components/person-form";
+import { PersonPhoto } from "@/components/person-photo";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 
@@ -171,9 +172,10 @@ function PeoplePage() {
                     <Link
                       to="/people/$id"
                       params={{ id: row.id }}
-                      className="hover:text-primary hover:underline"
+                      className="flex items-center gap-3 hover:text-primary"
                     >
-                      {row.full_name}
+                      <PersonPhoto path={row.photo_path} name={row.full_name} size="sm" />
+                      <span className="hover:underline">{row.full_name}</span>
                     </Link>
                   </td>
                   <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">
