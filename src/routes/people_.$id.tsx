@@ -20,6 +20,7 @@ import {
 import { PersonForm } from "@/components/person-form";
 import { AppHeader } from "@/components/app-header";
 import { Button, Modal } from "@/components/ui-bits";
+import { generateProfileSummary } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/people_/$id")({
   loader: async ({ context, params }) => {
@@ -68,6 +69,7 @@ function PersonDetailPage() {
   const removeVeh = useServerFn(deleteVehicle);
   const recordFile = useServerFn(addPersonFile);
   const removeFile = useServerFn(deletePersonFile);
+  const summarize = useServerFn(generateProfileSummary);
 
   const { data } = useSuspenseQuery({
     queryKey: ["person", id],
@@ -83,6 +85,49 @@ function PersonDetailPage() {
   const [editOpen, setEditOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [removingFileId, setRemovingFileId] = useState<string | null>(null);
+
+  // AI summary state: selected record/vehicle ids, generation status, output.
+  const [selectedRecordIds, setSelectedRecordIds] = useState<Set<string>>(new Set());
+  const [selectedVehicleIds, setSelectedVehicleIds] = useState<Set<string>>(new Set());
+  const [summaryBusy, setSummaryBusy] = useState(false);
+  const [summaryText, setSummaryText] = useState<string | null>(null);
+  const [summaryError, setSummaryError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSelectedRecordIds(new Set(records.map((r) => r.id)));
+  }, [records]);
+  useEffect(() => {
+    setSelectedVehicleIds(new Set(vehicles.map((v) => v.id)));
+  }, [vehicles]);
+
+  function toggleId(setter: React.Dispatch<React.SetStateAction<Set<string>>>, idValue: string) {
+    setter((prev) => {
+      const next = new Set(prev);
+      if (next.has(idValue)) next.delete(idValue);
+      else next.add(idValue);
+      return next;
+    });
+  }
+
+  async function handleGenerateSummary() {
+    setSummaryBusy(true);
+    setSummaryError(null);
+    setSummaryText(null);
+    try {
+      const { summary } = await summarize({
+        data: {
+          person_id: id,
+          record_ids: records.filter((r) => selectedRecordIds.has(r.id)).map((r) => r.id),
+          vehicle_ids: vehicles.filter((v) => selectedVehicleIds.has(v.id)).map((v) => v.id),
+        },
+      });
+      setSummaryText(summary);
+    } catch (err) {
+      setSummaryError(err instanceof Error ? err.message : "Could not generate the summary");
+    } finally {
+      setSummaryBusy(false);
+    }
+  }
 
   async function handleUpload(fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return;
