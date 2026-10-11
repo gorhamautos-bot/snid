@@ -264,6 +264,45 @@ export function PersonForm({
     }
   }
 
+  const setVehicle = (key: string, field: keyof VehicleFields, value: string) =>
+    setVehicles((vs) => vs.map((v) => (v.key === key ? { ...v, [field]: value } : v)));
+
+  const addVehicleEntry = () =>
+    setVehicles((vs) => [...vs, { key: nextVehicleKey(), ...emptyVehicle }]);
+
+  async function removeVehicle(entry: VehicleEntry) {
+    if (entry.id) {
+      try {
+        await deleteVehicleFn({ data: { id: entry.id } });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Could not remove vehicle");
+        return;
+      }
+      if (person?.id) {
+        await queryClient.invalidateQueries({ queryKey: ["person", person.id] });
+      }
+    }
+    setVehicles((vs) => vs.filter((v) => v.key !== entry.key));
+  }
+
+  async function saveVehicles(personId: string) {
+    for (const v of vehicles) {
+      const payload = {
+        make: v.make,
+        model: v.model,
+        year: v.year,
+        color: v.color,
+        plate_number: v.plate_number,
+        insurance: v.insurance,
+      };
+      if (v.id) {
+        await updateVehicleFn({ data: { id: v.id, ...payload } });
+      } else if (!isBlankVehicle(v)) {
+        await addVehicleFn({ data: { person_id: personId, ...payload } });
+      }
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -272,6 +311,7 @@ export function PersonForm({
         await saveExisting({ data: { id: person.id, ...values } });
         await uploadPhoto(person.id);
         await saveRecords(person.id);
+        await saveVehicles(person.id);
         await queryClient.invalidateQueries({ queryKey: ["people"] });
         await queryClient.invalidateQueries({ queryKey: ["person", person.id] });
         toast.success("Details saved");
@@ -280,6 +320,7 @@ export function PersonForm({
         const created = await saveNew({ data: values });
         await uploadPhoto(created.id);
         await saveRecords(created.id);
+        await saveVehicles(created.id);
         await queryClient.invalidateQueries({ queryKey: ["people"] });
         onClose();
         navigate({ to: "/people/$id", params: { id: created.id } });
