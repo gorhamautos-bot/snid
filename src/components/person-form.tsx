@@ -1,5 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { listCourts } from "@/lib/courts.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -106,7 +107,7 @@ const recordFields: { key: keyof RecordFields; label: string; type?: string; wid
   { key: "offense", label: "Offense" },
   { key: "offense_date", label: "Offense date", type: "date" },
   { key: "case_number", label: "Case number" },
-  { key: "jurisdiction", label: "Jurisdiction" },
+  { key: "jurisdiction", label: "Court" },
   { key: "status", label: "Status" },
   { key: "sentence", label: "Sentence" },
   { key: "notes", label: "Notes", wide: true },
@@ -157,7 +158,7 @@ export const DOCUMENT_TYPES = [
 ];
 
 type FamilyEntry = { key: string; id?: string; relationship: Relation; related_person_id: string; name?: string; marriage_date?: string };
-type DocEntry = { key: string; type: string; date: string; file: File | null };
+type DocEntry = { key: string; type: string; date: string; expiry?: string; file: File | null };
 let miscKey = 0;
 const nextKey = (p: string) => `${p}-${++miscKey}`;
 const relationLabel: Record<Relation, string> = { spouse: "Spouse", child: "Child", parent: "Parent" };
@@ -190,6 +191,7 @@ export function PersonForm({
   const [busy, setBusy] = useState(false);
   const [family, setFamily] = useState<FamilyEntry[]>([]);
   const [docs, setDocs] = useState<DocEntry[]>([]);
+  const { data: courts = [] } = useQuery({ queryKey: ["courts"], queryFn: () => listCourts() });
   const [peopleOptions, setPeopleOptions] = useState<{ id: string; full_name: string; date_of_birth: string | null }[]>([]);
   const loadFamily = useServerFn(getFamily);
   const addRelFn = useServerFn(addRelationship);
@@ -234,6 +236,7 @@ export function PersonForm({
           file_size: d.file.size,
           document_type: d.type,
           document_date: d.date,
+          expiry_date: d.expiry ?? "",
         },
       });
     }
@@ -505,13 +508,31 @@ export function PersonForm({
                     <label className="field-label" htmlFor={`pf-rec-${r.key}-${f.key}`}>
                       {f.label}
                     </label>
-                    <input
-                      id={`pf-rec-${r.key}-${f.key}`}
-                      type={f.type ?? "text"}
-                      className="field-input"
-                      value={r[f.key]}
-                      onChange={(e) => setRecord(r.key, f.key, e.target.value)}
-                    />
+                    {f.key === "jurisdiction" ? (
+                      <select
+                        id={`pf-rec-${r.key}-${f.key}`}
+                        className="field-input"
+                        value={r[f.key]}
+                        onChange={(e) => setRecord(r.key, f.key, e.target.value)}
+                      >
+                        <option value="">—</option>
+                        {r.jurisdiction && !courts.some((c) => c.name === r.jurisdiction) && (
+                          <option value={r.jurisdiction}>{r.jurisdiction} (not in court list)</option>
+                        )}
+                        {courts.map((c) => (
+                          <option key={c.id} value={c.name}>{c.name} — {c.jurisdiction}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        id={`pf-rec-${r.key}-${f.key}`}
+                        type={f.type ?? "text"}
+                        className="field-input"
+                        placeholder={f.key === "case_number" ? courts.find((c) => c.name === r.jurisdiction)?.case_prefix : undefined}
+                        value={r[f.key]}
+                        onChange={(e) => setRecord(r.key, f.key, e.target.value)}
+                      />
+                    )}
                   </div>
                 ))}
               </div>
@@ -675,6 +696,16 @@ export function PersonForm({
                   className="field-input"
                   value={d.date}
                   onChange={(e) => setDocs((ds) => ds.map((x) => (x.key === d.key ? { ...x, date: e.target.value } : x)))}
+                />
+              </div>
+              <div>
+                <label className="field-label" htmlFor={`pf-doc-${d.key}-expiry`}>Expiry date</label>
+                <input
+                  id={`pf-doc-${d.key}-expiry`}
+                  type="date"
+                  className="field-input"
+                  value={d.expiry ?? ""}
+                  onChange={(e) => setDocs((ds) => ds.map((x) => (x.key === d.key ? { ...x, expiry: e.target.value } : x)))}
                 />
               </div>
               <div className="sm:col-span-2">
