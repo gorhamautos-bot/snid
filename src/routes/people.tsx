@@ -69,6 +69,7 @@ export const Route = createFileRoute("/people")({
 function PeoplePage() {
   const routeSearch = Route.useSearch() as PeopleSearch;
   const q = routeSearch.q ?? "";
+  const nationality = routeSearch.nationality ?? "";
   const page = routeSearch.page ?? 1;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -76,8 +77,9 @@ function PeoplePage() {
   const removePerson = useServerFn(deletePerson);
 
   const { data } = useSuspenseQuery({
-    queryKey: ["people", q, page],
-    queryFn: () => fetchPeople({ data: { search: q, page: page - 1, pageSize: 25 } }),
+    queryKey: ["people", q, nationality, page],
+    queryFn: () =>
+      fetchPeople({ data: { search: q, nationality, page: page - 1, pageSize: 25 } }),
   });
 
   const [searchInput, setSearchInput] = useState(q);
@@ -88,12 +90,29 @@ function PeoplePage() {
   const totalPages = Math.max(1, Math.ceil(data.total / data.pageSize));
 
   function goToPage(next: number) {
-    navigate({ to: "/people", search: { q: q || undefined, page: next === 1 ? undefined : next } });
+    navigate({
+      to: "/people",
+      search: {
+        q: q || undefined,
+        nationality: nationality || undefined,
+        page: next === 1 ? undefined : next,
+      },
+    });
   }
 
   function submitSearch(e: React.FormEvent) {
     e.preventDefault();
-    navigate({ to: "/people", search: { q: searchInput || undefined, page: undefined } });
+    navigate({
+      to: "/people",
+      search: { q: searchInput || undefined, nationality: nationality || undefined, page: undefined },
+    });
+  }
+
+  function changeNationality(value: string) {
+    navigate({
+      to: "/people",
+      search: { q: q || undefined, nationality: value || undefined, page: undefined },
+    });
   }
 
   async function handleDelete(id: string) {
