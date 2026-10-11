@@ -147,12 +147,26 @@ function PeoplePage() {
         <Button variant="secondary" type="submit">
           Search
         </Button>
-        {q && (
+        <select
+          aria-label="Filter by nationality"
+          className="field-input max-w-xs cursor-pointer"
+          value={nat}
+          onChange={(e) => changeNationality(e.target.value)}
+        >
+          <option value="">All nationalities</option>
+          {countries.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+        {(q || nat) && (
           <Button
             variant="ghost"
             type="button"
             onClick={() => {
               setSearchInput("");
+              setNat("");
               navigate({ to: "/people", search: {} });
             }}
           >
