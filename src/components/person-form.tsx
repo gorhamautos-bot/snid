@@ -59,6 +59,10 @@ const sections: Section[] = [
     ],
   },
   {
+    title: "Nationality",
+    fields: [{ key: "nationality", label: "Nationality" }],
+  },
+  {
     title: "Somali National Identification Number",
     fields: [
       { key: "national_id", label: "ID Number (NIRA)" },
