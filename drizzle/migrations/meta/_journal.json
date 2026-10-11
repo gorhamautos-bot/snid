@@ -8,6 +8,13 @@
       "when": 1791690863541,
       "tag": "0000_person_details_and_criminal_records",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791694958707,
+      "tag": "0001_create_vehicles",
+      "breakpoints": true
     }
   ]
 }
