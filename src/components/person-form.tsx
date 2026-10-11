@@ -656,50 +656,105 @@ export function PersonForm({
                       setFamily((fs) => fs.map((x) => (x.key === f.key ? { ...x, relationship: e.target.value as Relation } : x)))
                     }
                   >
-                    <option value="spouse">Spouse</option>
-                    <option value="child">Child</option>
-                    <option value="parent">Parent</option>
+                    {(Object.keys(relationLabel) as Relation[]).map((r) => (
+                      <option key={r} value={r}>{relationLabel[r]}</option>
+                    ))}
                   </select>
                 )}
               </div>
-              <div>
+              <div className="relative">
                 <label className="field-label" htmlFor={`pf-fam-${f.key}-person`}>Person</label>
                 {f.id ? (
                   <p className="py-2 text-sm font-medium">{f.name}</p>
                 ) : (
-                  <select
-                    id={`pf-fam-${f.key}-person`}
-                    className="field-input"
-                    value={f.related_person_id}
-                    onChange={(e) =>
-                      setFamily((fs) => fs.map((x) => (x.key === f.key ? { ...x, related_person_id: e.target.value } : x)))
-                    }
-                  >
-                    <option value="">Select a person…</option>
-                    {peopleOptions
-                      .filter((o) => o.id !== person?.id)
-                      .map((o) => (
-                        <option key={o.id} value={o.id}>
-                          {o.full_name}
-                          {o.date_of_birth ? ` (${o.date_of_birth})` : ""}
-                        </option>
-                      ))}
-                  </select>
+                  <>
+                    <input
+                      id={`pf-fam-${f.key}-person`}
+                      type="text"
+                      className="field-input"
+                      placeholder="Type a name to search…"
+                      autoComplete="off"
+                      value={f.name ?? ""}
+                      onChange={(e) =>
+                        setFamily((fs) =>
+                          fs.map((x) =>
+                            x.key === f.key ? { ...x, name: e.target.value, related_person_id: "" } : x,
+                          ),
+                        )
+                      }
+                    />
+                    {!f.related_person_id && (f.name ?? "").trim() !== "" && (
+                      <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-md border border-border bg-card shadow-md">
+                        {peopleOptions
+                          .filter(
+                            (o) =>
+                              o.id !== person?.id &&
+                              o.full_name.toLowerCase().includes((f.name ?? "").trim().toLowerCase()),
+                          )
+                          .slice(0, 8)
+                          .map((o) => (
+                            <li key={o.id}>
+                              <button
+                                type="button"
+                                className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
+                                onClick={() =>
+                                  setFamily((fs) =>
+                                    fs.map((x) =>
+                                      x.key === f.key
+                                        ? {
+                                            ...x,
+                                            related_person_id: o.id,
+                                            name: o.full_name + (o.date_of_birth ? ` (${o.date_of_birth})` : ""),
+                                          }
+                                        : x,
+                                    ),
+                                  )
+                                }
+                              >
+                                {o.full_name}
+                                {o.date_of_birth ? ` (${o.date_of_birth})` : ""}
+                              </button>
+                            </li>
+                          ))}
+                        {peopleOptions.filter(
+                          (o) =>
+                            o.id !== person?.id &&
+                            o.full_name.toLowerCase().includes((f.name ?? "").trim().toLowerCase()),
+                        ).length === 0 && (
+                          <li className="px-3 py-2 text-sm text-muted-foreground">No matching person</li>
+                        )}
+                      </ul>
+                    )}
+                  </>
                 )}
               </div>
-              {!f.id && f.relationship === "spouse" && (
-                <div className="sm:col-span-3">
-                  <label className="field-label" htmlFor={`pf-fam-${f.key}-married`}>Marriage date</label>
-                  <input
-                    id={`pf-fam-${f.key}-married`}
-                    type="date"
-                    className="field-input max-w-xs"
-                    value={f.marriage_date ?? ""}
-                    onChange={(e) =>
-                      setFamily((fs) => fs.map((x) => (x.key === f.key ? { ...x, marriage_date: e.target.value } : x)))
-                    }
-                  />
-                </div>
+              {!f.id && SPOUSE_RELATIONS.includes(f.relationship) && (
+                <>
+                  <div className="sm:col-span-3">
+                    <label className="field-label" htmlFor={`pf-fam-${f.key}-married`}>Marriage date</label>
+                    <input
+                      id={`pf-fam-${f.key}-married`}
+                      type="date"
+                      className="field-input max-w-xs"
+                      value={f.marriage_date ?? ""}
+                      onChange={(e) =>
+                        setFamily((fs) => fs.map((x) => (x.key === f.key ? { ...x, marriage_date: e.target.value } : x)))
+                      }
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label className="field-label" htmlFor={`pf-fam-${f.key}-divorced`}>Divorce date</label>
+                    <input
+                      id={`pf-fam-${f.key}-divorced`}
+                      type="date"
+                      className="field-input max-w-xs"
+                      value={f.divorce_date ?? ""}
+                      onChange={(e) =>
+                        setFamily((fs) => fs.map((x) => (x.key === f.key ? { ...x, divorce_date: e.target.value } : x)))
+                      }
+                    />
+                  </div>
+                </>
               )}
               <Button variant="outline" type="button" onClick={() => removeFamily(f)}>
                 Remove
