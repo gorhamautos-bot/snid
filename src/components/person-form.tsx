@@ -427,6 +427,46 @@ export function PersonForm({
             + Add criminal record
           </Button>
         </fieldset>
+        <fieldset className="space-y-4 rounded-lg border border-border p-4">
+          <legend className="px-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            Vehicle information
+          </legend>
+          {vehicles.length === 0 && (
+            <p className="text-sm text-muted-foreground">No vehicles added.</p>
+          )}
+          {vehicles.map((v, idx) => (
+            <div key={v.key} className="space-y-4 rounded-md border border-border p-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium">
+                  Vehicle {idx + 1}
+                  {!v.id && <span className="ml-2 text-xs text-muted-foreground">(new)</span>}
+                </span>
+                <Button variant="outline" type="button" onClick={() => removeVehicle(v)}>
+                  Remove
+                </Button>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {vehicleFields.map((f) => (
+                  <div key={f.key} className={f.wide ? "sm:col-span-2" : undefined}>
+                    <label className="field-label" htmlFor={`pf-veh-${v.key}-${f.key}`}>
+                      {f.label}
+                    </label>
+                    <input
+                      id={`pf-veh-${v.key}-${f.key}`}
+                      type={f.type ?? "text"}
+                      className="field-input"
+                      value={v[f.key]}
+                      onChange={(e) => setVehicle(v.key, f.key, e.target.value)}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+          <Button variant="outline" type="button" onClick={addVehicleEntry}>
+            + Add vehicle
+          </Button>
+        </fieldset>
         <div>
           <label className="field-label" htmlFor="pf-notes">
             Notes
