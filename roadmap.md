@@ -9,3 +9,6 @@
 - [x] Family relationships (spouse/child/parent) in person form + family tree page
 - [x] Documents section in form (type, date, file) shown on detail page
 - [x] Case tracking page listing all criminal records
+- [x] Case detail page: timeline of status changes, update form (status/date/sentence/notes) with history, linked supporting documents
+- [x] Document detail page: change linked person, type, date, case
+- [x] Family events page (births, marriages, deaths) + marriage date on spouse links
