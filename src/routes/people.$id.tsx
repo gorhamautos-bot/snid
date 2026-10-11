@@ -16,6 +16,7 @@ import {
   type CriminalRecordRow,
 } from "@/lib/people.functions";
 import { PersonForm } from "@/components/person-form";
+import { AppHeader } from "@/components/app-header";
 import { Button, Modal } from "@/components/ui-bits";
 
 export const Route = createFileRoute("/people/$id")({
@@ -183,7 +184,10 @@ function PersonDetailPage() {
 
 
   return (
-    <div className="page-shell">
+    <div className="flex min-h-screen flex-col bg-background">
+      <AppHeader />
+      <main className="flex-1">
+        <div className="page-shell">
       <button
         onClick={() => navigate({ to: "/people" })}
         className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
@@ -328,6 +332,8 @@ function PersonDetailPage() {
 
       <PersonForm open={editOpen} person={person} onClose={() => setEditOpen(false)} />
       <RecordForm personId={id} open={recordOpen} onClose={() => setRecordOpen(false)} />
+        </div>
+      </main>
     </div>
   );
 }
