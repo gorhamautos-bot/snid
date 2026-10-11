@@ -8,29 +8,34 @@ import { listPeople, deletePerson, type PersonRow } from "@/lib/people.functions
 import { PersonForm } from "@/components/person-form";
 import { PersonPhoto } from "@/components/person-photo";
 import { AppHeader } from "@/components/app-header";
+import { countries } from "@/lib/countries";
 import { Button } from "@/components/ui-bits";
 
-type PeopleSearch = { q?: string | undefined; page?: number | undefined };
+type PeopleSearch = { q?: string | undefined; nat?: string | undefined; page?: number | undefined };
 
 export const Route = createFileRoute("/people")({
   validateSearch: (search: Record<string, unknown>): PeopleSearch => {
     const q = typeof search["q"] === "string" && search["q"] !== "" ? search["q"] : undefined;
+    const nat = typeof search["nat"] === "string" && search["nat"] !== "" ? search["nat"] : undefined;
     const page =
       typeof search["page"] === "number" && search["page"] >= 1
         ? Math.floor(search["page"])
         : undefined;
     const out: PeopleSearch = {};
     if (q !== undefined) out.q = q;
+    if (nat !== undefined) out.nat = nat;
     if (page !== undefined) out.page = page;
     return out;
   },
-  loaderDeps: ({ search }) => ({ q: search.q, page: search.page }),
+  loaderDeps: ({ search }) => ({ q: search.q, nat: search.nat, page: search.page }),
   loader: async ({ context, deps: search }) => {
     const q = search.q ?? "";
+    const nat = search.nat ?? "";
     const page = search.page ?? 1;
     await context.queryClient.ensureQueryData({
-      queryKey: ["people", q, page],
-      queryFn: () => listPeople({ data: { search: q, page: page - 1, pageSize: 25 } }),
+      queryKey: ["people", q, nat, page],
+      queryFn: () =>
+        listPeople({ data: { search: q, nationality: nat, page: page - 1, pageSize: 25 } }),
     });
   },
   errorComponent: () => (
@@ -57,6 +62,7 @@ export const Route = createFileRoute("/people")({
 function PeoplePage() {
   const routeSearch = Route.useSearch() as PeopleSearch;
   const q = routeSearch.q ?? "";
+  const nat = routeSearch.nat ?? "";
   const page = routeSearch.page ?? 1;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -64,8 +70,9 @@ function PeoplePage() {
   const removePerson = useServerFn(deletePerson);
 
   const { data } = useSuspenseQuery({
-    queryKey: ["people", q, page],
-    queryFn: () => fetchPeople({ data: { search: q, page: page - 1, pageSize: 25 } }),
+    queryKey: ["people", q, nat, page],
+    queryFn: () =>
+      fetchPeople({ data: { search: q, nationality: nat, page: page - 1, pageSize: 25 } }),
   });
 
   const [searchInput, setSearchInput] = useState(q);
@@ -76,12 +83,23 @@ function PeoplePage() {
   const totalPages = Math.max(1, Math.ceil(data.total / data.pageSize));
 
   function goToPage(next: number) {
-    navigate({ to: "/people", search: { q: q || undefined, page: next === 1 ? undefined : next } });
+    navigate({
+      to: "/people",
+      search: { q: q || undefined, nat: nat || undefined, page: next === 1 ? undefined : next },
+    });
   }
 
   function submitSearch(e: React.FormEvent) {
     e.preventDefault();
-    navigate({ to: "/people", search: { q: searchInput || undefined, page: undefined } });
+    navigate({
+      to: "/people",
+      search: { q: searchInput || undefined, nat: nat || undefined, page: undefined },
+    });
+  }
+
+  function changeNationality(value: string) {
+    setSearchInput(q);
+    navigate({ to: "/people", search: { q: q || undefined, nat: value || undefined, page: undefined } });
   }
 
   async function handleDelete(id: string) {
@@ -130,7 +148,20 @@ function PeoplePage() {
         <Button variant="secondary" type="submit">
           Search
         </Button>
-        {q && (
+        <select
+          aria-label="Filter by nationality"
+          className="field-input max-w-xs cursor-pointer"
+          value={nat}
+          onChange={(e) => changeNationality(e.target.value)}
+        >
+          <option value="">All nationalities</option>
+          {countries.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+        {(q || nat) && (
           <Button
             variant="ghost"
             type="button"
@@ -147,8 +178,8 @@ function PeoplePage() {
       <div className="mt-5 overflow-hidden rounded-xl border border-border bg-card">
         {data.rows.length === 0 ? (
           <p className="p-8 text-center text-sm text-muted-foreground">
-            {q
-              ? "No records match your search."
+            {q || nat
+              ? "No records match your search or filters."
               : "No people yet. Add the first entry with the button above."}
           </p>
         ) : (
