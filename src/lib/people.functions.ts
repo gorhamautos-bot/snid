@@ -426,18 +426,20 @@ export type Relation =
   | "son"
   | "wife"
   | "husband";
-const inverse: Record<Relation, Relation> = {
-  spouse: "spouse",
-  child: "parent",
-  parent: "child",
-  father: "child",
-  mother: "child",
-  daughter: "parent",
-  son: "parent",
-  wife: "spouse",
-  husband: "spouse",
-};
-export const RELATION_VALUES = Object.keys(inverse) as Relation[];
+// Selectable in the form. "spouse", "child" and "parent" remain only as
+// display fallbacks for links saved before they were removed.
+export const RELATION_VALUES: Relation[] = ["father", "mother", "daughter", "son", "wife", "husband"];
+function inverseOf(rel: Relation, otherGender: string | null): Relation {
+  if (rel === "wife") return "husband";
+  if (rel === "husband") return "wife";
+  const male = otherGender === "Male";
+  const female = otherGender === "Female";
+  if (rel === "father" || rel === "mother" || rel === "parent")
+    return male ? "son" : female ? "daughter" : "child";
+  if (rel === "son" || rel === "daughter" || rel === "child")
+    return male ? "father" : female ? "mother" : "parent";
+  return "spouse";
+}
 const parentLike: Relation[] = ["parent", "father", "mother"];
 const childLike: Relation[] = ["child", "son", "daughter"];
 const spouseLike: Relation[] = ["spouse", "wife", "husband"];
