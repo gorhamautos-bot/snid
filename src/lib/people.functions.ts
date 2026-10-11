@@ -252,24 +252,42 @@ export const setPersonPhoto = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const criminalRecordFieldsSchema = z
+  .object({
+    offense: z.string().trim().min(1, "Offense is required").max(300),
+    offense_date: optionalText(10),
+    case_number: optionalText(120),
+    jurisdiction: optionalText(200),
+    status: optionalText(80),
+    sentence: optionalText(500),
+    notes: optionalText(2000),
+  });
+
 export const addCriminalRecord = createServerFn({ method: "POST" })
   .inputValidator((data) =>
     z
-      .object({
-        person_id: z.string().uuid(),
-        offense: z.string().trim().min(1, "Offense is required").max(300),
-        offense_date: optionalText(10),
-        case_number: optionalText(120),
-        jurisdiction: optionalText(200),
-        status: optionalText(80),
-        sentence: optionalText(500),
-        notes: optionalText(2000),
-      })
+      .object({ person_id: z.string().uuid() })
+      .extend(criminalRecordFieldsSchema.shape)
       .parse(data),
   )
   .handler(async ({ data }) => {
     const supabase = getSupabase();
     const { error } = await supabase.from("criminal_records").insert(data);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const updateCriminalRecord = createServerFn({ method: "POST" })
+  .inputValidator((data) =>
+    z
+      .object({ id: z.string().uuid() })
+      .extend(criminalRecordFieldsSchema.shape)
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    const { id, ...values } = data;
+    const supabase = getSupabase();
+    const { error } = await supabase.from("criminal_records").update(values).eq("id", id);
     if (error) throw error;
     return { ok: true };
   });
