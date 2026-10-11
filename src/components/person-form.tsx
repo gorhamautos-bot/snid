@@ -729,7 +729,7 @@ export function PersonForm({
           <Button
             variant="outline"
             type="button"
-            onClick={() => setDocs((ds) => [...ds, { key: nextKey("doc"), type: "", date: "", file: null }])}
+            onClick={() => setDocs((ds) => [...ds, { key: nextKey("doc"), type: "", date: "", expiry: "", caseStatus: "PENDING", file: null }])}
           >
             + Add document
           </Button>
