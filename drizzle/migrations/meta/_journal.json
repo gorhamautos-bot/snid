@@ -22,6 +22,13 @@
       "when": 1791695355684,
       "tag": "0002_create_nationality_column",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1791700307853,
+      "tag": "0003_family_and_document_meta",
+      "breakpoints": true
     }
   ]
 }
