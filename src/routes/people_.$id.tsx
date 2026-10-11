@@ -378,6 +378,97 @@ function PersonDetailPage() {
         )}
       </div>
 
+      <div className="mt-8 rounded-xl border border-border bg-card p-5">
+        <h2 className="text-lg font-semibold tracking-tight">AI profile summary</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Pick the criminal records and vehicle details to include, then generate a factual
+          summary based only on the saved registry data.
+        </p>
+
+        {records.length === 0 && vehicles.length === 0 ? (
+          <p className="mt-4 text-sm text-muted-foreground">
+            Add at least one criminal record or vehicle first.
+          </p>
+        ) : (
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {records.length > 0 && (
+              <div>
+                <p className="field-label">Criminal records to include</p>
+                <ul className="mt-1 space-y-1">
+                  {records.map((r) => (
+                    <li key={r.id} className="flex items-start gap-2 text-sm">
+                      <input
+                        id={`ai-rec-${r.id}`}
+                        type="checkbox"
+                        className="mt-0.5"
+                        checked={selectedRecordIds.has(r.id)}
+                        onChange={() => toggleId(setSelectedRecordIds, r.id)}
+                      />
+                      <label htmlFor={`ai-rec-${r.id}`} className="min-w-0 cursor-pointer">
+                        <span className="font-medium">{r.offense}</span>
+                        {r.offense_date ? <span className="text-muted-foreground"> · {r.offense_date}</span> : null}
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {vehicles.length > 0 && (
+              <div>
+                <p className="field-label">Vehicle details to include</p>
+                <ul className="mt-1 space-y-1">
+                  {vehicles.map((v) => (
+                    <li key={v.id} className="flex items-start gap-2 text-sm">
+                      <input
+                        id={`ai-veh-${v.id}`}
+                        type="checkbox"
+                        className="mt-0.5"
+                        checked={selectedVehicleIds.has(v.id)}
+                        onChange={() => toggleId(setSelectedVehicleIds, v.id)}
+                      />
+                      <label htmlFor={`ai-veh-${v.id}`} className="min-w-0 cursor-pointer">
+                        <span className="font-medium">
+                          {[v.year, v.make, v.model].filter(Boolean).join(" ") || "Vehicle"}
+                        </span>
+                        {v.plate_number ? <span className="text-muted-foreground"> · {v.plate_number}</span> : null}
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="mt-4 flex items-center gap-2">
+          <Button onClick={handleGenerateSummary} disabled={summaryBusy || (records.length === 0 && vehicles.length === 0)}>
+            {summaryBusy ? "Generating…" : "Generate AI summary"}
+          </Button>
+          {summaryText && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setSummaryText(null);
+                setSummaryError(null);
+              }}
+            >
+              Clear
+            </Button>
+          )}
+        </div>
+
+        {summaryError && (
+          <p className="mt-4 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+            {summaryError}
+          </p>
+        )}
+        {summaryText && (
+          <div className="mt-4 whitespace-pre-wrap rounded-lg border border-border bg-background p-4 text-sm leading-relaxed">
+            {summaryText}
+          </div>
+        )}
+      </div>
+
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold tracking-tight">Documents</h2>
         <label className="cursor-pointer rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
