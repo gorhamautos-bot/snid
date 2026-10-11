@@ -53,7 +53,7 @@ function AuthenticatedLayout() {
                 to="/admin/users"
                 className="text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
               >
-                Accounts
+                Employees
               </Link>
             )}
           </nav>

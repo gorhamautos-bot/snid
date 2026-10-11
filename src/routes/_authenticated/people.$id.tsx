@@ -8,11 +8,15 @@ import {
   getPerson,
   addPersonFile,
   deletePersonFile,
-  updatePerson,
+  setPersonPhoto,
+  addCriminalRecord,
+  deleteCriminalRecord,
   type PersonFileRow,
+  type PersonRow,
+  type CriminalRecordRow,
 } from "@/lib/people.functions";
 import { PersonForm } from "@/components/person-form";
-import { Button } from "@/components/ui-bits";
+import { Button, Modal } from "@/components/ui-bits";
 
 export const Route = createFileRoute("/_authenticated/people/$id")({
   loader: async ({ context, params }) => {
@@ -49,27 +53,15 @@ function formatBytes(bytes: number | null): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-type PersonDetail = {
-  id: string;
-  full_name: string;
-  email: string | null;
-  phone: string | null;
-  gender: string | null;
-  date_of_birth: string | null;
-  national_id: string | null;
-  address: string | null;
-  notes: string | null;
-  photo_path: string | null;
-  created_at: string;
-  updated_at: string;
-};
+type PersonDetail = PersonRow & { updated_at: string };
 
 function PersonDetailPage() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const fetchPerson = useServerFn(getPerson);
-  const savePerson = useServerFn(updatePerson);
+  const savePhoto = useServerFn(setPersonPhoto);
+  const removeRecord = useServerFn(deleteCriminalRecord);
   const recordFile = useServerFn(addPersonFile);
   const removeFile = useServerFn(deletePersonFile);
 
@@ -80,6 +72,8 @@ function PersonDetailPage() {
 
   const person = data.person as PersonDetail;
   const files = data.files as PersonFileRow[];
+  const records = data.records as CriminalRecordRow[];
+  const [recordOpen, setRecordOpen] = useState(false);
 
   const [editOpen, setEditOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -145,20 +139,7 @@ function PersonDetailPage() {
         .from("person-files")
         .upload(path, file);
       if (uploadError) throw uploadError;
-      await savePerson({
-        data: {
-          id,
-          full_name: person.full_name,
-          email: person.email ?? "",
-          phone: person.phone ?? "",
-          gender: person.gender ?? "",
-          date_of_birth: person.date_of_birth ?? "",
-          national_id: person.national_id ?? "",
-          address: person.address ?? "",
-          notes: person.notes ?? "",
-          photo_path: path,
-        },
-      });
+      await savePhoto({ data: { id, photo_path: path } });
       await queryClient.invalidateQueries({ queryKey: ["person", id] });
       await queryClient.invalidateQueries({ queryKey: ["people"] });
       toast.success("Photo updated");
@@ -170,14 +151,36 @@ function PersonDetailPage() {
   }
 
   const rows: Array<[string, string | null]> = [
-    ["Email", person.email],
-    ["Phone", person.phone],
+    ["First name", person.first_name],
+    ["Middle name", person.middle_name],
+    ["Last name", person.last_name],
     ["Gender", person.gender],
     ["Date of birth", person.date_of_birth],
+    ["Date of death", person.date_of_death],
     ["ID number", person.national_id],
-    ["Address", person.address],
+    ["Phone", person.phone],
+    ["Email", person.email],
+    ["House number", person.house_number],
+    ["Apartment number", person.apartment_number],
+    ["Street address", person.address],
+    ["City", person.city],
+    ["State", person.state],
+    ["Zip code", person.zip_code],
+    ["Country", person.country],
     ["Notes", person.notes],
   ];
+
+  async function handleDeleteRecord(r: CriminalRecordRow) {
+    if (!window.confirm(`Remove record "${r.offense}"?`)) return;
+    try {
+      await removeRecord({ data: { id: r.id } });
+      await queryClient.invalidateQueries({ queryKey: ["person", id] });
+      toast.success("Record removed");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not remove");
+    }
+  }
+
 
   return (
     <div className="page-shell">
@@ -236,6 +239,43 @@ function PersonDetailPage() {
       </dl>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold tracking-tight">Criminal history</h2>
+        <Button onClick={() => setRecordOpen(true)}>+ Add record</Button>
+      </div>
+      <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
+        {records.length === 0 ? (
+          <p className="p-8 text-center text-sm text-muted-foreground">No criminal records.</p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {records.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
+                <div className="min-w-0 flex-1 text-sm">
+                  <p className="font-semibold">
+                    {r.offense}
+                    {r.status ? (
+                      <span className="ml-2 rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+                        {r.status}
+                      </span>
+                    ) : null}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {[r.offense_date, r.case_number && `Case ${r.case_number}`, r.jurisdiction]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                  {r.sentence && <p className="mt-1">Sentence: {r.sentence}</p>}
+                  {r.notes && <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{r.notes}</p>}
+                </div>
+                <Button variant="destructive" onClick={() => handleDeleteRecord(r)}>
+                  Remove
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold tracking-tight">Documents</h2>
         <label className="cursor-pointer rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
           {uploading ? "Uploading…" : "+ Upload files"}
@@ -287,6 +327,7 @@ function PersonDetailPage() {
       </div>
 
       <PersonForm open={editOpen} person={person} onClose={() => setEditOpen(false)} />
+      <RecordForm personId={id} open={recordOpen} onClose={() => setRecordOpen(false)} />
     </div>
   );
 }
@@ -315,4 +356,96 @@ function PhotoThumb({ path }: { path: string }) {
     );
   }
   return <img src={url} alt="Person photo" className="h-16 w-16 rounded-2xl object-cover" />;
+}
+
+const emptyRecord = {
+  offense: "",
+  offense_date: "",
+  case_number: "",
+  jurisdiction: "",
+  status: "",
+  sentence: "",
+  notes: "",
+};
+
+function RecordForm({
+  personId,
+  open,
+  onClose,
+}: {
+  personId: string;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const queryClient = useQueryClient();
+  const save = useServerFn(addCriminalRecord);
+  const [v, setV] = useState(emptyRecord);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (open) setV(emptyRecord);
+  }, [open]);
+  const set = (k: keyof typeof emptyRecord, val: string) => setV((x) => ({ ...x, [k]: val }));
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      await save({ data: { person_id: personId, ...v } });
+      await queryClient.invalidateQueries({ queryKey: ["person", personId] });
+      toast.success("Record added");
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not save");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal open={open} title="Add criminal record" onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4">
+        <div>
+          <label className="field-label" htmlFor="cr-offense">Offense *</label>
+          <input id="cr-offense" required className="field-input" value={v.offense} onChange={(e) => set("offense", e.target.value)} />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="field-label" htmlFor="cr-date">Date</label>
+            <input id="cr-date" type="date" className="field-input" value={v.offense_date} onChange={(e) => set("offense_date", e.target.value)} />
+          </div>
+          <div>
+            <label className="field-label" htmlFor="cr-case">Case number</label>
+            <input id="cr-case" className="field-input" value={v.case_number} onChange={(e) => set("case_number", e.target.value)} />
+          </div>
+          <div>
+            <label className="field-label" htmlFor="cr-jur">Court / jurisdiction</label>
+            <input id="cr-jur" className="field-input" value={v.jurisdiction} onChange={(e) => set("jurisdiction", e.target.value)} />
+          </div>
+          <div>
+            <label className="field-label" htmlFor="cr-status">Status</label>
+            <select id="cr-status" className="field-input" value={v.status} onChange={(e) => set("status", e.target.value)}>
+              <option value="">—</option>
+              <option>Charged</option>
+              <option>Pending</option>
+              <option>Convicted</option>
+              <option>Acquitted</option>
+              <option>Dismissed</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label className="field-label" htmlFor="cr-sentence">Sentence</label>
+          <input id="cr-sentence" className="field-input" value={v.sentence} onChange={(e) => set("sentence", e.target.value)} />
+        </div>
+        <div>
+          <label className="field-label" htmlFor="cr-notes">Notes</label>
+          <textarea id="cr-notes" className="field-input min-h-20" value={v.notes} onChange={(e) => set("notes", e.target.value)} />
+        </div>
+        <div className="flex justify-end gap-2 pt-2">
+          <Button variant="outline" type="button" onClick={onClose}>Cancel</Button>
+          <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Add record"}</Button>
+        </div>
+      </form>
+    </Modal>
+  );
 }
