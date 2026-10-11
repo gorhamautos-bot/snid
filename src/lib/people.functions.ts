@@ -173,6 +173,7 @@ export const addPersonFile = createServerFn({ method: "POST" })
         file_size: z.number().int().min(0).optional().transform((v) => (typeof v === "number" ? v : null)),
         document_type: optionalText(120),
         document_date: optionalText(10),
+        expiry_date: optionalText(10),
       })
       .parse(data),
   )
@@ -188,6 +189,7 @@ export const addPersonFile = createServerFn({ method: "POST" })
         file_size: data.file_size,
         document_type: data.document_type,
         document_date: data.document_date,
+        expiry_date: data.expiry_date,
       })
       .select("*")
       .single();
@@ -246,6 +248,7 @@ export type PersonFileRow = {
   file_size: number | null;
   document_type: string | null;
   document_date: string | null;
+  expiry_date: string | null;
   created_by: string | null;
   created_at: string;
 };
@@ -275,6 +278,31 @@ export const criminalRecordFieldsSchema = z
     notes: optionalText(2000),
   });
 
+export function checkCaseAgainstCourts(
+  courts: { name: string; case_prefix: string }[],
+  jurisdiction: string | null,
+  caseNumber: string | null,
+): string | null {
+  if (!jurisdiction) return caseNumber ? "Choose the court for this case number" : null;
+  const court = courts.find((c) => c.name === jurisdiction);
+  if (!court) return `"${jurisdiction}" is not in the court list`;
+  if (caseNumber && !caseNumber.toUpperCase().startsWith(court.case_prefix.toUpperCase()))
+    return `Case numbers for ${court.name} must start with "${court.case_prefix}"`;
+  return null;
+}
+
+async function validateCourt(
+  supabase: ReturnType<typeof getSupabase>,
+  jurisdiction: string | null,
+  caseNumber: string | null,
+) {
+  if (!jurisdiction && !caseNumber) return;
+  const { data: courts, error } = await supabase.from("courts").select("name, case_prefix");
+  if (error) throw error;
+  const msg = checkCaseAgainstCourts(courts ?? [], jurisdiction, caseNumber);
+  if (msg) throw new Error(msg);
+}
+
 export const addCriminalRecord = createServerFn({ method: "POST" })
   .inputValidator((data) =>
     z
@@ -284,6 +312,7 @@ export const addCriminalRecord = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const supabase = getSupabase();
+    await validateCourt(supabase, data.jurisdiction, data.case_number);
     const { data: rec, error } = await supabase.from("criminal_records").insert(data).select("id").single();
     if (error) throw error;
     await supabase.from("case_status_history").insert({
@@ -306,6 +335,7 @@ export const updateCriminalRecord = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { id, ...values } = data;
     const supabase = getSupabase();
+    await validateCourt(supabase, values.jurisdiction, values.case_number);
     const { error } = await supabase.from("criminal_records").update(values).eq("id", id);
     if (error) throw error;
     return { ok: true };
@@ -542,7 +572,7 @@ export const listCases = createServerFn({ method: "GET" })
     }
     let q = supabase
       .from("criminal_records")
-      .select("id, person_id, offense, offense_date, case_number, jurisdiction, status, sentence, created_at, people(full_name), person_files(count)")
+      .select("id, person_id, offense, offense_date, case_number, jurisdiction, status, sentence, created_at, people(full_name), person_files(document_type, expiry_date)")
       .order("offense_date", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false })
       .limit(500);
@@ -561,8 +591,20 @@ export const listCases = createServerFn({ method: "GET" })
       rows: (rows ?? []).map((r) => ({
         ...r,
         person_name: (r.people as { full_name: string } | null)?.full_name ?? "Unknown",
-        document_count: (r.person_files as unknown as { count: number }[] | null)?.[0]?.count ?? 0,
+        ...docValidity((r.person_files as { document_type: string | null; expiry_date: string | null }[] | null) ?? []),
       })),
       statuses,
     };
   });
+
+export function docValidity(
+  files: { document_type: string | null; expiry_date: string | null }[],
+  today = new Date().toISOString().slice(0, 10),
+) {
+  const court = files.filter((f) => f.document_type === "Court document");
+  return {
+    document_count: files.length,
+    court_valid: court.filter((f) => !f.expiry_date || f.expiry_date >= today).length,
+    court_expired: court.filter((f) => f.expiry_date && f.expiry_date < today).length,
+  };
+}

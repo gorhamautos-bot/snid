@@ -118,6 +118,9 @@ function CasePage() {
               {record.status ?? "No status"}
             </span>
             {record.sentence && <span className="text-muted-foreground">Sentence: {record.sentence}</span>}
+            <Link to="/cases/$id/print" params={{ id }} className="ml-auto font-medium text-primary hover:underline">
+              Printable summary
+            </Link>
           </div>
           {record.closed_at ? (
             <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm">
@@ -216,6 +219,11 @@ function CasePage() {
                         {d.file_name}
                       </Link>
                       {d.document_date && <span className="text-xs text-muted-foreground">{d.document_date}</span>}
+                      {d.expiry_date && (
+                        <span className={d.expiry_date < new Date().toISOString().slice(0, 10) ? "text-xs font-medium text-destructive" : "text-xs text-muted-foreground"}>
+                          {d.expiry_date < new Date().toISOString().slice(0, 10) ? "Expired" : "Valid until"} {d.expiry_date}
+                        </span>
+                      )}
                       <Button variant="outline" onClick={() => link(d.id, null)}>
                         Unlink
                       </Button>

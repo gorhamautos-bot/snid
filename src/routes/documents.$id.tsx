@@ -40,6 +40,7 @@ function DocumentPage() {
     person_id: file.person_id,
     document_type: file.document_type ?? "",
     document_date: file.document_date ?? "",
+    expiry_date: file.expiry_date ?? "",
     criminal_record_id: file.criminal_record_id ?? "",
   });
   const [busy, setBusy] = useState(false);
@@ -63,6 +64,7 @@ function DocumentPage() {
           person_id: form.person_id,
           document_type: form.document_type,
           document_date: form.document_date,
+          expiry_date: form.expiry_date,
           criminal_record_id: personChanged ? null : form.criminal_record_id || null,
         },
       });
@@ -137,6 +139,10 @@ function DocumentPage() {
             <div>
               <label className="field-label" htmlFor="doc-date">Document date</label>
               <input id="doc-date" type="date" className="field-input" value={form.document_date} onChange={(e) => setForm({ ...form, document_date: e.target.value })} />
+            </div>
+            <div>
+              <label className="field-label" htmlFor="doc-expiry">Expiry date</label>
+              <input id="doc-expiry" type="date" className="field-input" value={form.expiry_date} onChange={(e) => setForm({ ...form, expiry_date: e.target.value })} />
             </div>
             <div>
               <label className="field-label" htmlFor="doc-case">Linked case</label>
