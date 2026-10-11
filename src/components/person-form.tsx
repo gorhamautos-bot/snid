@@ -15,6 +15,12 @@ import {
   addVehicle,
   updateVehicle,
   deleteVehicle,
+  addPersonFile,
+  getFamily,
+  addRelationship,
+  deleteRelationship,
+  listPeopleOptions,
+  type Relation,
   type PersonRow,
   type CriminalRecordRow,
   type VehicleRow,
@@ -138,6 +144,24 @@ const nextVehicleKey = () => `veh-${++vehicleKeyCounter}`;
 const isBlankVehicle = (v: VehicleEntry) =>
   vehicleFields.every((f) => v[f.key].trim() === "");
 
+export const DOCUMENT_TYPES = [
+  "Passport",
+  "National ID card",
+  "Birth certificate",
+  "Death certificate",
+  "Marriage certificate",
+  "Driver's license",
+  "Court document",
+  "Police report",
+  "Other",
+];
+
+type FamilyEntry = { key: string; id?: string; relationship: Relation; related_person_id: string; name?: string };
+type DocEntry = { key: string; type: string; date: string; file: File | null };
+let miscKey = 0;
+const nextKey = (p: string) => `${p}-${++miscKey}`;
+const relationLabel: Record<Relation, string> = { spouse: "Spouse", child: "Child", parent: "Parent" };
+
 export function PersonForm({
   open,
   person,
@@ -164,6 +188,56 @@ export function PersonForm({
   const [records, setRecords] = useState<RecordEntry[]>([]);
   const [vehicles, setVehicles] = useState<VehicleEntry[]>([]);
   const [busy, setBusy] = useState(false);
+  const [family, setFamily] = useState<FamilyEntry[]>([]);
+  const [docs, setDocs] = useState<DocEntry[]>([]);
+  const [peopleOptions, setPeopleOptions] = useState<{ id: string; full_name: string; date_of_birth: string | null }[]>([]);
+  const loadFamily = useServerFn(getFamily);
+  const addRelFn = useServerFn(addRelationship);
+  const deleteRelFn = useServerFn(deleteRelationship);
+  const loadOptions = useServerFn(listPeopleOptions);
+  const addFileFn = useServerFn(addPersonFile);
+
+  async function removeFamily(entry: FamilyEntry) {
+    if (entry.id) {
+      try {
+        await deleteRelFn({ data: { id: entry.id } });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Could not remove link");
+        return;
+      }
+      if (person?.id) await queryClient.invalidateQueries({ queryKey: ["person", person.id] });
+    }
+    setFamily((fs) => fs.filter((f) => f.key !== entry.key));
+  }
+
+  async function saveFamily(personId: string) {
+    for (const f of family) {
+      if (f.id || !f.related_person_id) continue;
+      await addRelFn({
+        data: { person_id: personId, related_person_id: f.related_person_id, relationship: f.relationship },
+      });
+    }
+  }
+
+  async function saveDocs(personId: string) {
+    for (const d of docs) {
+      if (!d.file) continue;
+      const path = `${personId}/${crypto.randomUUID()}-${d.file.name.replace(/[/\\]/g, "_")}`;
+      const { error } = await supabase.storage.from("person-files").upload(path, d.file);
+      if (error) throw error;
+      await addFileFn({
+        data: {
+          person_id: personId,
+          file_name: d.file.name,
+          file_path: path,
+          mime_type: d.file.type || "",
+          file_size: d.file.size,
+          document_type: d.type,
+          document_date: d.date,
+        },
+      });
+    }
+  }
 
   async function uploadPhoto(personId: string) {
     if (!photo) return;
@@ -190,7 +264,23 @@ export function PersonForm({
     setPhoto(null);
     setRecords([]);
     setVehicles([]);
+    setFamily([]);
+    setDocs([]);
+    loadOptions().then(setPeopleOptions).catch(() => {});
     if (person?.id) {
+      loadFamily({ data: { id: person.id } })
+        .then((links) =>
+          setFamily(
+            links.map((l) => ({
+              key: nextKey("fam"),
+              id: l.id,
+              relationship: l.relationship,
+              related_person_id: l.person.id,
+              name: l.person.full_name,
+            })),
+          ),
+        )
+        .catch(() => {});
       loadPerson({ data: { id: person.id } })
         .then((res) => {
           setRecords(
@@ -221,7 +311,7 @@ export function PersonForm({
         })
         .catch(() => {});
     }
-  }, [open, person, loadPerson]);
+  }, [open, person, loadPerson, loadFamily, loadOptions]);
 
   const set = (field: FieldName, value: string) => setValues((v) => ({ ...v, [field]: value }));
 
@@ -312,6 +402,8 @@ export function PersonForm({
         await uploadPhoto(person.id);
         await saveRecords(person.id);
         await saveVehicles(person.id);
+        await saveFamily(person.id);
+        await saveDocs(person.id);
         await queryClient.invalidateQueries({ queryKey: ["people"] });
         await queryClient.invalidateQueries({ queryKey: ["person", person.id] });
         toast.success("Details saved");
@@ -321,6 +413,8 @@ export function PersonForm({
         await uploadPhoto(created.id);
         await saveRecords(created.id);
         await saveVehicles(created.id);
+        await saveFamily(created.id);
+        await saveDocs(created.id);
         await queryClient.invalidateQueries({ queryKey: ["people"] });
         onClose();
         navigate({ to: "/people/$id", params: { id: created.id } });
@@ -465,6 +559,134 @@ export function PersonForm({
           ))}
           <Button variant="outline" type="button" onClick={addVehicleEntry}>
             + Add vehicle
+          </Button>
+        </fieldset>
+        <fieldset className="space-y-4 rounded-lg border border-border p-4">
+          <legend className="px-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            Family relationships
+          </legend>
+          {family.length === 0 && (
+            <p className="text-sm text-muted-foreground">No family members linked.</p>
+          )}
+          {family.map((f) => (
+            <div key={f.key} className="grid items-end gap-3 rounded-md border border-border p-3 sm:grid-cols-[140px_1fr_auto]">
+              <div>
+                <label className="field-label" htmlFor={`pf-fam-${f.key}-rel`}>Relationship</label>
+                {f.id ? (
+                  <p className="py-2 text-sm">{relationLabel[f.relationship]}</p>
+                ) : (
+                  <select
+                    id={`pf-fam-${f.key}-rel`}
+                    className="field-input"
+                    value={f.relationship}
+                    onChange={(e) =>
+                      setFamily((fs) => fs.map((x) => (x.key === f.key ? { ...x, relationship: e.target.value as Relation } : x)))
+                    }
+                  >
+                    <option value="spouse">Spouse</option>
+                    <option value="child">Child</option>
+                    <option value="parent">Parent</option>
+                  </select>
+                )}
+              </div>
+              <div>
+                <label className="field-label" htmlFor={`pf-fam-${f.key}-person`}>Person</label>
+                {f.id ? (
+                  <p className="py-2 text-sm font-medium">{f.name}</p>
+                ) : (
+                  <select
+                    id={`pf-fam-${f.key}-person`}
+                    className="field-input"
+                    value={f.related_person_id}
+                    onChange={(e) =>
+                      setFamily((fs) => fs.map((x) => (x.key === f.key ? { ...x, related_person_id: e.target.value } : x)))
+                    }
+                  >
+                    <option value="">Select a person…</option>
+                    {peopleOptions
+                      .filter((o) => o.id !== person?.id)
+                      .map((o) => (
+                        <option key={o.id} value={o.id}>
+                          {o.full_name}
+                          {o.date_of_birth ? ` (${o.date_of_birth})` : ""}
+                        </option>
+                      ))}
+                  </select>
+                )}
+              </div>
+              <Button variant="outline" type="button" onClick={() => removeFamily(f)}>
+                Remove
+              </Button>
+            </div>
+          ))}
+          <Button
+            variant="outline"
+            type="button"
+            onClick={() =>
+              setFamily((fs) => [...fs, { key: nextKey("fam"), relationship: "spouse", related_person_id: "" }])
+            }
+          >
+            + Add family member
+          </Button>
+          <p className="text-xs text-muted-foreground">Family members must already be in the registry.</p>
+        </fieldset>
+        <fieldset className="space-y-4 rounded-lg border border-border p-4">
+          <legend className="px-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            Documents
+          </legend>
+          {docs.length === 0 && (
+            <p className="text-sm text-muted-foreground">No new documents to upload.</p>
+          )}
+          {docs.map((d) => (
+            <div key={d.key} className="grid items-end gap-3 rounded-md border border-border p-3 sm:grid-cols-2">
+              <div>
+                <label className="field-label" htmlFor={`pf-doc-${d.key}-type`}>Document type</label>
+                <select
+                  id={`pf-doc-${d.key}-type`}
+                  className="field-input"
+                  value={d.type}
+                  onChange={(e) => setDocs((ds) => ds.map((x) => (x.key === d.key ? { ...x, type: e.target.value } : x)))}
+                >
+                  <option value="">—</option>
+                  {DOCUMENT_TYPES.map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="field-label" htmlFor={`pf-doc-${d.key}-date`}>Document date</label>
+                <input
+                  id={`pf-doc-${d.key}-date`}
+                  type="date"
+                  className="field-input"
+                  value={d.date}
+                  onChange={(e) => setDocs((ds) => ds.map((x) => (x.key === d.key ? { ...x, date: e.target.value } : x)))}
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="field-label" htmlFor={`pf-doc-${d.key}-file`}>File</label>
+                <input
+                  id={`pf-doc-${d.key}-file`}
+                  type="file"
+                  className="field-input file:mr-3 file:rounded-md file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-sm file:font-medium"
+                  onChange={(e) =>
+                    setDocs((ds) => ds.map((x) => (x.key === d.key ? { ...x, file: e.target.files?.[0] ?? null } : x)))
+                  }
+                />
+              </div>
+              <div className="sm:col-span-2 flex justify-end">
+                <Button variant="outline" type="button" onClick={() => setDocs((ds) => ds.filter((x) => x.key !== d.key))}>
+                  Remove
+                </Button>
+              </div>
+            </div>
+          ))}
+          <Button
+            variant="outline"
+            type="button"
+            onClick={() => setDocs((ds) => [...ds, { key: nextKey("doc"), type: "", date: "", file: null }])}
+          >
+            + Add document
           </Button>
         </fieldset>
         <div>
