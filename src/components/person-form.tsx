@@ -158,7 +158,7 @@ export const DOCUMENT_TYPES = [
 ];
 
 type FamilyEntry = { key: string; id?: string; relationship: Relation; related_person_id: string; name?: string; marriage_date?: string };
-type DocEntry = { key: string; type: string; date: string; expiry?: string; file: File | null };
+type DocEntry = { key: string; type: string; date: string; expiry?: string; caseStatus: string; file: File | null };
 let miscKey = 0;
 const nextKey = (p: string) => `${p}-${++miscKey}`;
 const relationLabel: Record<Relation, string> = { spouse: "Spouse", child: "Child", parent: "Parent" };
@@ -237,6 +237,7 @@ export function PersonForm({
           document_type: d.type,
           document_date: d.date,
           expiry_date: d.expiry ?? "",
+          case_status: d.caseStatus,
         },
       });
     }
@@ -708,6 +709,20 @@ export function PersonForm({
                   onChange={(e) => setDocs((ds) => ds.map((x) => (x.key === d.key ? { ...x, expiry: e.target.value } : x)))}
                 />
               </div>
+              <div>
+                <label className="field-label" htmlFor={`pf-doc-${d.key}-status`}>Case</label>
+                <select
+                  id={`pf-doc-${d.key}-status`}
+                  className="field-input"
+                  value={d.caseStatus}
+                  onChange={(e) => setDocs((ds) => ds.map((x) => (x.key === d.key ? { ...x, caseStatus: e.target.value } : x)))}
+                >
+                  <option value="">—</option>
+                  <option value="PENDING">PENDING</option>
+                  <option value="OPEN">OPEN</option>
+                  <option value="CLOSED">CLOSED</option>
+                </select>
+              </div>
               <div className="sm:col-span-2">
                 <label className="field-label" htmlFor={`pf-doc-${d.key}-file`}>File</label>
                 <input
@@ -729,7 +744,7 @@ export function PersonForm({
           <Button
             variant="outline"
             type="button"
-            onClick={() => setDocs((ds) => [...ds, { key: nextKey("doc"), type: "", date: "", file: null }])}
+            onClick={() => setDocs((ds) => [...ds, { key: nextKey("doc"), type: "", date: "", expiry: "", caseStatus: "PENDING", file: null }])}
           >
             + Add document
           </Button>

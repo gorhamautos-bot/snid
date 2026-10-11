@@ -113,6 +113,7 @@ export const updateDocument = createServerFn({ method: "POST" })
         document_type: opt(120),
         document_date: opt(10),
         expiry_date: opt(10),
+        case_status: opt(20),
         criminal_record_id: z.string().uuid().nullable(),
       })
       .parse(d),

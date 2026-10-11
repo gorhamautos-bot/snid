@@ -100,7 +100,7 @@ function PersonDetailPage() {
   const docNeedle = docSearch.trim().toLowerCase();
   const shownFiles = docNeedle
     ? files.filter((f) =>
-        [f.file_name, f.document_type ?? ""].some((t) => t.toLowerCase().includes(docNeedle)),
+      [f.file_name, f.document_type ?? "", f.case_status ?? ""].some((t) => t.toLowerCase().includes(docNeedle)),
       )
     : files;
 
@@ -563,6 +563,11 @@ function PersonDetailPage() {
                     {file.document_type && (
                       <span className="mr-2 rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
                         {file.document_type}
+                      </span>
+                    )}
+                    {file.case_status && (
+                      <span className="mr-2 rounded-md bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                        {file.case_status}
                       </span>
                     )}
                     <Link to="/documents/$id" params={{ id: file.id }} className="hover:underline">

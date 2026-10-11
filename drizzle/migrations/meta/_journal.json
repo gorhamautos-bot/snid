@@ -50,6 +50,13 @@
       "when": 1791702106200,
       "tag": "0006_courts_and_document_expiry",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1791703310121,
+      "tag": "0007_document_case_status",
+      "breakpoints": true
     }
   ]
 }
