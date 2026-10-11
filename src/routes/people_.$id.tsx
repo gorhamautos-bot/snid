@@ -100,7 +100,7 @@ function PersonDetailPage() {
   const docNeedle = docSearch.trim().toLowerCase();
   const shownFiles = docNeedle
     ? files.filter((f) =>
-        [f.file_name, f.document_type ?? ""].some((t) => t.toLowerCase().includes(docNeedle)),
+      [f.file_name, f.document_type ?? "", f.case_status ?? ""].some((t) => t.toLowerCase().includes(docNeedle)),
       )
     : files;
 

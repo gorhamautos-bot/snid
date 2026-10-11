@@ -66,6 +66,7 @@ function DocumentPage() {
           document_type: form.document_type,
           document_date: form.document_date,
           expiry_date: form.expiry_date,
+          case_status: form.case_status,
           criminal_record_id: personChanged ? null : form.criminal_record_id || null,
         },
       });
