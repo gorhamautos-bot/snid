@@ -565,6 +565,11 @@ function PersonDetailPage() {
                         {file.document_type}
                       </span>
                     )}
+                    {file.case_status && (
+                      <span className="mr-2 rounded-md bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                        {file.case_status}
+                      </span>
+                    )}
                     <Link to="/documents/$id" params={{ id: file.id }} className="hover:underline">
                       {file.file_name}
                     </Link>

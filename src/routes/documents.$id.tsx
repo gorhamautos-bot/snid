@@ -41,6 +41,7 @@ function DocumentPage() {
     document_type: file.document_type ?? "",
     document_date: file.document_date ?? "",
     expiry_date: file.expiry_date ?? "",
+    case_status: file.case_status ?? "",
     criminal_record_id: file.criminal_record_id ?? "",
   });
   const [busy, setBusy] = useState(false);
