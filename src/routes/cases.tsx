@@ -56,7 +56,7 @@ function CasesPage() {
           className="mt-6 flex flex-wrap gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            navigate({ search: { q: term || undefined, status: status || undefined } });
+            navigate({ search: { q: term || undefined, status: status || undefined, doc: docTerm || undefined } });
           }}
         >
           <input
@@ -65,11 +65,20 @@ function CasesPage() {
             value={term}
             onChange={(e) => setTerm(e.target.value)}
           />
+          <input
+            className="field-input max-w-xs"
+            placeholder="Search by document (court paper, police report…)"
+            aria-label="Search by document"
+            value={docTerm}
+            onChange={(e) => setDocTerm(e.target.value)}
+          />
           <select
             aria-label="Filter by status"
             className="field-input max-w-[200px]"
             value={status}
-            onChange={(e) => navigate({ search: { q: q || undefined, status: e.target.value || undefined } })}
+            onChange={(e) =>
+              navigate({ search: { q: q || undefined, status: e.target.value || undefined, doc: doc || undefined } })
+            }
           >
             <option value="">All statuses</option>
             {data.statuses.map((s) => (
