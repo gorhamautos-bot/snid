@@ -123,7 +123,7 @@ function PeoplePage() {
       <form onSubmit={submitSearch} className="mt-6 flex flex-wrap gap-2">
         <input
           className="field-input max-w-sm"
-          placeholder="Search name, email, phone, or ID number…"
+          placeholder="Search name, email, phone, or NIRA number…"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
         />
@@ -158,7 +158,7 @@ function PeoplePage() {
                 <th className="px-4 py-3">Name</th>
                 <th className="hidden px-4 py-3 md:table-cell">Email</th>
                 <th className="hidden px-4 py-3 sm:table-cell">Phone</th>
-                <th className="hidden px-4 py-3 lg:table-cell">ID number</th>
+                <th className="hidden px-4 py-3 lg:table-cell">NIRA number</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
