@@ -154,7 +154,19 @@ export const listFamilyEvents = createServerFn({ method: "GET" })
     if (error) throw error;
     if (re) throw re;
     const byId = new Map((people ?? []).map((p) => [p.id, p]));
-    const inverse: Record<string, string> = { spouse: "spouse", child: "parent", parent: "child" };
+    const inverse: Record<string, string> = {
+      spouse: "spouse",
+      child: "parent",
+      parent: "child",
+      father: "child",
+      mother: "child",
+      daughter: "parent",
+      son: "parent",
+      wife: "spouse",
+      husband: "spouse",
+    };
+    const parentLike = ["parent", "father", "mother"];
+    const spouseLike = ["spouse", "wife", "husband"];
     const relativesOf = (id: string) =>
       (rels ?? []).flatMap((r) => {
         const mine = r.person_id === id;
@@ -172,7 +184,7 @@ export const listFamilyEvents = createServerFn({ method: "GET" })
           type: "Birth",
           date: p.date_of_birth,
           people: [ref],
-          relatives: relativesOf(p.id).filter((r) => r.relationship === "parent"),
+          relatives: relativesOf(p.id).filter((r) => parentLike.includes(r.relationship)),
         });
       if (p.date_of_death)
         events.push({
@@ -180,11 +192,11 @@ export const listFamilyEvents = createServerFn({ method: "GET" })
           type: "Death",
           date: p.date_of_death,
           people: [ref],
-          relatives: relativesOf(p.id).filter((r) => r.relationship !== "parent"),
+          relatives: relativesOf(p.id).filter((r) => !parentLike.includes(r.relationship)),
         });
     }
     for (const r of rels ?? []) {
-      if (r.relationship !== "spouse") continue;
+      if (!spouseLike.includes(r.relationship)) continue;
       const a = byId.get(r.person_id);
       const b = byId.get(r.related_person_id);
       if (!a || !b) continue;
