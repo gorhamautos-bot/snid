@@ -156,7 +156,7 @@ export const DOCUMENT_TYPES = [
   "Other",
 ];
 
-type FamilyEntry = { key: string; id?: string; relationship: Relation; related_person_id: string; name?: string };
+type FamilyEntry = { key: string; id?: string; relationship: Relation; related_person_id: string; name?: string; marriage_date?: string };
 type DocEntry = { key: string; type: string; date: string; file: File | null };
 let miscKey = 0;
 const nextKey = (p: string) => `${p}-${++miscKey}`;
@@ -214,7 +214,7 @@ export function PersonForm({
     for (const f of family) {
       if (f.id || !f.related_person_id) continue;
       await addRelFn({
-        data: { person_id: personId, related_person_id: f.related_person_id, relationship: f.relationship },
+        data: { person_id: personId, related_person_id: f.related_person_id, relationship: f.relationship, marriage_date: f.marriage_date ?? "" },
       });
     }
   }
@@ -614,6 +614,20 @@ export function PersonForm({
                   </select>
                 )}
               </div>
+              {!f.id && f.relationship === "spouse" && (
+                <div className="sm:col-span-3">
+                  <label className="field-label" htmlFor={`pf-fam-${f.key}-married`}>Marriage date</label>
+                  <input
+                    id={`pf-fam-${f.key}-married`}
+                    type="date"
+                    className="field-input max-w-xs"
+                    value={f.marriage_date ?? ""}
+                    onChange={(e) =>
+                      setFamily((fs) => fs.map((x) => (x.key === f.key ? { ...x, marriage_date: e.target.value } : x)))
+                    }
+                  />
+                </div>
+              )}
               <Button variant="outline" type="button" onClick={() => removeFamily(f)}>
                 Remove
               </Button>

@@ -546,7 +546,9 @@ function PersonDetailPage() {
                         {file.document_type}
                       </span>
                     )}
-                    {file.file_name}
+                    <Link to="/documents/$id" params={{ id: file.id }} className="hover:underline">
+                      {file.file_name}
+                    </Link>
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {file.document_date ? `Dated ${file.document_date} · ` : ""}
