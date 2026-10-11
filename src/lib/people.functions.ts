@@ -42,6 +42,7 @@ export const personInputSchema = z.object({
   email: optionalText(320),
   phone: optionalText(40),
   gender: optionalText(40),
+  nationality: optionalText(120),
   date_of_birth: optionalText(10),
   national_id: optionalText(80),
   address: optionalText(500),
@@ -227,6 +228,7 @@ export type PersonRow = {
   email: string | null;
   phone: string | null;
   gender: string | null;
+  nationality: string | null;
   date_of_birth: string | null;
   national_id: string | null;
   photo_path: string | null;
