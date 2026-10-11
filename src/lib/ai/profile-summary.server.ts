@@ -41,7 +41,6 @@ export async function generateProfileSummaryText(input: {
       gender: input.person.gender,
       date_of_birth: input.person.date_of_birth,
       date_of_death: input.person.date_of_death,
-      nationality: input.person.nationality,
       national_id: input.person.national_id,
       phone: input.person.phone,
       email: input.person.email,
