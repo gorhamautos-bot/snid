@@ -6,7 +6,16 @@ const optionalText = (max: number) =>
   z.string().trim().max(max).optional().transform((v) => (v ? v : null));
 
 export const personInputSchema = z.object({
-  full_name: z.string().trim().min(1, "Name is required").max(200),
+  first_name: z.string().trim().min(1, "First name is required").max(100),
+  middle_name: optionalText(100),
+  last_name: optionalText(100),
+  date_of_death: optionalText(10),
+  house_number: optionalText(40),
+  apartment_number: optionalText(40),
+  city: optionalText(120),
+  state: optionalText(120),
+  zip_code: optionalText(20),
+  country: optionalText(120),
   email: optionalText(320),
   phone: optionalText(40),
   gender: optionalText(40),
@@ -14,8 +23,14 @@ export const personInputSchema = z.object({
   national_id: optionalText(80),
   address: optionalText(500),
   notes: optionalText(2000),
-  photo_path: optionalText(600),
 });
+
+function withFullName(v: PersonInput) {
+  return {
+    ...v,
+    full_name: [v.first_name, v.middle_name, v.last_name].filter(Boolean).join(" "),
+  };
+}
 
 export type PersonInput = z.infer<typeof personInputSchema>;
 
@@ -34,16 +49,13 @@ export const listPeople = createServerFn({ method: "GET" })
     const PAGE_SIZE = data.pageSize;
     let query = context.supabase
       .from("people")
-      .select(
-        "id, full_name, email, phone, gender, date_of_birth, national_id, photo_path, created_at",
-        { count: "exact" },
-      );
+      .select("*", { count: "exact" });
 
     const term = data.search.trim();
     if (term) {
       const like = `%${term.replace(/[%_]/g, (m) => `\\${m}`)}%`;
       query = query.or(
-        `full_name.ilike.${like},email.ilike.${like},phone.ilike.${like},national_id.ilike.${like}`,
+        `full_name.ilike.${like},city.ilike.${like},email.ilike.${like},phone.ilike.${like},national_id.ilike.${like}`,
       );
     }
 
@@ -80,7 +92,13 @@ export const getPerson = createServerFn({ method: "GET" })
       .eq("person_id", data.id)
       .order("created_at", { ascending: false });
     if (filesError) throw filesError;
-    return { person, files: files ?? [] };
+    const { data: records, error: recError } = await context.supabase
+      .from("criminal_records")
+      .select("*")
+      .eq("person_id", data.id)
+      .order("offense_date", { ascending: false, nullsFirst: false });
+    if (recError) throw recError;
+    return { person, files: files ?? [], records: records ?? [] };
   });
 
 export const createPerson = createServerFn({ method: "POST" })
@@ -89,7 +107,7 @@ export const createPerson = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: person, error } = await context.supabase
       .from("people")
-      .insert({ ...data, created_by: context.userId })
+      .insert({ ...withFullName(data), created_by: context.userId })
       .select("id")
       .single();
     if (error) throw error;
@@ -103,7 +121,7 @@ export const updatePerson = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { id, ...values } = data;
-    const { error } = await context.supabase.from("people").update(values).eq("id", id);
+    const { error } = await context.supabase.from("people").update(withFullName(values)).eq("id", id);
     if (error) throw error;
     return { ok: true };
   });
@@ -168,6 +186,18 @@ export const deletePersonFile = createServerFn({ method: "POST" })
 export type PersonRow = {
   id: string;
   full_name: string;
+  first_name: string | null;
+  middle_name: string | null;
+  last_name: string | null;
+  date_of_death: string | null;
+  house_number: string | null;
+  apartment_number: string | null;
+  city: string | null;
+  state: string | null;
+  zip_code: string | null;
+  country: string | null;
+  address: string | null;
+  notes: string | null;
   email: string | null;
   phone: string | null;
   gender: string | null;
@@ -185,5 +215,65 @@ export type PersonFileRow = {
   mime_type: string | null;
   file_size: number | null;
   created_by: string | null;
+  created_at: string;
+};
+
+export const setPersonPhoto = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z.object({ id: z.string().uuid(), photo_path: z.string().min(1).max(600) }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase
+      .from("people")
+      .update({ photo_path: data.photo_path })
+      .eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const addCriminalRecord = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z
+      .object({
+        person_id: z.string().uuid(),
+        offense: z.string().trim().min(1, "Offense is required").max(300),
+        offense_date: optionalText(10),
+        case_number: optionalText(120),
+        jurisdiction: optionalText(200),
+        status: optionalText(80),
+        sentence: optionalText(500),
+        notes: optionalText(2000),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase
+      .from("criminal_records")
+      .insert({ ...data, created_by: context.userId });
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const deleteCriminalRecord = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("criminal_records").delete().eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export type CriminalRecordRow = {
+  id: string;
+  person_id: string;
+  offense: string;
+  offense_date: string | null;
+  case_number: string | null;
+  jurisdiction: string | null;
+  status: string | null;
+  sentence: string | null;
+  notes: string | null;
   created_at: string;
 };
