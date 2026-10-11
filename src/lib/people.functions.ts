@@ -63,6 +63,7 @@ export const listPeople = createServerFn({ method: "GET" })
     z
       .object({
         search: z.string().max(120).default(""),
+        nationality: z.string().max(120).default(""),
         page: z.number().int().min(0).default(0),
         pageSize: z.number().int().min(1).max(100).default(25),
       })
@@ -72,6 +73,9 @@ export const listPeople = createServerFn({ method: "GET" })
     const supabase = getSupabase();
     const PAGE_SIZE = data.pageSize;
     let query = supabase.from("people").select("*", { count: "exact" });
+
+    const nationality = data.nationality.trim();
+    if (nationality) query = query.eq("nationality", nationality);
 
     const term = data.search.trim();
     if (term) {
