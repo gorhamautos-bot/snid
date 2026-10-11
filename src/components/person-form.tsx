@@ -40,12 +40,12 @@ const sections: Section[] = [
       { key: "last_name", label: "Last name" },
       { key: "gender", label: "Gender" },
       { key: "date_of_birth", label: "Date of birth", type: "date" },
+      { key: "date_of_death", label: "Date of death", type: "date" },
     ],
   },
   {
     title: "Other details",
     fields: [
-      { key: "date_of_death", label: "Date of death", type: "date" },
       { key: "national_id", label: "ID number" },
     ],
   },
