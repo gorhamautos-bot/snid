@@ -49,6 +49,10 @@ export const Route = createFileRoute("/people")({
     meta: [
       { title: "People Registry" },
       { name: "description", content: "Browse and manage personal information entries." },
+      { property: "og:title", content: "People Registry" },
+      { property: "og:description", content: "Browse and manage personal information entries." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: PeoplePage,
@@ -177,7 +181,7 @@ function PeoplePage() {
                       params={{ id: row.id }}
                       className="flex items-center gap-3 hover:text-primary"
                     >
-                      <PersonPhoto path={row.photo_path} name={row.full_name} size="sm" />
+                      <PersonPhoto path={row.photo_path} name={row.full_name} size="sm" wantedLevel={row.wanted_level} />
                       <span className="hover:underline">{row.full_name}</span>
                     </Link>
                   </td>

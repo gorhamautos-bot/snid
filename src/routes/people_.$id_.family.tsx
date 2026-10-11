@@ -5,7 +5,7 @@ import { getFamilyTree } from "@/lib/people.functions";
 import { AppHeader } from "@/components/app-header";
 import { PersonPhoto } from "@/components/person-photo";
 
-type Node = { id: string; full_name: string; photo_path: string | null; date_of_birth: string | null };
+type Node = { id: string; full_name: string; photo_path: string | null; wanted_level: number | null; date_of_birth: string | null };
 
 export const Route = createFileRoute("/people_/$id_/family")({
   loader: ({ context, params }) =>
@@ -38,7 +38,7 @@ function PersonCard({ node, highlight }: { node: Node; highlight?: boolean }) {
         highlight ? "border-primary ring-2 ring-primary/30" : "border-border"
       }`}
     >
-      <PersonPhoto path={node.photo_path} name={node.full_name} size="md" />
+      <PersonPhoto path={node.photo_path} name={node.full_name} size="md" wantedLevel={node.wanted_level} />
       <span className="text-sm font-semibold leading-tight">{node.full_name}</span>
       {node.date_of_birth && <span className="text-xs text-muted-foreground">b. {node.date_of_birth}</span>}
     </Link>

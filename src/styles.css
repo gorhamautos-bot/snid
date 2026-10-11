@@ -92,6 +92,9 @@
   --status-open: oklch(0.55 0.21 27);
   --status-pending: oklch(0.6 0.14 80);
   --status-closed: oklch(0.5 0.15 255);
+  --wanted-one: oklch(0.75 0.16 95);
+  --wanted-two: oklch(0.68 0.19 50);
+  --wanted-three: oklch(0.57 0.23 27);
 }
 
 .dark {
@@ -131,6 +134,9 @@
   --status-open: oklch(0.7 0.19 22);
   --status-pending: oklch(0.78 0.14 85);
   --status-closed: oklch(0.7 0.12 255);
+  --wanted-one: oklch(0.85 0.16 95);
+  --wanted-two: oklch(0.78 0.17 50);
+  --wanted-three: oklch(0.73 0.19 27);
 }
 
 @layer base {
@@ -150,6 +156,18 @@
 }
 
 @layer components {
+  .wanted-level-1 { --wanted-tone: var(--wanted-one); }
+  .wanted-level-2 { --wanted-tone: var(--wanted-two); }
+  .wanted-level-3 { --wanted-tone: var(--wanted-three); }
+  .wanted-photo {
+    outline: 3px solid var(--wanted-tone, transparent);
+    outline-offset: 2px;
+  }
+  .wanted-label { color: var(--wanted-tone, var(--foreground)); }
+  .wanted-select[class*="wanted-level-"] {
+    border-color: var(--wanted-tone);
+    background: color-mix(in oklab, var(--wanted-tone) 10%, var(--card));
+  }
   .field-label {
     @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground;
   }

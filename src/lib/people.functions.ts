@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
+import { wantedLevelSchema } from "@/lib/wanted";
 
 // Public registry: no sign-in required. Server functions use the publishable
 // key; database policies grant anonymous access.
@@ -29,6 +30,7 @@ const optionalText = (max: number) =>
   z.string().trim().max(max).optional().transform((v) => (v ? v : null));
 
 export const personInputSchema = z.object({
+  wanted_level: wantedLevelSchema,
   first_name: z.string().trim().min(1, "First name is required").max(100),
   middle_name: optionalText(100),
   last_name: optionalText(100),
@@ -49,8 +51,10 @@ export const personInputSchema = z.object({
 });
 
 function withFullName(v: PersonInput) {
+  const { wanted_level, ...fields } = v;
   return {
-    ...v,
+    ...fields,
+    ...(wanted_level !== undefined ? { wanted_level } : {}),
     full_name: [v.first_name, v.middle_name, v.last_name].filter(Boolean).join(" "),
   };
 }
@@ -240,6 +244,7 @@ export type PersonRow = {
   date_of_birth: string | null;
   national_id: string | null;
   photo_path: string | null;
+  wanted_level: number | null;
   created_at: string;
 };
 
@@ -447,7 +452,7 @@ const spouseLike: Relation[] = ["spouse", "wife", "husband"];
 export type FamilyLink = {
   id: string;
   relationship: Relation;
-  person: { id: string; full_name: string; photo_path: string | null; date_of_birth: string | null; gender: string | null };
+  person: { id: string; full_name: string; photo_path: string | null; wanted_level: number | null; date_of_birth: string | null; gender: string | null };
 };
 
 async function loadFamily(supabase: SupabaseClient<Database>, personId: string): Promise<FamilyLink[]> {
@@ -461,7 +466,7 @@ async function loadFamily(supabase: SupabaseClient<Database>, personId: string):
   if (otherIds.length === 0) return [];
   const { data: people, error: pe } = await supabase
     .from("people")
-    .select("id, full_name, photo_path, date_of_birth, gender")
+    .select("id, full_name, photo_path, wanted_level, date_of_birth, gender")
     .in("id", otherIds);
   if (pe) throw pe;
   const byId = new Map((people ?? []).map((p) => [p.id, p]));
@@ -486,7 +491,7 @@ export const getFamilyTree = createServerFn({ method: "GET" })
     const supabase = getSupabase();
     const { data: person, error } = await supabase
       .from("people")
-      .select("id, full_name, photo_path, date_of_birth")
+      .select("id, full_name, photo_path, wanted_level, date_of_birth")
       .eq("id", data.id)
       .maybeSingle();
     if (error) throw error;
