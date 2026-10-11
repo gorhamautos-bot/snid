@@ -766,7 +766,7 @@ export function PersonForm({
             variant="outline"
             type="button"
             onClick={() =>
-              setFamily((fs) => [...fs, { key: nextKey("fam"), relationship: "spouse", related_person_id: "" }])
+              setFamily((fs) => [...fs, { key: nextKey("fam"), relationship: "father", related_person_id: "" }])
             }
           >
             + Add family member
