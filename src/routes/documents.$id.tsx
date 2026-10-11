@@ -147,6 +147,20 @@ function DocumentPage() {
               <input id="doc-expiry" type="date" className="field-input" value={form.expiry_date} onChange={(e) => setForm({ ...form, expiry_date: e.target.value })} />
             </div>
             <div>
+              <label className="field-label" htmlFor="doc-status">Case</label>
+              <select
+                id="doc-status"
+                className="field-input"
+                value={form.case_status}
+                onChange={(e) => setForm({ ...form, case_status: e.target.value })}
+              >
+                <option value="">—</option>
+                <option value="PENDING">PENDING</option>
+                <option value="OPEN">OPEN</option>
+                <option value="CLOSED">CLOSED</option>
+              </select>
+            </div>
+            <div>
               <label className="field-label" htmlFor="doc-case">Linked case</label>
               <select
                 id="doc-case"
