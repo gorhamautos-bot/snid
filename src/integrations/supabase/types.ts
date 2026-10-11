@@ -55,6 +55,30 @@ export type Database = {
           },
         ]
       }
+      courts: {
+        Row: {
+          case_prefix: string
+          created_at: string
+          id: string
+          jurisdiction: string
+          name: string
+        }
+        Insert: {
+          case_prefix: string
+          created_at?: string
+          id?: string
+          jurisdiction: string
+          name: string
+        }
+        Update: {
+          case_prefix?: string
+          created_at?: string
+          id?: string
+          jurisdiction?: string
+          name?: string
+        }
+        Relationships: []
+      }
       criminal_records: {
         Row: {
           case_number: string | null
@@ -249,6 +273,7 @@ export type Database = {
           criminal_record_id: string | null
           document_date: string | null
           document_type: string | null
+          expiry_date: string | null
           file_name: string
           file_path: string
           file_size: number | null
@@ -262,6 +287,7 @@ export type Database = {
           criminal_record_id?: string | null
           document_date?: string | null
           document_type?: string | null
+          expiry_date?: string | null
           file_name: string
           file_path: string
           file_size?: number | null
@@ -275,6 +301,7 @@ export type Database = {
           criminal_record_id?: string | null
           document_date?: string | null
           document_type?: string | null
+          expiry_date?: string | null
           file_name?: string
           file_path?: string
           file_size?: number | null

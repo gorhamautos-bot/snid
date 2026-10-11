@@ -43,6 +43,13 @@
       "when": 1791701581293,
       "tag": "0005_case_notes_closure",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1791702106200,
+      "tag": "0006_courts_and_document_expiry",
+      "breakpoints": true
     }
   ]
 }
