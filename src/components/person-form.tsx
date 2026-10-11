@@ -12,8 +12,12 @@ import {
   addCriminalRecord,
   updateCriminalRecord,
   deleteCriminalRecord,
+  addVehicle,
+  updateVehicle,
+  deleteVehicle,
   type PersonRow,
   type CriminalRecordRow,
+  type VehicleRow,
 } from "@/lib/people.functions";
 import { Modal, Button } from "@/components/ui-bits";
 
@@ -107,6 +111,32 @@ const nextRecordKey = () => `rec-${++recordKeyCounter}`;
 
 const isBlankRecord = (r: RecordEntry) =>
   recordFields.every((f) => r[f.key].trim() === "");
+
+const emptyVehicle = {
+  make: "",
+  model: "",
+  year: "",
+  color: "",
+  plate_number: "",
+  insurance: "",
+};
+type VehicleFields = typeof emptyVehicle;
+type VehicleEntry = VehicleFields & { key: string; id?: string };
+
+const vehicleFields: { key: keyof VehicleFields; label: string; type?: string; wide?: boolean }[] = [
+  { key: "make", label: "Make" },
+  { key: "model", label: "Model" },
+  { key: "year", label: "Year" },
+  { key: "color", label: "Color" },
+  { key: "plate_number", label: "Plate number" },
+  { key: "insurance", label: "Insurance" },
+];
+
+let vehicleKeyCounter = 0;
+const nextVehicleKey = () => `veh-${++vehicleKeyCounter}`;
+
+const isBlankVehicle = (v: VehicleEntry) =>
+  vehicleFields.every((f) => v[f.key].trim() === "");
 
 export function PersonForm({
   open,
