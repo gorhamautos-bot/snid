@@ -156,9 +156,13 @@ export function PersonForm({
   const addRecordFn = useServerFn(addCriminalRecord);
   const updateRecordFn = useServerFn(updateCriminalRecord);
   const deleteRecordFn = useServerFn(deleteCriminalRecord);
+  const addVehicleFn = useServerFn(addVehicle);
+  const updateVehicleFn = useServerFn(updateVehicle);
+  const deleteVehicleFn = useServerFn(deleteVehicle);
   const [values, setValues] = useState(emptyValues);
   const [photo, setPhoto] = useState<File | null>(null);
   const [records, setRecords] = useState<RecordEntry[]>([]);
+  const [vehicles, setVehicles] = useState<VehicleEntry[]>([]);
   const [busy, setBusy] = useState(false);
 
   async function uploadPhoto(personId: string) {
@@ -185,6 +189,7 @@ export function PersonForm({
     setValues(next);
     setPhoto(null);
     setRecords([]);
+    setVehicles([]);
     if (person?.id) {
       loadPerson({ data: { id: person.id } })
         .then((res) => {
@@ -199,6 +204,18 @@ export function PersonForm({
               status: r.status ?? "",
               sentence: r.sentence ?? "",
               notes: r.notes ?? "",
+            })),
+          );
+          setVehicles(
+            (res.vehicles as VehicleRow[]).map((v) => ({
+              key: nextVehicleKey(),
+              id: v.id,
+              make: v.make ?? "",
+              model: v.model ?? "",
+              year: v.year ?? "",
+              color: v.color ?? "",
+              plate_number: v.plate_number ?? "",
+              insurance: v.insurance ?? "",
             })),
           );
         })
