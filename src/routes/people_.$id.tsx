@@ -19,7 +19,7 @@ import { PersonForm } from "@/components/person-form";
 import { AppHeader } from "@/components/app-header";
 import { Button, Modal } from "@/components/ui-bits";
 
-export const Route = createFileRoute("/people/$id")({
+export const Route = createFileRoute("/people_/$id")({
   loader: async ({ context, params }) => {
     await context.queryClient.ensureQueryData({
       queryKey: ["person", params.id],
