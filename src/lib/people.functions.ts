@@ -5,7 +5,7 @@ import type { Database } from "@/integrations/supabase/types";
 
 // Public registry: no sign-in required. Server functions use the publishable
 // key; database policies grant anonymous access.
-function getSupabase(): SupabaseClient<Database> {
+export function getSupabase(): SupabaseClient<Database> {
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key) throw new Error("Missing Supabase environment variables");
@@ -284,8 +284,15 @@ export const addCriminalRecord = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const supabase = getSupabase();
-    const { error } = await supabase.from("criminal_records").insert(data);
+    const { data: rec, error } = await supabase.from("criminal_records").insert(data).select("id").single();
     if (error) throw error;
+    await supabase.from("case_status_history").insert({
+      criminal_record_id: rec.id,
+      status: data.status,
+      status_date: data.offense_date,
+      sentence: data.sentence,
+      notes: "Record created",
+    });
     return { ok: true };
   });
 
@@ -469,6 +476,7 @@ export const addRelationship = createServerFn({ method: "POST" })
         person_id: z.string().uuid(),
         related_person_id: z.string().uuid(),
         relationship: z.enum(["spouse", "child", "parent"]),
+        marriage_date: optionalText(10),
       })
       .refine((d) => d.person_id !== d.related_person_id, "A person cannot be related to themselves")
       .parse(data),
@@ -514,7 +522,7 @@ export const listCases = createServerFn({ method: "GET" })
     const supabase = getSupabase();
     let q = supabase
       .from("criminal_records")
-      .select("id, person_id, offense, offense_date, case_number, jurisdiction, status, sentence, created_at, people(full_name)")
+      .select("id, person_id, offense, offense_date, case_number, jurisdiction, status, sentence, created_at, people(full_name), person_files(count)")
       .order("offense_date", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false })
       .limit(500);
@@ -532,6 +540,7 @@ export const listCases = createServerFn({ method: "GET" })
       rows: (rows ?? []).map((r) => ({
         ...r,
         person_name: (r.people as { full_name: string } | null)?.full_name ?? "Unknown",
+        document_count: (r.person_files as unknown as { count: number }[] | null)?.[0]?.count ?? 0,
       })),
       statuses,
     };

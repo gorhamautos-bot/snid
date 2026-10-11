@@ -23,6 +23,12 @@ export function AppHeader() {
           >
             Cases
           </Link>
+          <Link
+            to="/family-events"
+            className="text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
+          >
+            Family events
+          </Link>
         </nav>
       </div>
     </header>

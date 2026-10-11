@@ -90,6 +90,8 @@ function CasesPage() {
                   <th className="px-4 py-3 font-semibold">Case no.</th>
                   <th className="px-4 py-3 font-semibold">Status</th>
                   <th className="px-4 py-3 font-semibold">Sentence</th>
+                  <th className="px-4 py-3 font-semibold">Docs</th>
+                  <th className="px-4 py-3" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -113,6 +115,12 @@ function CasesPage() {
                       )}
                     </td>
                     <td className="px-4 py-3">{r.sentence ?? "—"}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{r.document_count}</td>
+                    <td className="px-4 py-3">
+                      <Link to="/cases/$id" params={{ id: r.id }} className="font-medium text-primary hover:underline">
+                        Open case
+                      </Link>
+                    </td>
                   </tr>
                 ))}
               </tbody>
