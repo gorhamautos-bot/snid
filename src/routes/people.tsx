@@ -57,7 +57,6 @@ export const Route = createFileRoute("/people")({
 function PeoplePage() {
   const routeSearch = Route.useSearch() as PeopleSearch;
   const q = routeSearch.q ?? "";
-  const nationality = routeSearch.nationality ?? "";
   const page = routeSearch.page ?? 1;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -65,9 +64,8 @@ function PeoplePage() {
   const removePerson = useServerFn(deletePerson);
 
   const { data } = useSuspenseQuery({
-    queryKey: ["people", q, nationality, page],
-    queryFn: () =>
-      fetchPeople({ data: { search: q, nationality, page: page - 1, pageSize: 25 } }),
+    queryKey: ["people", q, page],
+    queryFn: () => fetchPeople({ data: { search: q, page: page - 1, pageSize: 25 } }),
   });
 
   const [searchInput, setSearchInput] = useState(q);
@@ -80,27 +78,13 @@ function PeoplePage() {
   function goToPage(next: number) {
     navigate({
       to: "/people",
-      search: {
-        q: q || undefined,
-        nationality: nationality || undefined,
-        page: next === 1 ? undefined : next,
-      },
+      search: { q: q || undefined, page: next === 1 ? undefined : next },
     });
   }
 
   function submitSearch(e: React.FormEvent) {
     e.preventDefault();
-    navigate({
-      to: "/people",
-      search: { q: searchInput || undefined, nationality: nationality || undefined, page: undefined },
-    });
-  }
-
-  function changeNationality(value: string) {
-    navigate({
-      to: "/people",
-      search: { q: q || undefined, nationality: value || undefined, page: undefined },
-    });
+    navigate({ to: "/people", search: { q: searchInput || undefined, page: undefined } });
   }
 
   async function handleDelete(id: string) {
@@ -139,30 +123,17 @@ function PeoplePage() {
         </Button>
       </div>
 
-      <form onSubmit={submitSearch} className="mt-6 flex flex-wrap items-center gap-2">
+      <form onSubmit={submitSearch} className="mt-6 flex flex-wrap gap-2">
         <input
           className="field-input max-w-sm"
           placeholder="Search name, email, phone, or ID Number (NIRA)…"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
         />
-        <select
-          aria-label="Filter by nationality"
-          className="field-input w-56"
-          value={nationality}
-          onChange={(e) => changeNationality(e.target.value)}
-        >
-          <option value="">All nationalities</option>
-          {countries.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
         <Button variant="secondary" type="submit">
           Search
         </Button>
-        {(q || nationality) && (
+        {q && (
           <Button
             variant="ghost"
             type="button"
