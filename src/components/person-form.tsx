@@ -657,7 +657,7 @@ export function PersonForm({
                       setFamily((fs) => fs.map((x) => (x.key === f.key ? { ...x, relationship: e.target.value as Relation } : x)))
                     }
                   >
-                    {(Object.keys(relationLabel) as Relation[]).map((r) => (
+                    {RELATION_VALUES.map((r) => (
                       <option key={r} value={r}>{relationLabel[r]}</option>
                     ))}
                   </select>
