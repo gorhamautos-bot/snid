@@ -521,17 +521,7 @@ export const addRelationship = createServerFn({ method: "POST" })
       .object({
         person_id: z.string().uuid(),
         related_person_id: z.string().uuid(),
-        relationship: z.enum([
-          "spouse",
-          "child",
-          "parent",
-          "father",
-          "mother",
-          "daughter",
-          "son",
-          "wife",
-          "husband",
-        ]),
+        relationship: z.enum(["father", "mother", "daughter", "son", "wife", "husband"]),
         marriage_date: optionalText(10),
         divorce_date: optionalText(10),
       })
