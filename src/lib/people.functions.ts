@@ -516,10 +516,29 @@ export const listPeopleOptions = createServerFn({ method: "GET" }).handler(async
 // ---------- Case tracking ----------
 export const listCases = createServerFn({ method: "GET" })
   .inputValidator((data) =>
-    z.object({ search: z.string().max(120).default(""), status: z.string().max(80).default("") }).parse(data),
+    z
+      .object({
+        search: z.string().max(120).default(""),
+        status: z.string().max(80).default(""),
+        doc: z.string().max(120).default(""),
+      })
+      .parse(data),
   )
   .handler(async ({ data }) => {
     const supabase = getSupabase();
+    const docTerm = data.doc.trim();
+    if (docTerm) {
+      const like = `%${docTerm.replace(/[%_,()]/g, " ")}%`;
+      const { data: files, error: fe } = await supabase
+        .from("person_files")
+        .select("criminal_record_id")
+        .not("criminal_record_id", "is", null)
+        .or(`file_name.ilike.${like},document_type.ilike.${like}`);
+      if (fe) throw fe;
+      const ids = [...new Set((files ?? []).map((f) => f.criminal_record_id).filter((x): x is string => !!x))];
+      if (ids.length === 0) return { rows: [], statuses: [] };
+      var docIds = ids;
+    }
     let q = supabase
       .from("criminal_records")
       .select("id, person_id, offense, offense_date, case_number, jurisdiction, status, sentence, created_at, people(full_name), person_files(count)")
