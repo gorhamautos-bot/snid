@@ -288,7 +288,7 @@ export function PersonForm({
     }
     setValues(next);
     setPhoto(null);
-    setWantedLevel(person?.wanted_level !== null && person?.wanted_level !== undefined && person.wanted_level >= 1 && person.wanted_level <= 5 ? person.wanted_level : null);
+    setWantedLevel(person?.wanted_level !== null && person?.wanted_level !== undefined && person.wanted_level >= 1 && person.wanted_level <= 5 ? (person.wanted_level as 1 | 2 | 3 | 4 | 5) : null);
     setRecords([]);
     setVehicles([]);
     setFamily([]);
