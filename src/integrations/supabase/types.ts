@@ -237,6 +237,50 @@ export type Database = {
         }
         Relationships: []
       }
+      vehicles: {
+        Row: {
+          color: string | null
+          created_at: string
+          id: string
+          insurance: string | null
+          make: string | null
+          model: string | null
+          person_id: string
+          plate_number: string | null
+          year: string | null
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          id?: string
+          insurance?: string | null
+          make?: string | null
+          model?: string | null
+          person_id: string
+          plate_number?: string | null
+          year?: string | null
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          id?: string
+          insurance?: string | null
+          make?: string | null
+          model?: string | null
+          person_id?: string
+          plate_number?: string | null
+          year?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicles_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

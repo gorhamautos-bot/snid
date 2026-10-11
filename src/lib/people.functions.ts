@@ -119,7 +119,13 @@ export const getPerson = createServerFn({ method: "GET" })
       .eq("person_id", data.id)
       .order("offense_date", { ascending: false, nullsFirst: false });
     if (recError) throw recError;
-    return { person, files: files ?? [], records: records ?? [] };
+    const { data: vehicles, error: vehError } = await supabase
+      .from("vehicles")
+      .select("*")
+      .eq("person_id", data.id)
+      .order("created_at", { ascending: true });
+    if (vehError) throw vehError;
+    return { person, files: files ?? [], records: records ?? [], vehicles: vehicles ?? [] };
   });
 
 export const createPerson = createServerFn({ method: "POST" })
@@ -311,5 +317,64 @@ export type CriminalRecordRow = {
   status: string | null;
   sentence: string | null;
   notes: string | null;
+  created_at: string;
+};
+
+export const vehicleFieldsSchema = z.object({
+  make: optionalText(120),
+  model: optionalText(120),
+  year: optionalText(10),
+  color: optionalText(60),
+  plate_number: optionalText(40),
+  insurance: optionalText(200),
+});
+
+export const addVehicle = createServerFn({ method: "POST" })
+  .inputValidator((data) =>
+    z
+      .object({ person_id: z.string().uuid() })
+      .extend(vehicleFieldsSchema.shape)
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    const supabase = getSupabase();
+    const { error } = await supabase.from("vehicles").insert(data);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const updateVehicle = createServerFn({ method: "POST" })
+  .inputValidator((data) =>
+    z
+      .object({ id: z.string().uuid() })
+      .extend(vehicleFieldsSchema.shape)
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    const { id, ...values } = data;
+    const supabase = getSupabase();
+    const { error } = await supabase.from("vehicles").update(values).eq("id", id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const deleteVehicle = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
+  .handler(async ({ data }) => {
+    const supabase = getSupabase();
+    const { error } = await supabase.from("vehicles").delete().eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export type VehicleRow = {
+  id: string;
+  person_id: string;
+  make: string | null;
+  model: string | null;
+  year: string | null;
+  color: string | null;
+  plate_number: string | null;
+  insurance: string | null;
   created_at: string;
 };

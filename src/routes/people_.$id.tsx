@@ -11,9 +11,11 @@ import {
   setPersonPhoto,
   addCriminalRecord,
   deleteCriminalRecord,
+  deleteVehicle,
   type PersonFileRow,
   type PersonRow,
   type CriminalRecordRow,
+  type VehicleRow,
 } from "@/lib/people.functions";
 import { PersonForm } from "@/components/person-form";
 import { AppHeader } from "@/components/app-header";
@@ -63,6 +65,7 @@ function PersonDetailPage() {
   const fetchPerson = useServerFn(getPerson);
   const savePhoto = useServerFn(setPersonPhoto);
   const removeRecord = useServerFn(deleteCriminalRecord);
+  const removeVeh = useServerFn(deleteVehicle);
   const recordFile = useServerFn(addPersonFile);
   const removeFile = useServerFn(deletePersonFile);
 
@@ -74,6 +77,7 @@ function PersonDetailPage() {
   const person = data.person as PersonDetail;
   const files = data.files as PersonFileRow[];
   const records = data.records as CriminalRecordRow[];
+  const vehicles = data.vehicles as VehicleRow[];
   const [recordOpen, setRecordOpen] = useState(false);
 
   const [editOpen, setEditOpen] = useState(false);
@@ -182,6 +186,17 @@ function PersonDetailPage() {
     }
   }
 
+  async function handleDeleteVehicle(v: VehicleRow) {
+    if (!window.confirm(`Remove vehicle "${[v.year, v.make, v.model].filter(Boolean).join(" ")}"?`)) return;
+    try {
+      await removeVeh({ data: { id: v.id } });
+      await queryClient.invalidateQueries({ queryKey: ["person", id] });
+      toast.success("Vehicle removed");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not remove");
+    }
+  }
+
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -271,6 +286,44 @@ function PersonDetailPage() {
                   {r.notes && <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{r.notes}</p>}
                 </div>
                 <Button variant="destructive" onClick={() => handleDeleteRecord(r)}>
+                  Remove
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold tracking-tight">Vehicle information</h2>
+        <Button onClick={() => setEditOpen(true)}>+ Add vehicle</Button>
+      </div>
+      <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
+        {vehicles.length === 0 ? (
+          <p className="p-8 text-center text-sm text-muted-foreground">No vehicles added. Use “Edit details” to add one.</p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {vehicles.map((v) => (
+              <li key={v.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
+                <div className="min-w-0 flex-1 text-sm">
+                  <p className="font-semibold">
+                    {[v.year, v.make, v.model].filter(Boolean).join(" ") || "Vehicle"}
+                    {v.color ? (
+                      <span className="ml-2 rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+                        {v.color}
+                      </span>
+                    ) : null}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {[
+                      v.plate_number && `Plate ${v.plate_number}`,
+                      v.insurance && `Insurance: ${v.insurance}`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
+                <Button variant="destructive" onClick={() => handleDeleteVehicle(v)}>
                   Remove
                 </Button>
               </li>

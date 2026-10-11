@@ -12,8 +12,12 @@ import {
   addCriminalRecord,
   updateCriminalRecord,
   deleteCriminalRecord,
+  addVehicle,
+  updateVehicle,
+  deleteVehicle,
   type PersonRow,
   type CriminalRecordRow,
+  type VehicleRow,
 } from "@/lib/people.functions";
 import { Modal, Button } from "@/components/ui-bits";
 
@@ -108,6 +112,32 @@ const nextRecordKey = () => `rec-${++recordKeyCounter}`;
 const isBlankRecord = (r: RecordEntry) =>
   recordFields.every((f) => r[f.key].trim() === "");
 
+const emptyVehicle = {
+  make: "",
+  model: "",
+  year: "",
+  color: "",
+  plate_number: "",
+  insurance: "",
+};
+type VehicleFields = typeof emptyVehicle;
+type VehicleEntry = VehicleFields & { key: string; id?: string };
+
+const vehicleFields: { key: keyof VehicleFields; label: string; type?: string; wide?: boolean }[] = [
+  { key: "make", label: "Make" },
+  { key: "model", label: "Model" },
+  { key: "year", label: "Year" },
+  { key: "color", label: "Color" },
+  { key: "plate_number", label: "Plate number" },
+  { key: "insurance", label: "Insurance" },
+];
+
+let vehicleKeyCounter = 0;
+const nextVehicleKey = () => `veh-${++vehicleKeyCounter}`;
+
+const isBlankVehicle = (v: VehicleEntry) =>
+  vehicleFields.every((f) => v[f.key].trim() === "");
+
 export function PersonForm({
   open,
   person,
@@ -126,9 +156,13 @@ export function PersonForm({
   const addRecordFn = useServerFn(addCriminalRecord);
   const updateRecordFn = useServerFn(updateCriminalRecord);
   const deleteRecordFn = useServerFn(deleteCriminalRecord);
+  const addVehicleFn = useServerFn(addVehicle);
+  const updateVehicleFn = useServerFn(updateVehicle);
+  const deleteVehicleFn = useServerFn(deleteVehicle);
   const [values, setValues] = useState(emptyValues);
   const [photo, setPhoto] = useState<File | null>(null);
   const [records, setRecords] = useState<RecordEntry[]>([]);
+  const [vehicles, setVehicles] = useState<VehicleEntry[]>([]);
   const [busy, setBusy] = useState(false);
 
   async function uploadPhoto(personId: string) {
@@ -155,6 +189,7 @@ export function PersonForm({
     setValues(next);
     setPhoto(null);
     setRecords([]);
+    setVehicles([]);
     if (person?.id) {
       loadPerson({ data: { id: person.id } })
         .then((res) => {
@@ -169,6 +204,18 @@ export function PersonForm({
               status: r.status ?? "",
               sentence: r.sentence ?? "",
               notes: r.notes ?? "",
+            })),
+          );
+          setVehicles(
+            (res.vehicles as VehicleRow[]).map((v) => ({
+              key: nextVehicleKey(),
+              id: v.id,
+              make: v.make ?? "",
+              model: v.model ?? "",
+              year: v.year ?? "",
+              color: v.color ?? "",
+              plate_number: v.plate_number ?? "",
+              insurance: v.insurance ?? "",
             })),
           );
         })
@@ -217,6 +264,45 @@ export function PersonForm({
     }
   }
 
+  const setVehicle = (key: string, field: keyof VehicleFields, value: string) =>
+    setVehicles((vs) => vs.map((v) => (v.key === key ? { ...v, [field]: value } : v)));
+
+  const addVehicleEntry = () =>
+    setVehicles((vs) => [...vs, { key: nextVehicleKey(), ...emptyVehicle }]);
+
+  async function removeVehicle(entry: VehicleEntry) {
+    if (entry.id) {
+      try {
+        await deleteVehicleFn({ data: { id: entry.id } });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Could not remove vehicle");
+        return;
+      }
+      if (person?.id) {
+        await queryClient.invalidateQueries({ queryKey: ["person", person.id] });
+      }
+    }
+    setVehicles((vs) => vs.filter((v) => v.key !== entry.key));
+  }
+
+  async function saveVehicles(personId: string) {
+    for (const v of vehicles) {
+      const payload = {
+        make: v.make,
+        model: v.model,
+        year: v.year,
+        color: v.color,
+        plate_number: v.plate_number,
+        insurance: v.insurance,
+      };
+      if (v.id) {
+        await updateVehicleFn({ data: { id: v.id, ...payload } });
+      } else if (!isBlankVehicle(v)) {
+        await addVehicleFn({ data: { person_id: personId, ...payload } });
+      }
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -225,6 +311,7 @@ export function PersonForm({
         await saveExisting({ data: { id: person.id, ...values } });
         await uploadPhoto(person.id);
         await saveRecords(person.id);
+        await saveVehicles(person.id);
         await queryClient.invalidateQueries({ queryKey: ["people"] });
         await queryClient.invalidateQueries({ queryKey: ["person", person.id] });
         toast.success("Details saved");
@@ -233,6 +320,7 @@ export function PersonForm({
         const created = await saveNew({ data: values });
         await uploadPhoto(created.id);
         await saveRecords(created.id);
+        await saveVehicles(created.id);
         await queryClient.invalidateQueries({ queryKey: ["people"] });
         onClose();
         navigate({ to: "/people/$id", params: { id: created.id } });
@@ -337,6 +425,46 @@ export function PersonForm({
           ))}
           <Button variant="outline" type="button" onClick={addRecord}>
             + Add criminal record
+          </Button>
+        </fieldset>
+        <fieldset className="space-y-4 rounded-lg border border-border p-4">
+          <legend className="px-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            Vehicle information
+          </legend>
+          {vehicles.length === 0 && (
+            <p className="text-sm text-muted-foreground">No vehicles added.</p>
+          )}
+          {vehicles.map((v, idx) => (
+            <div key={v.key} className="space-y-4 rounded-md border border-border p-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium">
+                  Vehicle {idx + 1}
+                  {!v.id && <span className="ml-2 text-xs text-muted-foreground">(new)</span>}
+                </span>
+                <Button variant="outline" type="button" onClick={() => removeVehicle(v)}>
+                  Remove
+                </Button>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {vehicleFields.map((f) => (
+                  <div key={f.key} className={f.wide ? "sm:col-span-2" : undefined}>
+                    <label className="field-label" htmlFor={`pf-veh-${v.key}-${f.key}`}>
+                      {f.label}
+                    </label>
+                    <input
+                      id={`pf-veh-${v.key}-${f.key}`}
+                      type={f.type ?? "text"}
+                      className="field-input"
+                      value={v[f.key]}
+                      onChange={(e) => setVehicle(v.key, f.key, e.target.value)}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+          <Button variant="outline" type="button" onClick={addVehicleEntry}>
+            + Add vehicle
           </Button>
         </fieldset>
         <div>
