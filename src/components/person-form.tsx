@@ -1,6 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { listCourts } from "@/lib/courts.functions";
+import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -101,14 +100,15 @@ const emptyRecord = {
   notes: "",
 };
 type RecordFields = typeof emptyRecord;
-type RecordEntry = RecordFields & { key: string; id?: string };
+type RecordEntry = RecordFields & { key: string; id?: string; file: File | null };
+
+const CASE_STATUSES = ["PENDING", "OPEN", "CLOSED"];
 
 const recordFields: { key: keyof RecordFields; label: string; type?: string; wide?: boolean }[] = [
   { key: "offense", label: "Offense" },
   { key: "offense_date", label: "Offense date", type: "date" },
   { key: "case_number", label: "Case number" },
   { key: "jurisdiction", label: "Court" },
-  { key: "status", label: "Status" },
   { key: "sentence", label: "Sentence" },
   { key: "notes", label: "Notes", wide: true },
 ];
@@ -191,7 +191,6 @@ export function PersonForm({
   const [busy, setBusy] = useState(false);
   const [family, setFamily] = useState<FamilyEntry[]>([]);
   const [docs, setDocs] = useState<DocEntry[]>([]);
-  const { data: courts = [] } = useQuery({ queryKey: ["courts"], queryFn: () => listCourts() });
   const [peopleOptions, setPeopleOptions] = useState<{ id: string; full_name: string; date_of_birth: string | null }[]>([]);
   const loadFamily = useServerFn(getFamily);
   const addRelFn = useServerFn(addRelationship);
@@ -298,6 +297,7 @@ export function PersonForm({
               status: r.status ?? "",
               sentence: r.sentence ?? "",
               notes: r.notes ?? "",
+              file: null,
             })),
           );
           setVehicles(
@@ -322,7 +322,7 @@ export function PersonForm({
   const setRecord = (key: string, field: keyof RecordFields, value: string) =>
     setRecords((rs) => rs.map((r) => (r.key === key ? { ...r, [field]: value } : r)));
 
-  const addRecord = () => setRecords((rs) => [...rs, { key: nextRecordKey(), ...emptyRecord }]);
+  const addRecord = () => setRecords((rs) => [...rs, { key: nextRecordKey(), ...emptyRecord, file: null }]);
 
   async function removeRecord(entry: RecordEntry) {
     if (entry.id) {
@@ -350,10 +350,31 @@ export function PersonForm({
         sentence: r.sentence,
         notes: r.notes,
       };
+      let recordId = r.id;
       if (r.id) {
         await updateRecordFn({ data: { id: r.id, ...payload } });
       } else if (!isBlankRecord(r)) {
-        await addRecordFn({ data: { person_id: personId, ...payload } });
+        const created = await addRecordFn({ data: { person_id: personId, ...payload } });
+        recordId = created.id;
+      }
+      if (r.file && recordId) {
+        const path = `${personId}/${crypto.randomUUID()}-${r.file.name.replace(/[/\\]/g, "_")}`;
+        const { error } = await supabase.storage.from("person-files").upload(path, r.file);
+        if (error) throw error;
+        await addFileFn({
+          data: {
+            person_id: personId,
+            file_name: r.file.name,
+            file_path: path,
+            mime_type: r.file.type || "",
+            file_size: r.file.size,
+            document_type: "Court document",
+            document_date: "",
+            expiry_date: "",
+            case_status: r.status,
+            criminal_record_id: recordId,
+          },
+        });
       }
     }
   }
@@ -509,33 +530,52 @@ export function PersonForm({
                     <label className="field-label" htmlFor={`pf-rec-${r.key}-${f.key}`}>
                       {f.label}
                     </label>
-                    {f.key === "jurisdiction" ? (
-                      <select
-                        id={`pf-rec-${r.key}-${f.key}`}
-                        className="field-input"
-                        value={r[f.key]}
-                        onChange={(e) => setRecord(r.key, f.key, e.target.value)}
-                      >
-                        <option value="">—</option>
-                        {r.jurisdiction && !courts.some((c) => c.name === r.jurisdiction) && (
-                          <option value={r.jurisdiction}>{r.jurisdiction} (not in court list)</option>
-                        )}
-                        {courts.map((c) => (
-                          <option key={c.id} value={c.name}>{c.name} — {c.jurisdiction}</option>
-                        ))}
-                      </select>
-                    ) : (
-                      <input
-                        id={`pf-rec-${r.key}-${f.key}`}
-                        type={f.type ?? "text"}
-                        className="field-input"
-                        placeholder={f.key === "case_number" ? courts.find((c) => c.name === r.jurisdiction)?.case_prefix : undefined}
-                        value={r[f.key]}
-                        onChange={(e) => setRecord(r.key, f.key, e.target.value)}
-                      />
-                    )}
+                    <input
+                      id={`pf-rec-${r.key}-${f.key}`}
+                      type={f.type ?? "text"}
+                      className="field-input"
+                      value={r[f.key]}
+                      onChange={(e) => setRecord(r.key, f.key, e.target.value)}
+                    />
                   </div>
                 ))}
+                <div>
+                  <label className="field-label" htmlFor={`pf-rec-${r.key}-status`}>
+                    Case status
+                  </label>
+                  <select
+                    id={`pf-rec-${r.key}-status`}
+                    className="field-input"
+                    value={r.status}
+                    onChange={(e) => setRecord(r.key, "status", e.target.value)}
+                  >
+                    <option value="">—</option>
+                    {r.status && !CASE_STATUSES.includes(r.status) && (
+                      <option value={r.status}>{r.status}</option>
+                    )}
+                    {CASE_STATUSES.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="field-label" htmlFor={`pf-rec-${r.key}-file`}>
+                    Document
+                  </label>
+                  <input
+                    id={`pf-rec-${r.key}-file`}
+                    type="file"
+                    className="field-input file:mr-3 file:rounded-md file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-sm file:font-medium"
+                    onChange={(e) =>
+                      setRecords((rs) =>
+                        rs.map((x) => (x.key === r.key ? { ...x, file: e.target.files?.[0] ?? null } : x)),
+                      )
+                    }
+                  />
+                  {r.file && (
+                    <p className="mt-1 text-xs text-muted-foreground">Selected: {r.file.name}</p>
+                  )}
+                </div>
               </div>
             </div>
           ))}

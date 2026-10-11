@@ -175,6 +175,7 @@ export const addPersonFile = createServerFn({ method: "POST" })
         document_date: optionalText(10),
         expiry_date: optionalText(10),
         case_status: optionalText(20),
+        criminal_record_id: z.string().uuid().optional(),
       })
       .parse(data),
   )
@@ -192,6 +193,7 @@ export const addPersonFile = createServerFn({ method: "POST" })
         document_date: data.document_date,
         expiry_date: data.expiry_date,
         case_status: data.case_status,
+        criminal_record_id: data.criminal_record_id ?? null,
       })
       .select("*")
       .single();
@@ -294,18 +296,6 @@ export function checkCaseAgainstCourts(
   return null;
 }
 
-async function validateCourt(
-  supabase: ReturnType<typeof getSupabase>,
-  jurisdiction: string | null,
-  caseNumber: string | null,
-) {
-  if (!jurisdiction && !caseNumber) return;
-  const { data: courts, error } = await supabase.from("courts").select("name, case_prefix");
-  if (error) throw error;
-  const msg = checkCaseAgainstCourts(courts ?? [], jurisdiction, caseNumber);
-  if (msg) throw new Error(msg);
-}
-
 export const addCriminalRecord = createServerFn({ method: "POST" })
   .inputValidator((data) =>
     z
@@ -315,7 +305,6 @@ export const addCriminalRecord = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const supabase = getSupabase();
-    await validateCourt(supabase, data.jurisdiction, data.case_number);
     const { data: rec, error } = await supabase.from("criminal_records").insert(data).select("id").single();
     if (error) throw error;
     await supabase.from("case_status_history").insert({
@@ -325,7 +314,7 @@ export const addCriminalRecord = createServerFn({ method: "POST" })
       sentence: data.sentence,
       notes: "Record created",
     });
-    return { ok: true };
+    return { ok: true, id: rec.id };
   });
 
 export const updateCriminalRecord = createServerFn({ method: "POST" })
@@ -338,7 +327,6 @@ export const updateCriminalRecord = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { id, ...values } = data;
     const supabase = getSupabase();
-    await validateCourt(supabase, values.jurisdiction, values.case_number);
     const { error } = await supabase.from("criminal_records").update(values).eq("id", id);
     if (error) throw error;
     return { ok: true };
