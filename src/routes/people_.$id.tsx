@@ -11,9 +11,11 @@ import {
   setPersonPhoto,
   addCriminalRecord,
   deleteCriminalRecord,
+  deleteVehicle,
   type PersonFileRow,
   type PersonRow,
   type CriminalRecordRow,
+  type VehicleRow,
 } from "@/lib/people.functions";
 import { PersonForm } from "@/components/person-form";
 import { AppHeader } from "@/components/app-header";
@@ -63,6 +65,7 @@ function PersonDetailPage() {
   const fetchPerson = useServerFn(getPerson);
   const savePhoto = useServerFn(setPersonPhoto);
   const removeRecord = useServerFn(deleteCriminalRecord);
+  const removeVeh = useServerFn(deleteVehicle);
   const recordFile = useServerFn(addPersonFile);
   const removeFile = useServerFn(deletePersonFile);
 
