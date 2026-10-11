@@ -76,7 +76,10 @@ function PeoplePage() {
   const totalPages = Math.max(1, Math.ceil(data.total / data.pageSize));
 
   function goToPage(next: number) {
-    navigate({ to: "/people", search: { q: q || undefined, page: next === 1 ? undefined : next } });
+    navigate({
+      to: "/people",
+      search: { q: q || undefined, page: next === 1 ? undefined : next },
+    });
   }
 
   function submitSearch(e: React.FormEvent) {
