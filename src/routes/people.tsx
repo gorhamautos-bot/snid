@@ -178,8 +178,8 @@ function PeoplePage() {
       <div className="mt-5 overflow-hidden rounded-xl border border-border bg-card">
         {data.rows.length === 0 ? (
           <p className="p-8 text-center text-sm text-muted-foreground">
-            {q
-              ? "No records match your search."
+            {q || nat
+              ? "No records match your search or filters."
               : "No people yet. Add the first entry with the button above."}
           </p>
         ) : (
