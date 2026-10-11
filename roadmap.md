@@ -6,3 +6,6 @@
 - [x] Nationality filter on the People list (later removed with the rest of nationality)
 - [x] AI profile summary: select a person's criminal records + vehicles, generate factual source-grounded summary via Lovable AI Gateway (verified end-to-end)
 - [x] Remove nationality everywhere: form section, list filter, detail row, saved values cleared
+- [x] Family relationships (spouse/child/parent) in person form + family tree page
+- [x] Documents section in form (type, date, file) shown on detail page
+- [x] Case tracking page listing all criminal records
