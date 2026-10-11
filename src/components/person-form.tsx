@@ -7,15 +7,44 @@ import { createPerson, updatePerson, type PersonRow } from "@/lib/people.functio
 import { Modal, Button } from "@/components/ui-bits";
 
 const emptyValues = {
-  full_name: "",
-  email: "",
-  phone: "",
-  gender: "",
+  first_name: "",
+  middle_name: "",
+  last_name: "",
   date_of_birth: "",
+  date_of_death: "",
+  gender: "",
   national_id: "",
+  phone: "",
+  email: "",
+  house_number: "",
+  apartment_number: "",
   address: "",
+  city: "",
+  state: "",
+  zip_code: "",
+  country: "",
   notes: "",
 };
+type Field = keyof typeof emptyValues;
+
+const fields: Array<{ key: Field; label: string; type?: string; wide?: boolean }> = [
+  { key: "first_name", label: "First name *" },
+  { key: "middle_name", label: "Middle name" },
+  { key: "last_name", label: "Last name" },
+  { key: "gender", label: "Gender" },
+  { key: "date_of_birth", label: "Date of birth", type: "date" },
+  { key: "date_of_death", label: "Date of death", type: "date" },
+  { key: "national_id", label: "ID number" },
+  { key: "phone", label: "Phone number" },
+  { key: "email", label: "Email", type: "email", wide: true },
+  { key: "house_number", label: "House number" },
+  { key: "apartment_number", label: "Apartment number" },
+  { key: "address", label: "Street address", wide: true },
+  { key: "city", label: "City" },
+  { key: "state", label: "State" },
+  { key: "zip_code", label: "Zip code" },
+  { key: "country", label: "Country" },
+];
 
 export function PersonForm({
   open,
@@ -30,28 +59,24 @@ export function PersonForm({
   const queryClient = useQueryClient();
   const saveNew = useServerFn(createPerson);
   const saveExisting = useServerFn(updatePerson);
-
   const [values, setValues] = useState(emptyValues);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (open) {
-      setValues({
-        full_name: person?.full_name ?? "",
-        email: person?.email ?? "",
-        phone: person?.phone ?? "",
-        gender: person?.gender ?? "",
-        date_of_birth: person?.date_of_birth ?? "",
-        national_id: person?.national_id ?? "",
-        address: "",
-        notes: "",
-      });
+    if (!open) return;
+    const next = { ...emptyValues };
+    const src = (person ?? {}) as Record<string, unknown>;
+    for (const k of Object.keys(next) as Field[]) {
+      const v = src[k];
+      if (typeof v === "string") next[k] = v;
     }
+    if (!next.first_name && typeof src["full_name"] === "string") {
+      next.first_name = src["full_name"] as string;
+    }
+    setValues(next);
   }, [open, person]);
 
-  function set(field: keyof typeof emptyValues, value: string) {
-    setValues((v) => ({ ...v, [field]: value }));
-  }
+  const set = (field: Field, value: string) => setValues((v) => ({ ...v, [field]: value }));
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -62,14 +87,13 @@ export function PersonForm({
         await queryClient.invalidateQueries({ queryKey: ["people"] });
         await queryClient.invalidateQueries({ queryKey: ["person", person.id] });
         toast.success("Details saved");
+        onClose();
       } else {
         const created = await saveNew({ data: values });
         await queryClient.invalidateQueries({ queryKey: ["people"] });
         onClose();
         navigate({ to: "/people/$id", params: { id: created.id } });
-        return;
       }
-      onClose();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not save");
     } finally {
@@ -80,92 +104,36 @@ export function PersonForm({
   return (
     <Modal open={open} title={person?.id ? "Edit person" : "Add person"} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="field-label" htmlFor="pf-name">
-            Full name *
-          </label>
-          <input
-            id="pf-name"
-            className="field-input"
-            required
-            value={values.full_name}
-            onChange={(e) => set("full_name", e.target.value)}
-          />
-        </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="field-label" htmlFor="pf-email">
-              Email
-            </label>
-            <input
-              id="pf-email"
-              type="email"
-              className="field-input"
-              value={values.email}
-              onChange={(e) => set("email", e.target.value)}
-            />
-          </div>
-          <div>
-            <label className="field-label" htmlFor="pf-phone">
-              Phone
-            </label>
-            <input
-              id="pf-phone"
-              className="field-input"
-              value={values.phone}
-              onChange={(e) => set("phone", e.target.value)}
-            />
-          </div>
-          <div>
-            <label className="field-label" htmlFor="pf-gender">
-              Gender
-            </label>
-            <select
-              id="pf-gender"
-              className="field-input"
-              value={values.gender}
-              onChange={(e) => set("gender", e.target.value)}
-            >
-              <option value="">—</option>
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-          <div>
-            <label className="field-label" htmlFor="pf-dob">
-              Date of birth
-            </label>
-            <input
-              id="pf-dob"
-              type="date"
-              className="field-input"
-              value={values.date_of_birth}
-              onChange={(e) => set("date_of_birth", e.target.value)}
-            />
-          </div>
-          <div>
-            <label className="field-label" htmlFor="pf-id">
-              ID number
-            </label>
-            <input
-              id="pf-id"
-              className="field-input"
-              value={values.national_id}
-              onChange={(e) => set("national_id", e.target.value)}
-            />
-          </div>
-        </div>
-        <div>
-          <label className="field-label" htmlFor="pf-address">
-            Address
-          </label>
-          <input
-            id="pf-address"
-            className="field-input"
-            value={values.address}
-            onChange={(e) => set("address", e.target.value)}
-          />
+          {fields.map((f) => (
+            <div key={f.key} className={f.wide ? "sm:col-span-2" : undefined}>
+              <label className="field-label" htmlFor={`pf-${f.key}`}>
+                {f.label}
+              </label>
+              {f.key === "gender" ? (
+                <select
+                  id="pf-gender"
+                  className="field-input"
+                  value={values.gender}
+                  onChange={(e) => set("gender", e.target.value)}
+                >
+                  <option value="">—</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              ) : (
+                <input
+                  id={`pf-${f.key}`}
+                  type={f.type ?? "text"}
+                  className="field-input"
+                  required={f.key === "first_name"}
+                  value={values[f.key]}
+                  onChange={(e) => set(f.key, e.target.value)}
+                />
+              )}
+            </div>
+          ))}
         </div>
         <div>
           <label className="field-label" htmlFor="pf-notes">
