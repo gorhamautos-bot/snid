@@ -3,3 +3,5 @@
 - [x] Remove login (routes public, anon DB access, auth pages deleted)
 - [x] Verify detail page + criminal record add works without login
 - [x] Profile picture: upload in add/edit person form, thumbnail in registry list
+- [x] Nationality filter on the People list (dropdown, URL param, verified end-to-end)
+- [ ] AI profile summary: select a person's criminal records + vehicles, generate factual source-grounded summary via Lovable AI Gateway
