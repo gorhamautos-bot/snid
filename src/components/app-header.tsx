@@ -1,0 +1,24 @@
+import { Link } from "@tanstack/react-router";
+
+export function AppHeader() {
+  return (
+    <header className="border-b border-border bg-card">
+      <div className="page-shell flex items-center gap-8 py-4">
+        <Link to="/people" className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
+            PR
+          </span>
+          <span className="text-base font-bold tracking-tight">People Registry</span>
+        </Link>
+        <nav className="flex items-center gap-5 text-sm font-medium">
+          <Link
+            to="/people"
+            className="text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
+          >
+            Registry
+          </Link>
+        </nav>
+      </div>
+    </header>
+  );
+}

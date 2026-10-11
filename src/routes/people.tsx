@@ -10,7 +10,7 @@ import { Button } from "@/components/ui-bits";
 
 type PeopleSearch = { q?: string | undefined; page?: number | undefined };
 
-export const Route = createFileRoute("/_authenticated/people")({
+export const Route = createFileRoute("/people")({
   validateSearch: (search: Record<string, unknown>): PeopleSearch => {
     const q = typeof search["q"] === "string" && search["q"] !== "" ? search["q"] : undefined;
     const page =
