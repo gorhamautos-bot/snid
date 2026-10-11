@@ -5,32 +5,44 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { listPeople, deletePerson, type PersonRow } from "@/lib/people.functions";
+import { countries } from "@/lib/countries";
 import { PersonForm } from "@/components/person-form";
 import { PersonPhoto } from "@/components/person-photo";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 
-type PeopleSearch = { q?: string | undefined; page?: number | undefined };
+type PeopleSearch = {
+  q?: string | undefined;
+  nationality?: string | undefined;
+  page?: number | undefined;
+};
 
 export const Route = createFileRoute("/people")({
   validateSearch: (search: Record<string, unknown>): PeopleSearch => {
     const q = typeof search["q"] === "string" && search["q"] !== "" ? search["q"] : undefined;
+    const nationality =
+      typeof search["nationality"] === "string" && search["nationality"] !== ""
+        ? search["nationality"]
+        : undefined;
     const page =
       typeof search["page"] === "number" && search["page"] >= 1
         ? Math.floor(search["page"])
         : undefined;
     const out: PeopleSearch = {};
     if (q !== undefined) out.q = q;
+    if (nationality !== undefined) out.nationality = nationality;
     if (page !== undefined) out.page = page;
     return out;
   },
-  loaderDeps: ({ search }) => ({ q: search.q, page: search.page }),
+  loaderDeps: ({ search }) => ({ q: search.q, nationality: search.nationality, page: search.page }),
   loader: async ({ context, deps: search }) => {
     const q = search.q ?? "";
+    const nationality = search.nationality ?? "";
     const page = search.page ?? 1;
     await context.queryClient.ensureQueryData({
-      queryKey: ["people", q, page],
-      queryFn: () => listPeople({ data: { search: q, page: page - 1, pageSize: 25 } }),
+      queryKey: ["people", q, nationality, page],
+      queryFn: () =>
+        listPeople({ data: { search: q, nationality, page: page - 1, pageSize: 25 } }),
     });
   },
   errorComponent: () => (
