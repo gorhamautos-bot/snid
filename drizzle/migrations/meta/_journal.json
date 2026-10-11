@@ -36,6 +36,13 @@
       "when": 1791700797839,
       "tag": "0004_case_tracking_history",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1791701581293,
+      "tag": "0005_case_notes_closure",
+      "breakpoints": true
     }
   ]
 }
