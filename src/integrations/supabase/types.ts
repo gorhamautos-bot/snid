@@ -205,6 +205,7 @@ export type Database = {
           photo_path: string | null
           state: string | null
           updated_at: string
+          wanted_level: number | null
           zip_code: string | null
         }
         Insert: {
@@ -231,6 +232,7 @@ export type Database = {
           photo_path?: string | null
           state?: string | null
           updated_at?: string
+          wanted_level?: number | null
           zip_code?: string | null
         }
         Update: {
@@ -257,6 +259,7 @@ export type Database = {
           photo_path?: string | null
           state?: string | null
           updated_at?: string
+          wanted_level?: number | null
           zip_code?: string | null
         }
         Relationships: [
