@@ -3,7 +3,7 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { getCase, updateCaseStatus, linkDocumentToCase } from "@/lib/cases.functions";
+import { getCase, updateCaseStatus, linkDocumentToCase, addCaseNote, reopenCase } from "@/lib/cases.functions";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 
@@ -35,6 +35,25 @@ function CasePage() {
   const fetchCase = useServerFn(getCase);
   const saveStatus = useServerFn(updateCaseStatus);
   const linkDoc = useServerFn(linkDocumentToCase);
+  const saveNote = useServerFn(addCaseNote);
+  const reopen = useServerFn(reopenCase);
+  const [note, setNote] = useState({ note: "", note_date: "" });
+  const [noteBusy, setNoteBusy] = useState(false);
+
+  async function submitNote(e: React.FormEvent) {
+    e.preventDefault();
+    setNoteBusy(true);
+    try {
+      await saveNote({ data: { id, ...note } });
+      await qc.invalidateQueries({ queryKey: ["case", id] });
+      setNote({ note: "", note_date: "" });
+      toast.success("Note added");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not add note");
+    } finally {
+      setNoteBusy(false);
+    }
+  }
   const { data } = useSuspenseQuery({ queryKey: ["case", id], queryFn: () => fetchCase({ data: { id } }) });
   const { record, person, history, documents, unlinkedDocuments } = data;
 
@@ -100,6 +119,32 @@ function CasePage() {
             </span>
             {record.sentence && <span className="text-muted-foreground">Sentence: {record.sentence}</span>}
           </div>
+          {record.closed_at ? (
+            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm">
+              <span className="flex-1">
+                <strong>Closed {record.closed_at}</strong>
+                {record.closure_reason ? ` — ${record.closure_reason}` : ""}
+              </span>
+              <Button
+                variant="outline"
+                onClick={async () => {
+                  await reopen({ data: { id } });
+                  await refresh();
+                  toast.success("Case reopened");
+                }}
+              >
+                Reopen case
+              </Button>
+            </div>
+          ) : (
+            <Link
+              to="/cases/$id/close"
+              params={{ id }}
+              className="mt-4 inline-block rounded-lg border border-input bg-card px-3 py-2 text-sm font-medium hover:bg-secondary"
+            >
+              Close case…
+            </Link>
+          )}
         </div>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
@@ -111,17 +156,48 @@ function CasePage() {
               <ol className="relative mt-4 space-y-6 border-l border-border pl-6">
                 {history.map((h) => (
                   <li key={h.id} className="relative">
-                    <span className="absolute -left-[31px] top-1 h-3 w-3 rounded-full border-2 border-card bg-primary" />
+                    <span
+                      className={`absolute -left-[31px] top-1 h-3 w-3 rounded-full border-2 border-card ${
+                        h.entry_type === "closure" ? "bg-destructive" : h.entry_type === "note" ? "bg-muted-foreground" : "bg-primary"
+                      }`}
+                    />
                     <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       {h.status_date ?? new Date(h.created_at).toLocaleDateString()}
+                      <span className="ml-2 normal-case">
+                        {h.entry_type === "note" ? "· Case note" : h.entry_type === "closure" ? "· Case closed" : "· Status change"}
+                      </span>
                     </p>
-                    <p className="mt-0.5 font-semibold">{h.status ?? "Status not set"}</p>
+                    {h.entry_type !== "note" && <p className="mt-0.5 font-semibold">{h.status ?? "Status not set"}</p>}
                     {h.sentence && <p className="text-sm">Sentence: {h.sentence}</p>}
-                    {h.notes && <p className="whitespace-pre-wrap text-sm text-muted-foreground">{h.notes}</p>}
+                    {h.notes && (
+                      <p className={`whitespace-pre-wrap text-sm ${h.entry_type === "note" ? "mt-1 rounded-lg border border-border bg-card p-3 text-foreground" : "text-muted-foreground"}`}>
+                        {h.notes}
+                      </p>
+                    )}
                   </li>
                 ))}
               </ol>
             )}
+
+            <h2 className="mt-10 text-lg font-semibold tracking-tight">Case notes</h2>
+            <form onSubmit={submitNote} className="mt-4 space-y-3 rounded-xl border border-border bg-card p-4">
+              <label className="field-label" htmlFor="cn-note">New note</label>
+              <textarea
+                id="cn-note"
+                required
+                className="field-input min-h-32"
+                placeholder="Write detailed notes: hearings, interviews, evidence, next steps…"
+                value={note.note}
+                onChange={(e) => setNote({ ...note, note: e.target.value })}
+              />
+              <div className="flex flex-wrap items-end gap-3">
+                <div>
+                  <label className="field-label" htmlFor="cn-date">Note date</label>
+                  <input id="cn-date" type="date" className="field-input" value={note.note_date} onChange={(e) => setNote({ ...note, note_date: e.target.value })} />
+                </div>
+                <Button type="submit" disabled={noteBusy}>{noteBusy ? "Saving…" : "Add note to timeline"}</Button>
+              </div>
+            </form>
 
             <h2 className="mt-10 text-lg font-semibold tracking-tight">Supporting documents</h2>
             <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">

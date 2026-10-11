@@ -201,3 +201,81 @@ export const listFamilyEvents = createServerFn({ method: "GET" })
     filtered.sort((x, y) => (y.date ?? "").localeCompare(x.date ?? ""));
     return filtered;
   });
+
+export const addCaseNote = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        note: z.string().trim().min(1, "Note cannot be empty").max(10000),
+        note_date: opt(10),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { error } = await getSupabase().from("case_status_history").insert({
+      criminal_record_id: data.id,
+      entry_type: "note",
+      status_date: data.note_date,
+      notes: data.note,
+    });
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const CLOSURE_REASONS = [
+  "Convicted — sentence served",
+  "Acquitted",
+  "Charges dismissed",
+  "Charges withdrawn",
+  "Settled",
+  "Insufficient evidence",
+  "Other",
+];
+
+export const closeCase = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        reason: z.string().trim().min(1, "Reason is required").max(200),
+        closed_at: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Closure date is required"),
+        notes: opt(5000),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const sb = getSupabase();
+    const { error } = await sb
+      .from("criminal_records")
+      .update({ status: "Closed", closed_at: data.closed_at, closure_reason: data.reason })
+      .eq("id", data.id);
+    if (error) throw error;
+    const { error: he } = await sb.from("case_status_history").insert({
+      criminal_record_id: data.id,
+      entry_type: "closure",
+      status: "Closed",
+      status_date: data.closed_at,
+      notes: [`Reason: ${data.reason}`, data.notes].filter(Boolean).join("\n"),
+    });
+    if (he) throw he;
+    return { ok: true };
+  });
+
+export const reopenCase = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data }) => {
+    const sb = getSupabase();
+    const { error } = await sb
+      .from("criminal_records")
+      .update({ status: "Reopened", closed_at: null, closure_reason: null })
+      .eq("id", data.id);
+    if (error) throw error;
+    await sb.from("case_status_history").insert({
+      criminal_record_id: data.id,
+      status: "Reopened",
+      status_date: new Date().toISOString().slice(0, 10),
+      notes: "Case reopened",
+    });
+    return { ok: true };
+  });
