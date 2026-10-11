@@ -1,0 +1,168 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { getDocument, updateDocument } from "@/lib/cases.functions";
+import { AppHeader } from "@/components/app-header";
+import { Button } from "@/components/ui-bits";
+import { DOCUMENT_TYPES } from "@/components/person-form";
+
+export const Route = createFileRoute("/documents/$id")({
+  loader: ({ context, params }) =>
+    context.queryClient.ensureQueryData({
+      queryKey: ["document", params.id],
+      queryFn: () => getDocument({ data: { id: params.id } }),
+    }),
+  head: () => ({
+    meta: [
+      { title: "Document — People Registry" },
+      { name: "description", content: "Document details, linked person and related case." },
+      { property: "og:title", content: "Document — People Registry" },
+      { property: "og:description", content: "Document details, linked person and related case." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  errorComponent: () => <div className="page-shell text-sm text-destructive">Could not load this document.</div>,
+  component: DocumentPage,
+});
+
+function DocumentPage() {
+  const { id } = Route.useParams();
+  const qc = useQueryClient();
+  const fetchDoc = useServerFn(getDocument);
+  const save = useServerFn(updateDocument);
+  const { data } = useSuspenseQuery({ queryKey: ["document", id], queryFn: () => fetchDoc({ data: { id } }) });
+  const { file, person, record, people, cases } = data;
+  const [form, setForm] = useState({
+    person_id: file.person_id,
+    document_type: file.document_type ?? "",
+    document_date: file.document_date ?? "",
+    criminal_record_id: file.criminal_record_id ?? "",
+  });
+  const [busy, setBusy] = useState(false);
+  const [url, setUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    supabase.storage
+      .from("person-files")
+      .createSignedUrl(file.file_path, 600)
+      .then(({ data: s }) => setUrl(s?.signedUrl ?? null));
+  }, [file.file_path]);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const personChanged = form.person_id !== file.person_id;
+      await save({
+        data: {
+          id,
+          person_id: form.person_id,
+          document_type: form.document_type,
+          document_date: form.document_date,
+          criminal_record_id: personChanged ? null : form.criminal_record_id || null,
+        },
+      });
+      await qc.invalidateQueries({ queryKey: ["document", id] });
+      await qc.invalidateQueries({ queryKey: ["person"] });
+      await qc.invalidateQueries({ queryKey: ["case"] });
+      await qc.invalidateQueries({ queryKey: ["cases"] });
+      toast.success("Document saved");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not save");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const isImage = file.mime_type?.startsWith("image/");
+
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <AppHeader />
+      <main className="page-shell flex-1">
+        {person && (
+          <Link to="/people/$id" params={{ id: person.id }} className="text-sm font-medium text-muted-foreground hover:text-foreground">
+            ← Back to {person.full_name}
+          </Link>
+        )}
+        <h1 className="mt-4 break-all text-2xl font-bold tracking-tight">{file.file_name}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Uploaded {new Date(file.created_at).toLocaleDateString()}
+          {record && (
+            <>
+              {" · Case: "}
+              <Link to="/cases/$id" params={{ id: record.id }} className="font-medium text-foreground hover:underline">
+                {record.offense}
+                {record.case_number ? ` (${record.case_number})` : ""}
+              </Link>
+            </>
+          )}
+        </p>
+
+        <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
+          <div className="flex min-h-64 items-center justify-center overflow-hidden rounded-xl border border-border bg-card p-4">
+            {url && isImage ? (
+              <img src={url} alt={file.file_name} className="max-h-[600px] rounded-lg object-contain" />
+            ) : url ? (
+              <a href={url} target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">
+                Open file
+              </a>
+            ) : (
+              <span className="text-sm text-muted-foreground">Loading…</span>
+            )}
+          </div>
+          <form onSubmit={submit} className="space-y-4 rounded-xl border border-border bg-card p-5">
+            <h2 className="text-lg font-semibold tracking-tight">Details</h2>
+            <div>
+              <label className="field-label" htmlFor="doc-person">Linked person</label>
+              <select id="doc-person" className="field-input" value={form.person_id} onChange={(e) => setForm({ ...form, person_id: e.target.value, criminal_record_id: "" })}>
+                {people.map((p) => (
+                  <option key={p.id} value={p.id}>{p.full_name}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="field-label" htmlFor="doc-type">Document type</label>
+              <select id="doc-type" className="field-input" value={form.document_type} onChange={(e) => setForm({ ...form, document_type: e.target.value })}>
+                <option value="">—</option>
+                {DOCUMENT_TYPES.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="field-label" htmlFor="doc-date">Document date</label>
+              <input id="doc-date" type="date" className="field-input" value={form.document_date} onChange={(e) => setForm({ ...form, document_date: e.target.value })} />
+            </div>
+            <div>
+              <label className="field-label" htmlFor="doc-case">Linked case</label>
+              <select
+                id="doc-case"
+                className="field-input"
+                disabled={form.person_id !== file.person_id}
+                value={form.criminal_record_id}
+                onChange={(e) => setForm({ ...form, criminal_record_id: e.target.value })}
+              >
+                <option value="">None</option>
+                {cases.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.offense}
+                    {c.case_number ? ` (${c.case_number})` : ""}
+                  </option>
+                ))}
+              </select>
+              {form.person_id !== file.person_id && (
+                <p className="mt-1 text-xs text-muted-foreground">Save first, then pick a case for the new person.</p>
+              )}
+            </div>
+            <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</Button>
+          </form>
+        </div>
+      </main>
+    </div>
+  );
+}

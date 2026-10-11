@@ -1,0 +1,203 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { getSupabase } from "@/lib/people.functions";
+
+const opt = (max: number) =>
+  z.string().trim().max(max).optional().transform((v) => (v ? v : null));
+
+export const getCase = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data }) => {
+    const sb = getSupabase();
+    const { data: record, error } = await sb
+      .from("criminal_records")
+      .select("*, people(id, full_name)")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (error) throw error;
+    if (!record) throw new Response("Not found", { status: 404 });
+    const [{ data: history, error: he }, { data: docs, error: de }, { data: personDocs, error: pe }] =
+      await Promise.all([
+        sb
+          .from("case_status_history")
+          .select("*")
+          .eq("criminal_record_id", data.id)
+          .order("status_date", { ascending: true, nullsFirst: true })
+          .order("created_at", { ascending: true }),
+        sb.from("person_files").select("*").eq("criminal_record_id", data.id).order("document_date"),
+        sb
+          .from("person_files")
+          .select("id, file_name, document_type")
+          .eq("person_id", record.person_id)
+          .is("criminal_record_id", null),
+      ]);
+    if (he) throw he;
+    if (de) throw de;
+    if (pe) throw pe;
+    const person = record.people as { id: string; full_name: string } | null;
+    return { record, person, history: history ?? [], documents: docs ?? [], unlinkedDocuments: personDocs ?? [] };
+  });
+
+export const updateCaseStatus = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        status: z.string().trim().min(1, "Status is required").max(80),
+        status_date: opt(10),
+        sentence: opt(500),
+        notes: opt(2000),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const sb = getSupabase();
+    const update: { status: string; sentence?: string } = { status: data.status };
+    if (data.sentence) update.sentence = data.sentence;
+    const { error } = await sb.from("criminal_records").update(update).eq("id", data.id);
+    if (error) throw error;
+    const { error: he } = await sb.from("case_status_history").insert({
+      criminal_record_id: data.id,
+      status: data.status,
+      status_date: data.status_date,
+      sentence: data.sentence,
+      notes: data.notes,
+    });
+    if (he) throw he;
+    return { ok: true };
+  });
+
+export const linkDocumentToCase = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z.object({ file_id: z.string().uuid(), criminal_record_id: z.string().uuid().nullable() }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { error } = await getSupabase()
+      .from("person_files")
+      .update({ criminal_record_id: data.criminal_record_id })
+      .eq("id", data.file_id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const getDocument = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data }) => {
+    const sb = getSupabase();
+    const { data: file, error } = await sb
+      .from("person_files")
+      .select("*, people(id, full_name), criminal_records(id, offense, case_number)")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (error) throw error;
+    if (!file) throw new Response("Not found", { status: 404 });
+    const [{ data: people }, { data: cases }] = await Promise.all([
+      sb.from("people").select("id, full_name").order("full_name").limit(1000),
+      sb.from("criminal_records").select("id, offense, case_number").eq("person_id", file.person_id),
+    ]);
+    return {
+      file,
+      person: file.people as { id: string; full_name: string } | null,
+      record: file.criminal_records as { id: string; offense: string; case_number: string | null } | null,
+      people: people ?? [],
+      cases: cases ?? [],
+    };
+  });
+
+export const updateDocument = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        person_id: z.string().uuid(),
+        document_type: opt(120),
+        document_date: opt(10),
+        criminal_record_id: z.string().uuid().nullable(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const sb = getSupabase();
+    const { id, ...values } = data;
+    // A case link must belong to the same person.
+    if (values.criminal_record_id) {
+      const { data: rec } = await sb
+        .from("criminal_records")
+        .select("person_id")
+        .eq("id", values.criminal_record_id)
+        .maybeSingle();
+      if (rec?.person_id !== values.person_id) values.criminal_record_id = null;
+    }
+    const { error } = await sb.from("person_files").update(values).eq("id", id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export type FamilyEvent = {
+  key: string;
+  type: "Birth" | "Marriage" | "Death";
+  date: string | null;
+  people: { id: string; full_name: string }[];
+  relatives: { id: string; full_name: string; relationship: string }[];
+};
+
+export const listFamilyEvents = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ type: z.string().max(20).default("") }).parse(d))
+  .handler(async ({ data }) => {
+    const sb = getSupabase();
+    const [{ data: people, error }, { data: rels, error: re }] = await Promise.all([
+      sb.from("people").select("id, full_name, date_of_birth, date_of_death").limit(2000),
+      sb.from("family_relationships").select("person_id, related_person_id, relationship, marriage_date"),
+    ]);
+    if (error) throw error;
+    if (re) throw re;
+    const byId = new Map((people ?? []).map((p) => [p.id, p]));
+    const inverse: Record<string, string> = { spouse: "spouse", child: "parent", parent: "child" };
+    const relativesOf = (id: string) =>
+      (rels ?? []).flatMap((r) => {
+        const mine = r.person_id === id;
+        if (!mine && r.related_person_id !== id) return [];
+        const other = byId.get(mine ? r.related_person_id : r.person_id);
+        if (!other) return [];
+        return [{ id: other.id, full_name: other.full_name, relationship: mine ? r.relationship : inverse[r.relationship]! }];
+      });
+    const events: FamilyEvent[] = [];
+    for (const p of people ?? []) {
+      const ref = { id: p.id, full_name: p.full_name };
+      if (p.date_of_birth)
+        events.push({
+          key: `b-${p.id}`,
+          type: "Birth",
+          date: p.date_of_birth,
+          people: [ref],
+          relatives: relativesOf(p.id).filter((r) => r.relationship === "parent"),
+        });
+      if (p.date_of_death)
+        events.push({
+          key: `d-${p.id}`,
+          type: "Death",
+          date: p.date_of_death,
+          people: [ref],
+          relatives: relativesOf(p.id).filter((r) => r.relationship !== "parent"),
+        });
+    }
+    for (const r of rels ?? []) {
+      if (r.relationship !== "spouse") continue;
+      const a = byId.get(r.person_id);
+      const b = byId.get(r.related_person_id);
+      if (!a || !b) continue;
+      events.push({
+        key: `m-${r.person_id}-${r.related_person_id}`,
+        type: "Marriage",
+        date: r.marriage_date,
+        people: [
+          { id: a.id, full_name: a.full_name },
+          { id: b.id, full_name: b.full_name },
+        ],
+        relatives: [],
+      });
+    }
+    const filtered = data.type ? events.filter((e) => e.type === data.type) : events;
+    filtered.sort((x, y) => (y.date ?? "").localeCompare(x.date ?? ""));
+    return filtered;
+  });
