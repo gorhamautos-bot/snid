@@ -157,11 +157,22 @@ export const DOCUMENT_TYPES = [
   "Other",
 ];
 
-type FamilyEntry = { key: string; id?: string; relationship: Relation; related_person_id: string; name?: string; marriage_date?: string };
+type FamilyEntry = { key: string; id?: string; relationship: Relation; related_person_id: string; name?: string; marriage_date?: string; divorce_date?: string };
 type DocEntry = { key: string; type: string; date: string; expiry?: string; caseStatus: string; file: File | null };
 let miscKey = 0;
 const nextKey = (p: string) => `${p}-${++miscKey}`;
-const relationLabel: Record<Relation, string> = { spouse: "Spouse", child: "Child", parent: "Parent" };
+const relationLabel: Record<Relation, string> = {
+  spouse: "Spouse",
+  child: "Child",
+  parent: "Parent",
+  father: "Father",
+  mother: "Mother",
+  daughter: "Daughter",
+  son: "Son",
+  wife: "Wife",
+  husband: "Husband",
+};
+const SPOUSE_RELATIONS: Relation[] = ["spouse", "wife", "husband"];
 
 export function PersonForm({
   open,
@@ -215,7 +226,7 @@ export function PersonForm({
     for (const f of family) {
       if (f.id || !f.related_person_id) continue;
       await addRelFn({
-        data: { person_id: personId, related_person_id: f.related_person_id, relationship: f.relationship, marriage_date: f.marriage_date ?? "" },
+        data: { person_id: personId, related_person_id: f.related_person_id, relationship: f.relationship, marriage_date: f.marriage_date ?? "", divorce_date: f.divorce_date ?? "" },
       });
     }
   }
