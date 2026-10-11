@@ -10,55 +10,135 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
+      criminal_records: {
+        Row: {
+          case_number: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          jurisdiction: string | null
+          notes: string | null
+          offense: string
+          offense_date: string | null
+          person_id: string
+          sentence: string | null
+          status: string | null
+        }
+        Insert: {
+          case_number?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          jurisdiction?: string | null
+          notes?: string | null
+          offense: string
+          offense_date?: string | null
+          person_id: string
+          sentence?: string | null
+          status?: string | null
+        }
+        Update: {
+          case_number?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          jurisdiction?: string | null
+          notes?: string | null
+          offense?: string
+          offense_date?: string | null
+          person_id?: string
+          sentence?: string | null
+          status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "criminal_records_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       people: {
         Row: {
           address: string | null
+          apartment_number: string | null
+          city: string | null
+          country: string | null
           created_at: string
           created_by: string | null
           date_of_birth: string | null
+          date_of_death: string | null
           email: string | null
+          first_name: string | null
           full_name: string
           gender: string | null
+          house_number: string | null
           id: string
+          last_name: string | null
+          middle_name: string | null
           national_id: string | null
           notes: string | null
           phone: string | null
           photo_path: string | null
+          state: string | null
           updated_at: string
+          zip_code: string | null
         }
         Insert: {
           address?: string | null
+          apartment_number?: string | null
+          city?: string | null
+          country?: string | null
           created_at?: string
           created_by?: string | null
           date_of_birth?: string | null
+          date_of_death?: string | null
           email?: string | null
+          first_name?: string | null
           full_name: string
           gender?: string | null
+          house_number?: string | null
           id?: string
+          last_name?: string | null
+          middle_name?: string | null
           national_id?: string | null
           notes?: string | null
           phone?: string | null
           photo_path?: string | null
+          state?: string | null
           updated_at?: string
+          zip_code?: string | null
         }
         Update: {
           address?: string | null
+          apartment_number?: string | null
+          city?: string | null
+          country?: string | null
           created_at?: string
           created_by?: string | null
           date_of_birth?: string | null
+          date_of_death?: string | null
           email?: string | null
+          first_name?: string | null
           full_name?: string
           gender?: string | null
+          house_number?: string | null
           id?: string
+          last_name?: string | null
+          middle_name?: string | null
           national_id?: string | null
           notes?: string | null
           phone?: string | null
           photo_path?: string | null
+          state?: string | null
           updated_at?: string
+          zip_code?: string | null
         }
         Relationships: [
           {
