@@ -479,11 +479,11 @@ export function PersonForm({
               setWantedLevel(n >= 1 && n <= 5 ? (n as 1 | 2 | 3 | 4 | 5) : null);
             }}>
               <option value="">Not wanted</option>
-              <option value="1">Level 1 · Yellow</option>
+              <option value="1">Level 1 · Red (most wanted)</option>
               <option value="2">Level 2 · Orange</option>
-              <option value="3">Level 3 · Red</option>
+              <option value="3">Level 3 · Yellow</option>
               <option value="4">Level 4 · Maroon</option>
-              <option value="5">Level 5 · Purple</option>
+              <option value="5">Level 5 · Purple (least wanted)</option>
             </select>
           </div>
         </div>
