@@ -15,6 +15,13 @@
       "when": 1791694958707,
       "tag": "0001_create_vehicles",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791695355684,
+      "tag": "0002_create_nationality_column",
+      "breakpoints": true
     }
   ]
 }
