@@ -158,36 +158,43 @@ export function PersonForm({
             <p className="mt-1 text-xs text-muted-foreground">Selected: {photo.name}</p>
           )}
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {fields.map((f) => (
-            <div key={f.key} className={f.wide ? "sm:col-span-2" : undefined}>
-              <label className="field-label" htmlFor={`pf-${f.key}`}>
-                {f.label}
-              </label>
-              {f.key === "gender" ? (
-                <select
-                  id="pf-gender"
-                  className="field-input"
-                  value={values.gender}
-                  onChange={(e) => set("gender", e.target.value)}
-                >
-                  <option value="">—</option>
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                </select>
-              ) : (
-                <input
-                  id={`pf-${f.key}`}
-                  type={f.type ?? "text"}
-                  className="field-input"
-                  required={f.key === "first_name"}
-                  value={values[f.key]}
-                  onChange={(e) => set(f.key, e.target.value)}
-                />
-              )}
+        {sections.map((section) => (
+          <fieldset key={section.title} className="space-y-4 rounded-lg border border-border p-4">
+            <legend className="px-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              {section.title}
+            </legend>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {section.fields.map((f) => (
+                <div key={f.key} className={f.wide ? "sm:col-span-2" : undefined}>
+                  <label className="field-label" htmlFor={`pf-${f.key}`}>
+                    {f.label}
+                  </label>
+                  {f.key === "gender" ? (
+                    <select
+                      id="pf-gender"
+                      className="field-input"
+                      value={values.gender}
+                      onChange={(e) => set("gender", e.target.value)}
+                    >
+                      <option value="">—</option>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                    </select>
+                  ) : (
+                    <input
+                      id={`pf-${f.key}`}
+                      type={f.type ?? "text"}
+                      className="field-input"
+                      required={f.key === "first_name"}
+                      value={values[f.key]}
+                      onChange={(e) => set(f.key, e.target.value)}
+                    />
+                  )}
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </fieldset>
+        ))}
         <div>
           <label className="field-label" htmlFor="pf-notes">
             Notes
