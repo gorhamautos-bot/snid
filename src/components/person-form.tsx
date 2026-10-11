@@ -28,23 +28,46 @@ const emptyValues = {
 };
 type Field = keyof typeof emptyValues;
 
-const fields: Array<{ key: Field; label: string; type?: string; wide?: boolean }> = [
-  { key: "first_name", label: "First name *" },
-  { key: "middle_name", label: "Middle name" },
-  { key: "last_name", label: "Last name" },
-  { key: "gender", label: "Gender" },
-  { key: "date_of_birth", label: "Date of birth", type: "date" },
-  { key: "date_of_death", label: "Date of death", type: "date" },
-  { key: "national_id", label: "ID number" },
-  { key: "phone", label: "Phone number" },
-  { key: "email", label: "Email", type: "email", wide: true },
-  { key: "house_number", label: "House number" },
-  { key: "apartment_number", label: "Apartment number" },
-  { key: "address", label: "Street address", wide: true },
-  { key: "city", label: "City" },
-  { key: "state", label: "State" },
-  { key: "zip_code", label: "Zip code" },
-  { key: "country", label: "Country" },
+type Field = { key: FieldName; label: string; type?: string; wide?: boolean };
+type Section = { title: string; fields: Field[] };
+
+const sections: Section[] = [
+  {
+    title: "Personal details",
+    fields: [
+      { key: "first_name", label: "First name *" },
+      { key: "middle_name", label: "Middle name" },
+      { key: "last_name", label: "Last name" },
+      { key: "gender", label: "Gender" },
+      { key: "date_of_birth", label: "Date of birth", type: "date" },
+    ],
+  },
+  {
+    title: "Other details",
+    fields: [
+      { key: "date_of_death", label: "Date of death", type: "date" },
+      { key: "national_id", label: "ID number" },
+    ],
+  },
+  {
+    title: "Contact",
+    fields: [
+      { key: "phone", label: "Phone number" },
+      { key: "email", label: "Email", type: "email" },
+    ],
+  },
+  {
+    title: "Address",
+    fields: [
+      { key: "house_number", label: "House number" },
+      { key: "apartment_number", label: "Apartment number" },
+      { key: "address", label: "Street address", wide: true },
+      { key: "city", label: "City" },
+      { key: "state", label: "State" },
+      { key: "zip_code", label: "Zip code" },
+      { key: "country", label: "Country" },
+    ],
+  },
 ];
 
 export function PersonForm({
