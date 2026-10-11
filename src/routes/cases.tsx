@@ -1,0 +1,125 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { listCases } from "@/lib/people.functions";
+import { AppHeader } from "@/components/app-header";
+import { Button } from "@/components/ui-bits";
+
+type CasesSearch = { q?: string; status?: string };
+
+export const Route = createFileRoute("/cases")({
+  validateSearch: (s: Record<string, unknown>): CasesSearch => ({
+    q: typeof s.q === "string" && s.q ? s.q : undefined,
+    status: typeof s.status === "string" && s.status ? s.status : undefined,
+  }),
+  loaderDeps: ({ search }) => ({ q: search.q ?? "", status: search.status ?? "" }),
+  loader: ({ context, deps }) =>
+    context.queryClient.ensureQueryData({
+      queryKey: ["cases", deps.q, deps.status],
+      queryFn: () => listCases({ data: { search: deps.q, status: deps.status } }),
+    }),
+  head: () => ({
+    meta: [
+      { title: "Case Tracking — People Registry" },
+      { name: "description", content: "Follow every criminal case by date, offense, status and sentence." },
+      { property: "og:title", content: "Case Tracking — People Registry" },
+      { property: "og:description", content: "Follow every criminal case by date, offense, status and sentence." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: CasesPage,
+});
+
+function CasesPage() {
+  const { q = "", status = "" } = Route.useSearch();
+  const navigate = useNavigate({ from: "/cases" });
+  const fetchCases = useServerFn(listCases);
+  const { data } = useSuspenseQuery({
+    queryKey: ["cases", q, status],
+    queryFn: () => fetchCases({ data: { search: q, status } }),
+  });
+  const [term, setTerm] = useState(q);
+
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <AppHeader />
+      <main className="page-shell flex-1">
+        <h1 className="text-2xl font-bold tracking-tight">Case tracking</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {data.rows.length} case{data.rows.length === 1 ? "" : "s"}, newest first.
+        </p>
+        <form
+          className="mt-6 flex flex-wrap gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            navigate({ search: { q: term || undefined, status: status || undefined } });
+          }}
+        >
+          <input
+            className="field-input max-w-xs"
+            placeholder="Search offense, case number, court…"
+            value={term}
+            onChange={(e) => setTerm(e.target.value)}
+          />
+          <select
+            aria-label="Filter by status"
+            className="field-input max-w-[200px]"
+            value={status}
+            onChange={(e) => navigate({ search: { q: q || undefined, status: e.target.value || undefined } })}
+          >
+            <option value="">All statuses</option>
+            {data.statuses.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+          <Button type="submit">Search</Button>
+        </form>
+
+        <div className="mt-6 overflow-x-auto rounded-xl border border-border bg-card">
+          {data.rows.length === 0 ? (
+            <p className="p-8 text-center text-sm text-muted-foreground">No cases found.</p>
+          ) : (
+            <table className="w-full text-sm">
+              <thead className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Date</th>
+                  <th className="px-4 py-3 font-semibold">Person</th>
+                  <th className="px-4 py-3 font-semibold">Offense</th>
+                  <th className="px-4 py-3 font-semibold">Case no.</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
+                  <th className="px-4 py-3 font-semibold">Sentence</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {data.rows.map((r) => (
+                  <tr key={r.id} className="hover:bg-secondary/40">
+                    <td className="whitespace-nowrap px-4 py-3">{r.offense_date ?? "—"}</td>
+                    <td className="px-4 py-3">
+                      <Link to="/people/$id" params={{ id: r.person_id }} className="font-medium hover:underline">
+                        {r.person_name}
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3">{r.offense}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{r.case_number ?? "—"}</td>
+                    <td className="px-4 py-3">
+                      {r.status ? (
+                        <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+                          {r.status}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className="px-4 py-3">{r.sentence ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
