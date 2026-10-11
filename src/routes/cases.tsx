@@ -6,18 +6,19 @@ import { listCases } from "@/lib/people.functions";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 
-type CasesSearch = { q?: string | undefined; status?: string | undefined };
+type CasesSearch = { q?: string | undefined; status?: string | undefined; doc?: string | undefined };
 
 export const Route = createFileRoute("/cases")({
   validateSearch: (s: Record<string, unknown>): CasesSearch => ({
     q: typeof s["q"] === "string" && s["q"] ? s["q"] : undefined,
     status: typeof s["status"] === "string" && s["status"] ? s["status"] : undefined,
+    doc: typeof s["doc"] === "string" && s["doc"] ? s["doc"] : undefined,
   }),
-  loaderDeps: ({ search }) => ({ q: search.q ?? "", status: search.status ?? "" }),
+  loaderDeps: ({ search }) => ({ q: search.q ?? "", status: search.status ?? "", doc: search.doc ?? "" }),
   loader: ({ context, deps }) =>
     context.queryClient.ensureQueryData({
-      queryKey: ["cases", deps.q, deps.status],
-      queryFn: () => listCases({ data: { search: deps.q, status: deps.status } }),
+      queryKey: ["cases", deps.q, deps.status, deps.doc],
+      queryFn: () => listCases({ data: { search: deps.q, status: deps.status, doc: deps.doc } }),
     }),
   head: () => ({
     meta: [
@@ -33,14 +34,15 @@ export const Route = createFileRoute("/cases")({
 });
 
 function CasesPage() {
-  const { q = "", status = "" } = Route.useSearch();
+  const { q = "", status = "", doc = "" } = Route.useSearch();
   const navigate = useNavigate({ from: "/cases" });
   const fetchCases = useServerFn(listCases);
   const { data } = useSuspenseQuery({
-    queryKey: ["cases", q, status],
-    queryFn: () => fetchCases({ data: { search: q, status } }),
+    queryKey: ["cases", q, status, doc],
+    queryFn: () => fetchCases({ data: { search: q, status, doc } }),
   });
   const [term, setTerm] = useState(q);
+  const [docTerm, setDocTerm] = useState(doc);
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
