@@ -77,6 +77,7 @@ function PersonDetailPage() {
   const person = data.person as PersonDetail;
   const files = data.files as PersonFileRow[];
   const records = data.records as CriminalRecordRow[];
+  const vehicles = data.vehicles as VehicleRow[];
   const [recordOpen, setRecordOpen] = useState(false);
 
   const [editOpen, setEditOpen] = useState(false);
@@ -180,6 +181,17 @@ function PersonDetailPage() {
       await removeRecord({ data: { id: r.id } });
       await queryClient.invalidateQueries({ queryKey: ["person", id] });
       toast.success("Record removed");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not remove");
+    }
+  }
+
+  async function handleDeleteVehicle(v: VehicleRow) {
+    if (!window.confirm(`Remove vehicle "${[v.year, v.make, v.model].filter(Boolean).join(" ")}"?`)) return;
+    try {
+      await removeVeh({ data: { id: v.id } });
+      await queryClient.invalidateQueries({ queryKey: ["person", id] });
+      toast.success("Vehicle removed");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not remove");
     }
