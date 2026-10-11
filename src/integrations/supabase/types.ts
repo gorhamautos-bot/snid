@@ -14,6 +14,44 @@ export type Database = {
   }
   public: {
     Tables: {
+      case_status_history: {
+        Row: {
+          created_at: string
+          criminal_record_id: string
+          id: string
+          notes: string | null
+          sentence: string | null
+          status: string | null
+          status_date: string | null
+        }
+        Insert: {
+          created_at?: string
+          criminal_record_id: string
+          id?: string
+          notes?: string | null
+          sentence?: string | null
+          status?: string | null
+          status_date?: string | null
+        }
+        Update: {
+          created_at?: string
+          criminal_record_id?: string
+          id?: string
+          notes?: string | null
+          sentence?: string | null
+          status?: string | null
+          status_date?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_status_history_criminal_record_id_fkey"
+            columns: ["criminal_record_id"]
+            isOneToOne: false
+            referencedRelation: "criminal_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       criminal_records: {
         Row: {
           case_number: string | null
@@ -68,6 +106,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          marriage_date: string | null
           person_id: string
           related_person_id: string
           relationship: string
@@ -75,6 +114,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          marriage_date?: string | null
           person_id: string
           related_person_id: string
           relationship: string
@@ -82,6 +122,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          marriage_date?: string | null
           person_id?: string
           related_person_id?: string
           relationship?: string
@@ -196,6 +237,7 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string | null
+          criminal_record_id: string | null
           document_date: string | null
           document_type: string | null
           file_name: string
@@ -208,6 +250,7 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by?: string | null
+          criminal_record_id?: string | null
           document_date?: string | null
           document_type?: string | null
           file_name: string
@@ -220,6 +263,7 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string | null
+          criminal_record_id?: string | null
           document_date?: string | null
           document_type?: string | null
           file_name?: string
@@ -235,6 +279,13 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "person_files_criminal_record_id_fkey"
+            columns: ["criminal_record_id"]
+            isOneToOne: false
+            referencedRelation: "criminal_records"
             referencedColumns: ["id"]
           },
           {
