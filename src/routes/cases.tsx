@@ -6,12 +6,12 @@ import { listCases } from "@/lib/people.functions";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 
-type CasesSearch = { q?: string; status?: string };
+type CasesSearch = { q?: string | undefined; status?: string | undefined };
 
 export const Route = createFileRoute("/cases")({
   validateSearch: (s: Record<string, unknown>): CasesSearch => ({
-    q: typeof s.q === "string" && s.q ? s.q : undefined,
-    status: typeof s.status === "string" && s.status ? s.status : undefined,
+    q: typeof s["q"] === "string" && s["q"] ? s["q"] : undefined,
+    status: typeof s["status"] === "string" && s["status"] ? s["status"] : undefined,
   }),
   loaderDeps: ({ search }) => ({ q: search.q ?? "", status: search.status ?? "" }),
   loader: ({ context, deps }) =>
