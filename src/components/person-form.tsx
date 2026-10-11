@@ -26,7 +26,7 @@ const emptyValues = {
   country: "",
   notes: "",
 };
-type Field = keyof typeof emptyValues;
+type FieldName = keyof typeof emptyValues;
 
 type Field = { key: FieldName; label: string; type?: string; wide?: boolean };
 type Section = { title: string; fields: Field[] };
