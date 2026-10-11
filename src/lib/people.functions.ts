@@ -527,6 +527,7 @@ export const listCases = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const supabase = getSupabase();
     const docTerm = data.doc.trim();
+    let docIds: string[] | null = null;
     if (docTerm) {
       const like = `%${docTerm.replace(/[%_,()]/g, " ")}%`;
       const { data: files, error: fe } = await supabase
