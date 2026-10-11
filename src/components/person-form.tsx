@@ -3,7 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { createPerson, updatePerson, type PersonRow } from "@/lib/people.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { createPerson, updatePerson, setPersonPhoto, type PersonRow } from "@/lib/people.functions";
 import { Modal, Button } from "@/components/ui-bits";
 
 const emptyValues = {
