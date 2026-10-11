@@ -251,6 +251,7 @@ export type PersonFileRow = {
   document_type: string | null;
   document_date: string | null;
   expiry_date: string | null;
+  case_status: string | null;
   created_by: string | null;
   created_at: string;
 };
