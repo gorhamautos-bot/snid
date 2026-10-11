@@ -158,7 +158,7 @@ function PersonDetailPage() {
     ["Gender", person.gender],
     ["Date of birth", person.date_of_birth],
     ["Date of death", person.date_of_death],
-    ["ID number", person.national_id],
+    ["NIRA number", person.national_id],
     ["Phone", person.phone],
     ["Email", person.email],
     ["House number", person.house_number],

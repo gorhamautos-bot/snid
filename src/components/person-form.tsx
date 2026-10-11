@@ -44,9 +44,9 @@ const sections: Section[] = [
     ],
   },
   {
-    title: "Other details",
+    title: "Somali National Identification Number (NIRA)",
     fields: [
-      { key: "national_id", label: "ID number" },
+      { key: "national_id", label: "NIRA number" },
     ],
   },
   {
