@@ -509,10 +509,6 @@ export function PersonForm({
           {photo && (
             <p className="mt-1 text-xs text-muted-foreground">Selected: {photo.name}</p>
           )}
-          <div className="mt-3 flex items-center gap-3">
-            <PersonPhoto path={person?.photo_path ?? null} name={[values.first_name, values.last_name].filter(Boolean).join(" ") || "Person"} wantedLevel={wantedLevel} previewSrc={photoPreview} />
-            <span className={`wanted-label text-sm font-semibold ${wantedClass(wantedLevel)}`}>{wantedLabel(wantedLevel)}</span>
-          </div>
         </div>
         {sections.map((section) => (
           <fieldset key={section.title} className="space-y-4 rounded-lg border border-border p-4">
