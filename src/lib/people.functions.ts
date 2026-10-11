@@ -42,7 +42,6 @@ export const personInputSchema = z.object({
   email: optionalText(320),
   phone: optionalText(40),
   gender: optionalText(40),
-  nationality: optionalText(120),
   date_of_birth: optionalText(10),
   national_id: optionalText(80),
   address: optionalText(500),
@@ -63,7 +62,6 @@ export const listPeople = createServerFn({ method: "GET" })
     z
       .object({
         search: z.string().max(120).default(""),
-        nationality: z.string().max(120).default(""),
         page: z.number().int().min(0).default(0),
         pageSize: z.number().int().min(1).max(100).default(25),
       })
@@ -73,9 +71,6 @@ export const listPeople = createServerFn({ method: "GET" })
     const supabase = getSupabase();
     const PAGE_SIZE = data.pageSize;
     let query = supabase.from("people").select("*", { count: "exact" });
-
-    const nationality = data.nationality.trim();
-    if (nationality) query = query.eq("nationality", nationality);
 
     const term = data.search.trim();
     if (term) {
@@ -232,7 +227,6 @@ export type PersonRow = {
   email: string | null;
   phone: string | null;
   gender: string | null;
-  nationality: string | null;
   date_of_birth: string | null;
   national_id: string | null;
   photo_path: string | null;
