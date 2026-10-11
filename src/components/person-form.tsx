@@ -101,14 +101,15 @@ const emptyRecord = {
   notes: "",
 };
 type RecordFields = typeof emptyRecord;
-type RecordEntry = RecordFields & { key: string; id?: string };
+type RecordEntry = RecordFields & { key: string; id?: string; file: File | null };
+
+const CASE_STATUSES = ["PENDING", "OPEN", "CLOSED"];
 
 const recordFields: { key: keyof RecordFields; label: string; type?: string; wide?: boolean }[] = [
   { key: "offense", label: "Offense" },
   { key: "offense_date", label: "Offense date", type: "date" },
   { key: "case_number", label: "Case number" },
   { key: "jurisdiction", label: "Court" },
-  { key: "status", label: "Status" },
   { key: "sentence", label: "Sentence" },
   { key: "notes", label: "Notes", wide: true },
 ];
@@ -298,6 +299,7 @@ export function PersonForm({
               status: r.status ?? "",
               sentence: r.sentence ?? "",
               notes: r.notes ?? "",
+              file: null,
             })),
           );
           setVehicles(
@@ -322,7 +324,7 @@ export function PersonForm({
   const setRecord = (key: string, field: keyof RecordFields, value: string) =>
     setRecords((rs) => rs.map((r) => (r.key === key ? { ...r, [field]: value } : r)));
 
-  const addRecord = () => setRecords((rs) => [...rs, { key: nextRecordKey(), ...emptyRecord }]);
+  const addRecord = () => setRecords((rs) => [...rs, { key: nextRecordKey(), ...emptyRecord, file: null }]);
 
   async function removeRecord(entry: RecordEntry) {
     if (entry.id) {
@@ -350,10 +352,31 @@ export function PersonForm({
         sentence: r.sentence,
         notes: r.notes,
       };
+      let recordId = r.id;
       if (r.id) {
         await updateRecordFn({ data: { id: r.id, ...payload } });
       } else if (!isBlankRecord(r)) {
-        await addRecordFn({ data: { person_id: personId, ...payload } });
+        const created = await addRecordFn({ data: { person_id: personId, ...payload } });
+        recordId = created.id;
+      }
+      if (r.file && recordId) {
+        const path = `${personId}/${crypto.randomUUID()}-${r.file.name.replace(/[/\\]/g, "_")}`;
+        const { error } = await supabase.storage.from("person-files").upload(path, r.file);
+        if (error) throw error;
+        await addFileFn({
+          data: {
+            person_id: personId,
+            file_name: r.file.name,
+            file_path: path,
+            mime_type: r.file.type || "",
+            file_size: r.file.size,
+            document_type: "Court document",
+            document_date: "",
+            expiry_date: "",
+            case_status: r.status,
+            criminal_record_id: recordId,
+          },
+        });
       }
     }
   }
