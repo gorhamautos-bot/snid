@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
@@ -12,6 +12,7 @@ import {
   addCriminalRecord,
   deleteCriminalRecord,
   deleteVehicle,
+  getFamily,
   type PersonFileRow,
   type PersonRow,
   type CriminalRecordRow,
@@ -27,6 +28,10 @@ export const Route = createFileRoute("/people_/$id")({
     await context.queryClient.ensureQueryData({
       queryKey: ["person", params.id],
       queryFn: () => getPerson({ data: { id: params.id } }),
+    });
+    await context.queryClient.ensureQueryData({
+      queryKey: ["person", params.id, "family"],
+      queryFn: () => getFamily({ data: { id: params.id } }),
     });
   },
   errorComponent: () => (
@@ -71,6 +76,11 @@ function PersonDetailPage() {
   const removeFile = useServerFn(deletePersonFile);
   const summarize = useServerFn(generateProfileSummary);
 
+  const fetchFamily = useServerFn(getFamily);
+  const { data: family } = useSuspenseQuery({
+    queryKey: ["person", id, "family"],
+    queryFn: () => fetchFamily({ data: { id } }),
+  });
   const { data } = useSuspenseQuery({
     queryKey: ["person", id],
     queryFn: () => fetchPerson({ data: { id } }),
@@ -303,6 +313,41 @@ function PersonDetailPage() {
       </dl>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold tracking-tight">Family</h2>
+        <div className="flex gap-2">
+          <Link
+            to="/people/$id/family"
+            params={{ id }}
+            className="rounded-lg border border-input bg-card px-3 py-2 text-sm font-medium transition-colors hover:bg-secondary"
+          >
+            View family tree
+          </Link>
+          <Button onClick={() => setEditOpen(true)}>+ Link family</Button>
+        </div>
+      </div>
+      <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
+        {family.length === 0 ? (
+          <p className="p-8 text-center text-sm text-muted-foreground">No family members linked.</p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {family.map((f) => (
+              <li key={f.id} className="flex items-center gap-3 px-4 py-3 text-sm">
+                <span className="w-20 rounded-md bg-secondary px-2 py-0.5 text-center text-xs font-medium capitalize text-secondary-foreground">
+                  {f.relationship}
+                </span>
+                <Link to="/people/$id" params={{ id: f.person.id }} className="font-medium hover:underline">
+                  {f.person.full_name}
+                </Link>
+                {f.person.date_of_birth && (
+                  <span className="text-xs text-muted-foreground">b. {f.person.date_of_birth}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold tracking-tight">Criminal history</h2>
         <Button onClick={() => setRecordOpen(true)}>+ Add record</Button>
       </div>
@@ -495,8 +540,16 @@ function PersonDetailPage() {
                   {file.file_name.split(".").pop()?.slice(0, 3).toUpperCase() || "FILE"}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{file.file_name}</p>
+                  <p className="truncate text-sm font-medium">
+                    {file.document_type && (
+                      <span className="mr-2 rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+                        {file.document_type}
+                      </span>
+                    )}
+                    {file.file_name}
+                  </p>
                   <p className="text-xs text-muted-foreground">
+                    {file.document_date ? `Dated ${file.document_date} · ` : ""}
                     {formatBytes(file.file_size)}
                     {file.created_at ? ` · ${new Date(file.created_at).toLocaleDateString()}` : ""}
                   </p>

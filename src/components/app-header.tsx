@@ -17,6 +17,12 @@ export function AppHeader() {
           >
             Registry
           </Link>
+          <Link
+            to="/cases"
+            className="text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
+          >
+            Cases
+          </Link>
         </nav>
       </div>
     </header>
