@@ -18,6 +18,7 @@ export type Database = {
         Row: {
           created_at: string
           criminal_record_id: string
+          entry_type: string
           id: string
           notes: string | null
           sentence: string | null
@@ -27,6 +28,7 @@ export type Database = {
         Insert: {
           created_at?: string
           criminal_record_id: string
+          entry_type?: string
           id?: string
           notes?: string | null
           sentence?: string | null
@@ -36,6 +38,7 @@ export type Database = {
         Update: {
           created_at?: string
           criminal_record_id?: string
+          entry_type?: string
           id?: string
           notes?: string | null
           sentence?: string | null
@@ -55,6 +58,8 @@ export type Database = {
       criminal_records: {
         Row: {
           case_number: string | null
+          closed_at: string | null
+          closure_reason: string | null
           created_at: string
           created_by: string | null
           id: string
@@ -68,6 +73,8 @@ export type Database = {
         }
         Insert: {
           case_number?: string | null
+          closed_at?: string | null
+          closure_reason?: string | null
           created_at?: string
           created_by?: string | null
           id?: string
@@ -81,6 +88,8 @@ export type Database = {
         }
         Update: {
           case_number?: string | null
+          closed_at?: string | null
+          closure_reason?: string | null
           created_at?: string
           created_by?: string | null
           id?: string

@@ -12,3 +12,5 @@
 - [x] Case detail page: timeline of status changes, update form (status/date/sentence/notes) with history, linked supporting documents
 - [x] Document detail page: change linked person, type, date, case
 - [x] Family events page (births, marriages, deaths) + marriage date on spouse links
+- [x] Case notes on the timeline; Close case page with reason (shown on timeline) + reopen
+- [x] End-to-end case walkthrough verified (demo person "Ahmed Walkthrough", case MOG-2026-0412)
