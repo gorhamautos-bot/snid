@@ -76,12 +76,11 @@ function WelcomePage() {
                 Welcome
               </span>
               <h1 className="mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl">
-                Welcome to People Registry
+                Welcome to SNID Registry
               </h1>
               <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-                This is your records office on the web. Keep every person's details, their family
-                links, criminal cases and court documents together — searchable, dated and ready to
-                print.
+                This is your records office on the web. Keep every person's details, criminal cases
+                and court documents together — searchable, dated and ready to print.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
