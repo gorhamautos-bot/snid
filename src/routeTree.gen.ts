@@ -18,6 +18,7 @@ import { Route as AuthenticatedCourtDashboardRouteImport } from './routes/_authe
 import { Route as AuthenticatedCourtsRouteImport } from './routes/_authenticated/courts'
 import { Route as AuthenticatedFamilyEventsRouteImport } from './routes/_authenticated/family-events'
 import { Route as AuthenticatedPeopleRouteImport } from './routes/_authenticated/people'
+import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
 import { Route as AuthenticatedStaffRouteImport } from './routes/_authenticated/staff'
 import { Route as AuthenticatedCasesIdRouteImport } from './routes/_authenticated/cases_.$id'
 import { Route as AuthenticatedDocumentsIdRouteImport } from './routes/_authenticated/documents.$id'
@@ -72,6 +73,11 @@ const AuthenticatedPeopleRoute = AuthenticatedPeopleRouteImport.update({
   path: '/people',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSearchRoute = AuthenticatedSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedStaffRoute = AuthenticatedStaffRouteImport.update({
   id: '/staff',
   path: '/staff',
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/courts': typeof AuthenticatedCourtsRoute
   '/family-events': typeof AuthenticatedFamilyEventsRoute
   '/people': typeof AuthenticatedPeopleRoute
+  '/search': typeof AuthenticatedSearchRoute
   '/staff': typeof AuthenticatedStaffRoute
   '/cases/$id': typeof AuthenticatedCasesIdRoute
   '/documents/$id': typeof AuthenticatedDocumentsIdRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
   '/courts': typeof AuthenticatedCourtsRoute
   '/family-events': typeof AuthenticatedFamilyEventsRoute
   '/people': typeof AuthenticatedPeopleRoute
+  '/search': typeof AuthenticatedSearchRoute
   '/staff': typeof AuthenticatedStaffRoute
   '/cases/$id': typeof AuthenticatedCasesIdRoute
   '/documents/$id': typeof AuthenticatedDocumentsIdRoute
@@ -157,6 +165,7 @@ export interface FileRoutesById {
   '/_authenticated/courts': typeof AuthenticatedCourtsRoute
   '/_authenticated/family-events': typeof AuthenticatedFamilyEventsRoute
   '/_authenticated/people': typeof AuthenticatedPeopleRoute
+  '/_authenticated/search': typeof AuthenticatedSearchRoute
   '/_authenticated/staff': typeof AuthenticatedStaffRoute
   '/_authenticated/cases_/$id': typeof AuthenticatedCasesIdRoute
   '/_authenticated/documents/$id': typeof AuthenticatedDocumentsIdRoute
@@ -176,6 +185,7 @@ export interface FileRouteTypes {
     | '/courts'
     | '/family-events'
     | '/people'
+    | '/search'
     | '/staff'
     | '/cases/$id'
     | '/documents/$id'
@@ -193,6 +203,7 @@ export interface FileRouteTypes {
     | '/courts'
     | '/family-events'
     | '/people'
+    | '/search'
     | '/staff'
     | '/cases/$id'
     | '/documents/$id'
@@ -211,6 +222,7 @@ export interface FileRouteTypes {
     | '/_authenticated/courts'
     | '/_authenticated/family-events'
     | '/_authenticated/people'
+    | '/_authenticated/search'
     | '/_authenticated/staff'
     | '/_authenticated/cases_/$id'
     | '/_authenticated/documents/$id'
@@ -292,6 +304,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPeopleRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/search': {
+      id: '/_authenticated/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof AuthenticatedSearchRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/staff': {
       id: '/_authenticated/staff'
       path: '/staff'
@@ -350,6 +369,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCourtsRoute: typeof AuthenticatedCourtsRoute
   AuthenticatedFamilyEventsRoute: typeof AuthenticatedFamilyEventsRoute
   AuthenticatedPeopleRoute: typeof AuthenticatedPeopleRoute
+  AuthenticatedSearchRoute: typeof AuthenticatedSearchRoute
   AuthenticatedStaffRoute: typeof AuthenticatedStaffRoute
   AuthenticatedCasesIdRoute: typeof AuthenticatedCasesIdRoute
   AuthenticatedDocumentsIdRoute: typeof AuthenticatedDocumentsIdRoute
@@ -365,6 +385,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCourtsRoute: AuthenticatedCourtsRoute,
   AuthenticatedFamilyEventsRoute: AuthenticatedFamilyEventsRoute,
   AuthenticatedPeopleRoute: AuthenticatedPeopleRoute,
+  AuthenticatedSearchRoute: AuthenticatedSearchRoute,
   AuthenticatedStaffRoute: AuthenticatedStaffRoute,
   AuthenticatedCasesIdRoute: AuthenticatedCasesIdRoute,
   AuthenticatedDocumentsIdRoute: AuthenticatedDocumentsIdRoute,
