@@ -35,7 +35,7 @@ export type SearchVehicle = {
   plate_number: string | null;
   make: string | null;
   model: string | null;
-  year: number | null;
+  year: string | null;
   color: string | null;
   person_name: string;
   photo_path: string | null;
