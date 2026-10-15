@@ -76,8 +76,14 @@ export const globalSearch = createServerFn({ method: "GET" })
         .order("offense_date", { ascending: false, nullsFirst: false })
         .limit(25),
       supabase
+        .from("vehicles")
+        .select("id, person_id, plate_number, make, model, year, color, people(full_name, photo_path, wanted_level)")
+        .or(`plate_number.ilike.${like},make.ilike.${like},model.ilike.${like},color.ilike.${like}`)
+        .order("created_at", { ascending: false })
+        .limit(25),
+      supabase
         .from("person_files")
-        .select("id, person_id, file_name, document_type")
+        .select("id, person_id, file_name, document_type, people(full_name)")
         .or(`file_name.ilike.${like},document_type.ilike.${like}`)
         .order("created_at", { ascending: false })
         .limit(25),
@@ -85,6 +91,7 @@ export const globalSearch = createServerFn({ method: "GET" })
 
     if (peopleRes.error) throw peopleRes.error;
     if (casesRes.error) throw casesRes.error;
+    if (vehiclesRes.error) throw vehiclesRes.error;
     if (docsRes.error) throw docsRes.error;
 
     const cases: SearchCase[] = (casesRes.data ?? []).map((r) => ({
