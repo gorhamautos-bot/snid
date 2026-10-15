@@ -431,6 +431,7 @@ export type Database = {
     }
     Functions: {
       claim_first_admin: { Args: never; Returns: undefined }
+      grant_staff_access: { Args: { _target: string }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -438,6 +439,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_staff: { Args: { _user_id: string }; Returns: boolean }
+      revoke_staff_access: { Args: { _target: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "user"
