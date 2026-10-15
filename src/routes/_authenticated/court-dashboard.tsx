@@ -69,9 +69,20 @@ function CourtDashboardPage() {
       <main className="page-shell py-8">
         <h1 className="text-2xl font-bold tracking-tight">Court dashboard</h1>
         <p className="mt-1 text-sm text-muted-foreground">Cases and documents grouped by the court name entered on each record.</p>
-        {data.length === 0 && <p className="mt-6 text-sm text-muted-foreground">No cases yet.</p>}
+        <div className="mt-4">
+          <Input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search court, case number, offense, person or document…"
+            className="max-w-md"
+          />
+        </div>
+        {groups.length === 0 && (
+          <p className="mt-6 text-sm text-muted-foreground">{term ? "No courts, cases or documents match that search." : "No cases yet."}</p>
+        )}
         <div className="mt-6 space-y-6">
-          {data.map((g) => (
+          {groups.map((g) => (
             <section key={g.court} className="rounded-xl border border-border bg-card p-4">
               <h2 className="text-lg font-semibold">{g.court}</h2>
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
