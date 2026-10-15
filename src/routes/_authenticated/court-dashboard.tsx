@@ -1,11 +1,16 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
 import { getCourtDashboard, type CourtDashCase } from "@/lib/cases.functions";
+import { addCourt, deleteCourt, listCourts } from "@/lib/courts.functions";
 import { AppHeader } from "@/components/app-header";
+import { Button } from "@/components/ui-bits";
 import { Input } from "@/components/ui/input";
 
 const dashQuery = () => queryOptions({ queryKey: ["court-dashboard"], queryFn: () => getCourtDashboard() });
+const courtsQuery = () => queryOptions({ queryKey: ["courts"], queryFn: () => listCourts() });
 
 export const Route = createFileRoute("/_authenticated/court-dashboard")({
   head: () => ({
