@@ -22,6 +22,12 @@ export function AppHeader() {
         </Link>
         <nav className="flex items-center gap-5 text-sm font-medium">
           <Link
+            to="/welcome"
+            className="text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
+          >
+            Welcome
+          </Link>
+          <Link
             to="/people"
             className="text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
           >
