@@ -10,7 +10,7 @@ import { caseStatusBadgeClass } from "@/lib/utils";
 
 type CasesSearch = { q?: string | undefined; status?: string | undefined; doc?: string | undefined };
 
-export const Route = createFileRoute("/cases")({
+export const Route = createFileRoute("/_authenticated/cases")({
   validateSearch: (s: Record<string, unknown>): CasesSearch => ({
     q: typeof s["q"] === "string" && s["q"] ? s["q"] : undefined,
     status: typeof s["status"] === "string" && s["status"] ? s["status"] : undefined,

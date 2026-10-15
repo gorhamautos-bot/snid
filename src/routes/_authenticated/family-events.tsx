@@ -6,7 +6,7 @@ import { AppHeader } from "@/components/app-header";
 
 type Search = { type?: string | undefined };
 
-export const Route = createFileRoute("/family-events")({
+export const Route = createFileRoute("/_authenticated/family-events")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     type: typeof s["type"] === "string" && s["type"] ? s["type"] : undefined,
   }),

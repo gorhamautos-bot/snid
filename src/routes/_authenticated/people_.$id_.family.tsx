@@ -7,7 +7,7 @@ import { PersonPhoto } from "@/components/person-photo";
 
 type Node = { id: string; full_name: string; photo_path: string | null; wanted_level: number | null; date_of_birth: string | null };
 
-export const Route = createFileRoute("/people_/$id_/family")({
+export const Route = createFileRoute("/_authenticated/people_/$id_/family")({
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData({
       queryKey: ["person", params.id, "tree"],

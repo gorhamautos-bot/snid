@@ -27,7 +27,7 @@ import { Button, Modal } from "@/components/ui-bits";
 import { caseStatusBadgeClass } from "@/lib/utils";
 import { generateProfileSummary } from "@/lib/ai.functions";
 
-export const Route = createFileRoute("/people_/$id")({
+export const Route = createFileRoute("/_authenticated/people_/$id")({
   loader: async ({ context, params }) => {
     await context.queryClient.ensureQueryData({
       queryKey: ["person", params.id],

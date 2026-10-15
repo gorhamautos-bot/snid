@@ -5,7 +5,7 @@ import { AppHeader } from "@/components/app-header";
 
 const dashQuery = () => queryOptions({ queryKey: ["court-dashboard"], queryFn: () => getCourtDashboard() });
 
-export const Route = createFileRoute("/court-dashboard")({
+export const Route = createFileRoute("/_authenticated/court-dashboard")({
   head: () => ({
     meta: [
       { title: "Court Dashboard — People Registry" },

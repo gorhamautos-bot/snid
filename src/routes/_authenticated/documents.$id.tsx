@@ -10,7 +10,7 @@ import { Button } from "@/components/ui-bits";
 import { caseStatusSelectClass } from "@/lib/utils";
 import { DOCUMENT_TYPES } from "@/components/person-form";
 
-export const Route = createFileRoute("/documents/$id")({
+export const Route = createFileRoute("/_authenticated/documents/$id")({
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData({
       queryKey: ["document", params.id],

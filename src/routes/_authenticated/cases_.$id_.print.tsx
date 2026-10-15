@@ -4,7 +4,7 @@ import { getCase } from "@/lib/cases.functions";
 import { Button } from "@/components/ui-bits";
 import { caseStatusBadgeClass } from "@/lib/utils";
 
-export const Route = createFileRoute("/cases_/$id_/print")({
+export const Route = createFileRoute("/_authenticated/cases_/$id_/print")({
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData({
       queryKey: ["case", params.id],

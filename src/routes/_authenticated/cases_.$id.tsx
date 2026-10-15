@@ -10,7 +10,7 @@ import { caseStatusBadgeClass } from "@/lib/utils";
 
 const STATUSES = ["Charged", "Pending", "Under investigation", "In court", "Convicted", "Acquitted", "Dismissed", "Appealed", "Complete"];
 
-export const Route = createFileRoute("/cases_/$id")({
+export const Route = createFileRoute("/_authenticated/cases_/$id")({
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData({
       queryKey: ["case", params.id],

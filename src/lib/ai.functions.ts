@@ -3,20 +3,25 @@ import { z } from "zod";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
-// Public registry: no sign-in required. Uses the publishable key; database
-// policies grant anonymous access.
+import { getRequestHeader } from "@tanstack/react-start/server";
+
+// Staff-only registry: every server function runs as the signed-in staff
+// member (bearer token from the browser); database policies allow staff only.
 function getSupabase(): SupabaseClient<Database> {
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key) throw new Error("Missing Supabase environment variables");
+  const auth = getRequestHeader("authorization");
+  if (!auth?.startsWith("Bearer ") || auth === `Bearer ${key}`) throw new Error("Please sign in");
   return createClient<Database>(url, key, {
     global: {
+      headers: { Authorization: auth },
       fetch: (input, init) => {
         const headers = new Headers(
           typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined,
         );
         if (init?.headers) new Headers(init.headers).forEach((v, k) => headers.set(k, v));
-        if (headers.get("Authorization") === `Bearer ${key}`) headers.delete("Authorization");
+        headers.set("Authorization", auth);
         headers.set("apikey", key);
         return fetch(input, { ...init, headers });
       },
