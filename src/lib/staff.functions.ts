@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { getSupabase } from "@/lib/people.functions";
+import { getSupabase } from "@/lib/supabase-user.server";
 
 export const listStaff = createServerFn({ method: "GET" }).handler(async () => {
   const sb = getSupabase();
