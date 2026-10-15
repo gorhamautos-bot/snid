@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { getSupabase } from "@/lib/people.functions";
+import { getSupabase } from "@/lib/supabase-user.server";
 
 export type Court = { id: string; name: string; jurisdiction: string; case_prefix: string };
 

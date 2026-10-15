@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { getSupabase } from "@/lib/people.functions";
+import { getSupabase } from "@/lib/supabase-user.server";
 
 const opt = (max: number) =>
   z.string().trim().max(max).optional().transform((v) => (v ? v : null));
