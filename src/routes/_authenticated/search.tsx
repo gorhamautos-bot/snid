@@ -145,6 +145,28 @@ function SearchPage() {
                 ))}
               </ResultSection>
 
+              <ResultSection title="Vehicles" count={data.vehicles.length}>
+                {data.vehicles.map((v) => (
+                  <Link
+                    key={v.id}
+                    to="/people/$id"
+                    params={{ id: v.person_id }}
+                    className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                  >
+                    <PersonPhoto path={v.photo_path} name={v.person_name} size="sm" wantedLevel={v.wanted_level} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">
+                        {v.plate_number ?? "No plate number"}
+                      </span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {[v.make, v.model, v.year, v.color].filter(Boolean).join(" ")} · {v.person_name}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-xs text-muted-foreground">Owner →</span>
+                  </Link>
+                ))}
+              </ResultSection>
+
               <ResultSection title="Documents" count={data.documents.length}>
                 {data.documents.map((d) => (
                   <Link
