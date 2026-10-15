@@ -29,9 +29,23 @@ export type SearchDocument = {
   person_name: string;
 };
 
+export type SearchVehicle = {
+  id: string;
+  person_id: string;
+  plate_number: string | null;
+  make: string | null;
+  model: string | null;
+  year: number | null;
+  color: string | null;
+  person_name: string;
+  photo_path: string | null;
+  wanted_level: number | null;
+};
+
 export type GlobalSearchResults = {
   people: SearchPerson[];
   cases: SearchCase[];
+  vehicles: SearchVehicle[];
   documents: SearchDocument[];
 };
 
