@@ -166,7 +166,6 @@ function PeoplePage() {
                 <th className="px-4 py-3">Middle Name</th>
                 <th className="px-4 py-3">Last Name</th>
                 <th className="hidden px-4 py-3 md:table-cell">Date of birth</th>
-                <th className="hidden px-4 py-3 md:table-cell">Email</th>
                 <th className="hidden px-4 py-3 sm:table-cell">Phone</th>
                 <th className="hidden px-4 py-3 lg:table-cell">ID Number (NIRA)</th>
                 <th className="px-4 py-3 text-right">Actions</th>
@@ -196,9 +195,6 @@ function PeoplePage() {
                   </td>
                   <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">
                     {formatDate(row.date_of_birth)}
-                  </td>
-                  <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">
-                    {row.email ?? "—"}
                   </td>
                   <td className="hidden px-4 py-3 text-muted-foreground sm:table-cell">
                     {row.phone ?? "—"}
