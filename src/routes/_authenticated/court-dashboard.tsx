@@ -15,15 +15,19 @@ const courtsQuery = () => queryOptions({ queryKey: ["courts"], queryFn: () => li
 export const Route = createFileRoute("/_authenticated/court-dashboard")({
   head: () => ({
     meta: [
-      { title: "Court Dashboard — People Registry" },
+      { title: "Courts dashboard — People Registry" },
       { name: "description", content: "Pending, open and closed cases plus document expiry dates for each court." },
-      { property: "og:title", content: "Court Dashboard — People Registry" },
+      { property: "og:title", content: "Courts dashboard — People Registry" },
       { property: "og:description", content: "Per-court overview of cases and document expiry dates." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(dashQuery()),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(dashQuery()),
+      context.queryClient.ensureQueryData(courtsQuery()),
+    ]),
   errorComponent: ({ error }) => <div role="alert" className="p-8">{error instanceof Error ? error.message : String(error)}</div>,
   notFoundComponent: () => <div className="p-8">Not found.</div>,
   component: CourtDashboardPage,
