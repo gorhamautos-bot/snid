@@ -22,3 +22,5 @@
 - [x] Printable case summary
 - [ ] Add real courts + replace Ahmed Walkthrough with real cases — waiting on real court list and case data from the user
 - [x] Expiry alerts on Cases page (court documents expiring within 30 days or expired)
+
+- [ ] Undo staff-login step: waiting on the user to revert from History

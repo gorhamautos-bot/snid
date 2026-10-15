@@ -5,7 +5,7 @@ import { AppHeader } from "@/components/app-header";
 
 const dashQuery = () => queryOptions({ queryKey: ["court-dashboard"], queryFn: () => getCourtDashboard() });
 
-export const Route = createFileRoute("/court-dashboard")({
+export const Route = createFileRoute("/_authenticated/court-dashboard")({
   head: () => ({
     meta: [
       { title: "Court Dashboard — People Registry" },
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/court-dashboard")({
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(dashQuery()),
-  errorComponent: ({ error }) => <div role="alert" className="p-8">{error.message}</div>,
+  errorComponent: ({ error }) => <div role="alert" className="p-8">{error instanceof Error ? error.message : String(error)}</div>,
   notFoundComponent: () => <div className="p-8">Not found.</div>,
   component: CourtDashboardPage,
 });

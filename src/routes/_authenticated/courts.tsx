@@ -9,7 +9,7 @@ import { Button } from "@/components/ui-bits";
 
 export const courtsQuery = () => queryOptions({ queryKey: ["courts"], queryFn: () => listCourts() });
 
-export const Route = createFileRoute("/courts")({
+export const Route = createFileRoute("/_authenticated/courts")({
   head: () => ({
     meta: [
       { title: "Courts — People Registry" },

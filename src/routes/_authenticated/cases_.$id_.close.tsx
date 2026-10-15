@@ -7,7 +7,7 @@ import { getCase, closeCase, CLOSURE_REASONS } from "@/lib/cases.functions";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 
-export const Route = createFileRoute("/cases_/$id_/close")({
+export const Route = createFileRoute("/_authenticated/cases_/$id_/close")({
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData({
       queryKey: ["case", params.id],
