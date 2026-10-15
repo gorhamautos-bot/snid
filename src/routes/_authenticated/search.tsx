@@ -53,7 +53,7 @@ function SearchPage() {
     queryFn: () => fetchSearch({ data: { q } }),
   });
 
-  const total = data.people.length + data.cases.length + data.documents.length;
+  const total = data.people.length + data.cases.length + data.vehicles.length + data.documents.length;
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -62,7 +62,7 @@ function SearchPage() {
         <div className="page-shell">
           <h1 className="text-2xl font-bold tracking-tight">Search</h1>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Find a person, a criminal case or a document across the whole registry.
+            Find a person, a criminal case, a vehicle or a document across the whole registry.
           </p>
 
           <form
@@ -75,7 +75,7 @@ function SearchPage() {
           >
             <input
               className="field-input max-w-md"
-              placeholder="Search a name, ID number, case number, offense or document…"
+              placeholder="Search a name, ID number, license plate, case number, offense or document…"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               autoFocus
@@ -141,6 +141,28 @@ function SearchPage() {
                       </span>
                     </span>
                     {c.status && <span className={caseStatusBadgeClass(c.status)}>{c.status}</span>}
+                  </Link>
+                ))}
+              </ResultSection>
+
+              <ResultSection title="Vehicles" count={data.vehicles.length}>
+                {data.vehicles.map((v) => (
+                  <Link
+                    key={v.id}
+                    to="/people/$id"
+                    params={{ id: v.person_id }}
+                    className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                  >
+                    <PersonPhoto path={v.photo_path} name={v.person_name} size="sm" wantedLevel={v.wanted_level} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">
+                        {v.plate_number ?? "No plate number"}
+                      </span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {[v.make, v.model, v.year, v.color].filter(Boolean).join(" ")} · {v.person_name}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-xs text-muted-foreground">Owner →</span>
                   </Link>
                 ))}
               </ResultSection>

@@ -29,9 +29,23 @@ export type SearchDocument = {
   person_name: string;
 };
 
+export type SearchVehicle = {
+  id: string;
+  person_id: string;
+  plate_number: string | null;
+  make: string | null;
+  model: string | null;
+  year: string | null;
+  color: string | null;
+  person_name: string;
+  photo_path: string | null;
+  wanted_level: number | null;
+};
+
 export type GlobalSearchResults = {
   people: SearchPerson[];
   cases: SearchCase[];
+  vehicles: SearchVehicle[];
   documents: SearchDocument[];
 };
 
@@ -41,12 +55,12 @@ export const globalSearch = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ q: z.string().trim().max(120).default("") }).parse(data))
   .handler(async ({ data }): Promise<GlobalSearchResults> => {
     const term = data.q.trim();
-    if (!term) return { people: [], cases: [], documents: [] };
+    if (!term) return { people: [], cases: [], vehicles: [], documents: [] };
 
     const supabase = getSupabase();
     const like = `%${escapeLike(term)}%`;
 
-    const [peopleRes, casesRes, docsRes] = await Promise.all([
+    const [peopleRes, casesRes, vehiclesRes, docsRes] = await Promise.all([
       supabase
         .from("people")
         .select("id, full_name, city, national_id, wanted_level, photo_path")
@@ -62,8 +76,14 @@ export const globalSearch = createServerFn({ method: "GET" })
         .order("offense_date", { ascending: false, nullsFirst: false })
         .limit(25),
       supabase
+        .from("vehicles")
+        .select("id, person_id, plate_number, make, model, year, color, people(full_name, photo_path, wanted_level)")
+        .or(`plate_number.ilike.${like},make.ilike.${like},model.ilike.${like},color.ilike.${like}`)
+        .order("created_at", { ascending: false })
+        .limit(25),
+      supabase
         .from("person_files")
-        .select("id, person_id, file_name, document_type")
+        .select("id, person_id, file_name, document_type, people(full_name)")
         .or(`file_name.ilike.${like},document_type.ilike.${like}`)
         .order("created_at", { ascending: false })
         .limit(25),
@@ -71,6 +91,7 @@ export const globalSearch = createServerFn({ method: "GET" })
 
     if (peopleRes.error) throw peopleRes.error;
     if (casesRes.error) throw casesRes.error;
+    if (vehiclesRes.error) throw vehiclesRes.error;
     if (docsRes.error) throw docsRes.error;
 
     const cases: SearchCase[] = (casesRes.data ?? []).map((r) => ({
@@ -82,29 +103,34 @@ export const globalSearch = createServerFn({ method: "GET" })
       person_name: (r.people as { full_name: string } | null)?.full_name ?? "Unknown",
     }));
 
-    const docRows = docsRes.data ?? [];
-    const docPersonIds = [...new Set(docRows.map((d) => d.person_id).filter((x): x is string => !!x))];
-    let docNames = new Map<string, string>();
-    if (docPersonIds.length > 0) {
-      const { data: names, error: nErr } = await supabase
-        .from("people")
-        .select("id, full_name")
-        .in("id", docPersonIds);
-      if (nErr) throw nErr;
-      docNames = new Map((names ?? []).map((n) => [n.id, n.full_name]));
-    }
+    const vehicles: SearchVehicle[] = (vehiclesRes.data ?? []).map((v) => {
+      const owner = v.people as { full_name: string; photo_path: string | null; wanted_level: number | null } | null;
+      return {
+        id: v.id,
+        person_id: v.person_id,
+        plate_number: v.plate_number,
+        make: v.make,
+        model: v.model,
+        year: v.year,
+        color: v.color,
+        person_name: owner?.full_name ?? "Unknown",
+        photo_path: owner?.photo_path ?? null,
+        wanted_level: owner?.wanted_level ?? null,
+      };
+    });
 
-    const documents: SearchDocument[] = docRows.map((d) => ({
+    const documents: SearchDocument[] = (docsRes.data ?? []).map((d) => ({
       id: d.id,
       file_name: d.file_name,
       document_type: d.document_type,
       person_id: d.person_id ?? "",
-      person_name: docNames.get(d.person_id ?? "") ?? "Unknown",
+      person_name: (d.people as { full_name: string } | null)?.full_name ?? "Unknown",
     }));
 
     return {
       people: (peopleRes.data ?? []) as SearchPerson[],
       cases,
+      vehicles,
       documents,
     };
   });
