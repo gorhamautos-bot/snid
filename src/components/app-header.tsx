@@ -1,16 +1,6 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { Link } from "@tanstack/react-router";
 
 export function AppHeader() {
-  const qc = useQueryClient();
-  const navigate = useNavigate();
-  async function signOut() {
-    await qc.cancelQueries();
-    qc.clear();
-    await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
-  }
   return (
     <header className="border-b border-border bg-card">
       <div className="page-shell flex items-center gap-8 py-4">
@@ -58,13 +48,6 @@ export function AppHeader() {
             Public page
           </Link>
         </nav>
-        <button
-          type="button"
-          onClick={signOut}
-          className="ml-auto text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-          Sign out
-        </button>
       </div>
     </header>
   );
