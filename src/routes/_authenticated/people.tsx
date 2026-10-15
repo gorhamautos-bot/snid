@@ -178,13 +178,15 @@ function PeoplePage() {
                   key={row.id}
                   className="border-b border-border/70 last:border-0 hover:bg-muted/50"
                 >
+                  <td className="px-4 py-3">
+                    <PersonPhoto path={row.photo_path} name={row.full_name} size="sm" wantedLevel={row.wanted_level} />
+                  </td>
                   <td className="px-4 py-3 font-medium">
                     <Link
                       to="/people/$id"
                       params={{ id: row.id }}
-                      className="flex items-center gap-3 hover:text-primary"
+                      className="hover:text-primary"
                     >
-                      <PersonPhoto path={row.photo_path} name={row.full_name} size="sm" wantedLevel={row.wanted_level} />
                       <span className="hover:underline">{row.first_name ?? "—"}</span>
                     </Link>
                   </td>
