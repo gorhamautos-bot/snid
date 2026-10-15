@@ -55,12 +55,12 @@ export const globalSearch = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ q: z.string().trim().max(120).default("") }).parse(data))
   .handler(async ({ data }): Promise<GlobalSearchResults> => {
     const term = data.q.trim();
-    if (!term) return { people: [], cases: [], documents: [] };
+    if (!term) return { people: [], cases: [], vehicles: [], documents: [] };
 
     const supabase = getSupabase();
     const like = `%${escapeLike(term)}%`;
 
-    const [peopleRes, casesRes, docsRes] = await Promise.all([
+    const [peopleRes, casesRes, vehiclesRes, docsRes] = await Promise.all([
       supabase
         .from("people")
         .select("id, full_name, city, national_id, wanted_level, photo_path")
