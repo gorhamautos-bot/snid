@@ -45,8 +45,24 @@ function CaseList({ title, tone, cases }: { title: string; tone: string; cases: 
   );
 }
 
+const matches = (term: string, ...fields: (string | null | undefined)[]) =>
+  fields.some((f) => (f ?? "").toLowerCase().includes(term));
+
 function CourtDashboardPage() {
   const { data } = useSuspenseQuery(dashQuery());
+  const [q, setQ] = useState("");
+  const term = q.trim().toLowerCase();
+  const groups = data
+    .map((g) => {
+      if (!term) return g;
+      if (matches(term, g.court)) return g;
+      const pending = g.pending.filter((c) => matches(term, c.case_number, c.offense, c.person_name));
+      const open = g.open.filter((c) => matches(term, c.case_number, c.offense, c.person_name));
+      const closed = g.closed.filter((c) => matches(term, c.case_number, c.offense, c.person_name));
+      const docs = g.docs.filter((d) => matches(term, d.file_name, d.document_type));
+      return { ...g, pending, open, closed, docs };
+    })
+    .filter((g) => !term || matches(term, g.court) || g.pending.length + g.open.length + g.closed.length + g.docs.length > 0);
   return (
     <div className="min-h-screen bg-background">
       <AppHeader />
