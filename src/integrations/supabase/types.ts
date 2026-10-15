@@ -53,6 +53,13 @@ export type Database = {
             referencedRelation: "criminal_records"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "case_status_history_criminal_record_id_fkey"
+            columns: ["criminal_record_id"]
+            isOneToOne: false
+            referencedRelation: "public_directory_cases"
+            referencedColumns: ["id"]
+          },
         ]
       }
       courts: {
@@ -133,6 +140,13 @@ export type Database = {
             referencedRelation: "people"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "criminal_records_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_directory_people"
+            referencedColumns: ["id"]
+          },
         ]
       }
       family_relationships: {
@@ -172,10 +186,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "family_relationships_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_directory_people"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "family_relationships_related_person_id_fkey"
             columns: ["related_person_id"]
             isOneToOne: false
             referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_relationships_related_person_id_fkey"
+            columns: ["related_person_id"]
+            isOneToOne: false
+            referencedRelation: "public_directory_people"
             referencedColumns: ["id"]
           },
         ]
@@ -334,10 +362,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "person_files_criminal_record_id_fkey"
+            columns: ["criminal_record_id"]
+            isOneToOne: false
+            referencedRelation: "public_directory_cases"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "person_files_person_id_fkey"
             columns: ["person_id"]
             isOneToOne: false
             referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "person_files_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_directory_people"
             referencedColumns: ["id"]
           },
         ]
@@ -423,11 +465,109 @@ export type Database = {
             referencedRelation: "people"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "vehicles_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_directory_people"
+            referencedColumns: ["id"]
+          },
         ]
       }
     }
     Views: {
-      [_ in never]: never
+      public_directory_cases: {
+        Row: {
+          case_number: string | null
+          id: string | null
+          jurisdiction: string | null
+          offense: string | null
+          offense_date: string | null
+          person_id: string | null
+          person_name: string | null
+          status: string | null
+          wanted_level: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "criminal_records_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "criminal_records_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_directory_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      public_directory_people: {
+        Row: {
+          city: string | null
+          first_name: string | null
+          full_name: string | null
+          id: string | null
+          last_name: string | null
+          middle_name: string | null
+          photo_path: string | null
+          wanted_level: number | null
+        }
+        Insert: {
+          city?: string | null
+          first_name?: string | null
+          full_name?: string | null
+          id?: string | null
+          last_name?: string | null
+          middle_name?: string | null
+          photo_path?: string | null
+          wanted_level?: number | null
+        }
+        Update: {
+          city?: string | null
+          first_name?: string | null
+          full_name?: string | null
+          id?: string | null
+          last_name?: string | null
+          middle_name?: string | null
+          photo_path?: string | null
+          wanted_level?: number | null
+        }
+        Relationships: []
+      }
+      public_directory_vehicles: {
+        Row: {
+          color: string | null
+          id: string | null
+          make: string | null
+          model: string | null
+          person_id: string | null
+          person_name: string | null
+          photo_path: string | null
+          plate_number: string | null
+          wanted_level: number | null
+          year: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicles_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicles_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_directory_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       claim_first_admin: { Args: never; Returns: undefined }
