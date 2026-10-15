@@ -52,9 +52,6 @@ export function AppHeader() {
             Staff
           </Link>
         </nav>
-        <button onClick={signOut} className="ml-auto text-sm font-medium text-muted-foreground hover:text-foreground">
-          Sign out
-        </button>
       </div>
     </header>
   );
