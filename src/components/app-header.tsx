@@ -40,6 +40,12 @@ export function AppHeader() {
             Courts&nbsp;
           </Link>
           <Link
+            to="/search"
+            className="text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
+          >
+            Search
+          </Link>
+          <Link
             to="/court-dashboard"
             className="text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
           >
