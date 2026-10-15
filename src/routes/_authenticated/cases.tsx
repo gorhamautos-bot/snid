@@ -19,7 +19,6 @@ export const Route = createFileRoute("/_authenticated/cases")({
     q: typeof s["q"] === "string" && s["q"] ? s["q"] : undefined,
     status: typeof s["status"] === "string" && s["status"] ? s["status"] : undefined,
     doc: typeof s["doc"] === "string" && s["doc"] ? s["doc"] : undefined,
-    tab: s["tab"] === "courts" ? "courts" : undefined,
   }),
   loaderDeps: ({ search }) => ({ q: search.q ?? "", status: search.status ?? "", doc: search.doc ?? "" }),
   loader: ({ context, deps }) =>
@@ -29,10 +28,10 @@ export const Route = createFileRoute("/_authenticated/cases")({
     }),
   head: () => ({
     meta: [
-      { title: "Cases & Courts — People Registry" },
-      { name: "description", content: "Follow every criminal case by date, offense, status and sentence, and manage the court list." },
-      { property: "og:title", content: "Cases & Courts — People Registry" },
-      { property: "og:description", content: "Criminal case tracking and the court list in one place." },
+      { title: "Cases — People Registry" },
+      { name: "description", content: "Follow every criminal case by date, offense, status and sentence." },
+      { property: "og:title", content: "Cases — People Registry" },
+      { property: "og:description", content: "Criminal case tracking." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -40,37 +39,14 @@ export const Route = createFileRoute("/_authenticated/cases")({
   component: CasesPage,
 });
 
-const courtsQuery = () => queryOptions({ queryKey: ["courts"], queryFn: () => listCourts() });
-
 function CasesPage() {
-  const { tab = "cases" } = Route.useSearch();
-  const navigate = useNavigate({ from: "/cases" });
-
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <AppHeader />
       <main className="page-shell flex-1">
-        <h1 className="text-2xl font-bold tracking-tight">Cases &amp; courts</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Track criminal cases and keep your court list in one place.
-        </p>
-        <div className="mt-4 flex gap-1 rounded-lg border border-border bg-card p-1 text-sm font-medium w-fit">
-          <button
-            type="button"
-            className={`rounded-md px-4 py-1.5 transition-colors ${tab === "cases" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-            onClick={() => navigate({ search: (prev) => ({ ...prev, tab: undefined }) })}
-          >
-            Cases
-          </button>
-          <button
-            type="button"
-            className={`rounded-md px-4 py-1.5 transition-colors ${tab === "courts" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-            onClick={() => navigate({ search: (prev) => ({ ...prev, tab: "courts" }) })}
-          >
-            Courts
-          </button>
-        </div>
-        {tab === "courts" ? <CourtsSection /> : <CasesSection />}
+        <h1 className="text-2xl font-bold tracking-tight">Cases</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Track every criminal case in one place.</p>
+        <CasesSection />
       </main>
     </div>
   );
