@@ -49,7 +49,7 @@ const STEPS = [
   {
     n: "4",
     title: "Watch the courts",
-    body: "The court dashboard groups pending, open and closed cases per court and lists documents by expiry date.",
+    body: "The courts dashboard lets you manage your court list and groups pending, open and closed cases per court, with documents listed by expiry date.",
     to: "/court-dashboard",
     cta: "Open dashboard",
   },

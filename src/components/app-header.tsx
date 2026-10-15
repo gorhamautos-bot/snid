@@ -37,7 +37,7 @@ export function AppHeader() {
             to="/cases"
             className="text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
           >
-            Courts&nbsp;
+            Cases
           </Link>
           <Link
             to="/search"
@@ -49,7 +49,7 @@ export function AppHeader() {
             to="/court-dashboard"
             className="text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
           >
-            Court dashboard
+            Courts dashboard
           </Link>
         </nav>
       </div>

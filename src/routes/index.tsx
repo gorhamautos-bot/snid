@@ -71,9 +71,9 @@ const SECTIONS = [
   },
   {
     to: "/court-dashboard",
-    title: "Court dashboard",
+    title: "Courts dashboard",
     description:
-      "Pending, open and closed cases per court, with documents sorted by expiry date.",
+      "Manage your court list and see pending, open and closed cases per court, with documents sorted by expiry date.",
     cta: "Open dashboard",
   },
 ];
