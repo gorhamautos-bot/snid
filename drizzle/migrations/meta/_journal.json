@@ -92,6 +92,13 @@
       "when": 1792057973092,
       "tag": "0012_restore_staff_only_access",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1792060116243,
+      "tag": "0013_public_directory_views",
+      "breakpoints": true
     }
   ]
 }
