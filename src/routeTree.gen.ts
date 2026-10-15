@@ -10,121 +10,127 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as CasesRouteImport } from './routes/cases'
-import { Route as CourtDashboardRouteImport } from './routes/court-dashboard'
-import { Route as CourtsRouteImport } from './routes/courts'
-import { Route as FamilyEventsRouteImport } from './routes/family-events'
-import { Route as PeopleRouteImport } from './routes/people'
-import { Route as CasesIdRouteImport } from './routes/cases_.$id'
-import { Route as DocumentsIdRouteImport } from './routes/documents.$id'
-import { Route as PeopleIdRouteImport } from './routes/people_.$id'
-import { Route as CasesIdCloseRouteImport } from './routes/cases_.$id_.close'
-import { Route as CasesIdPrintRouteImport } from './routes/cases_.$id_.print'
-import { Route as PeopleIdFamilyRouteImport } from './routes/people_.$id_.family'
+import { Route as AuthenticatedCasesRouteImport } from './routes/_authenticated/cases'
+import { Route as AuthenticatedCourtDashboardRouteImport } from './routes/_authenticated/court-dashboard'
+import { Route as AuthenticatedCourtsRouteImport } from './routes/_authenticated/courts'
+import { Route as AuthenticatedFamilyEventsRouteImport } from './routes/_authenticated/family-events'
+import { Route as AuthenticatedPeopleRouteImport } from './routes/_authenticated/people'
+import { Route as AuthenticatedCasesIdRouteImport } from './routes/_authenticated/cases_.$id'
+import { Route as AuthenticatedDocumentsIdRouteImport } from './routes/_authenticated/documents.$id'
+import { Route as AuthenticatedPeopleIdRouteImport } from './routes/_authenticated/people_.$id'
+import { Route as AuthenticatedCasesIdCloseRouteImport } from './routes/_authenticated/cases_.$id_.close'
+import { Route as AuthenticatedCasesIdPrintRouteImport } from './routes/_authenticated/cases_.$id_.print'
+import { Route as AuthenticatedPeopleIdFamilyRouteImport } from './routes/_authenticated/people_.$id_.family'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CasesRoute = CasesRouteImport.update({
-  id: '/cases',
+const AuthenticatedCasesRoute = AuthenticatedCasesRouteImport.update({
+  id: '/_authenticated/cases',
   path: '/cases',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CourtDashboardRoute = CourtDashboardRouteImport.update({
-  id: '/court-dashboard',
-  path: '/court-dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CourtsRoute = CourtsRouteImport.update({
-  id: '/courts',
+const AuthenticatedCourtDashboardRoute =
+  AuthenticatedCourtDashboardRouteImport.update({
+    id: '/_authenticated/court-dashboard',
+    path: '/court-dashboard',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AuthenticatedCourtsRoute = AuthenticatedCourtsRouteImport.update({
+  id: '/_authenticated/courts',
   path: '/courts',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FamilyEventsRoute = FamilyEventsRouteImport.update({
-  id: '/family-events',
-  path: '/family-events',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PeopleRoute = PeopleRouteImport.update({
-  id: '/people',
+const AuthenticatedFamilyEventsRoute =
+  AuthenticatedFamilyEventsRouteImport.update({
+    id: '/_authenticated/family-events',
+    path: '/family-events',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AuthenticatedPeopleRoute = AuthenticatedPeopleRouteImport.update({
+  id: '/_authenticated/people',
   path: '/people',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CasesIdRoute = CasesIdRouteImport.update({
-  id: '/cases_/$id',
+const AuthenticatedCasesIdRoute = AuthenticatedCasesIdRouteImport.update({
+  id: '/_authenticated/cases_/$id',
   path: '/cases/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DocumentsIdRoute = DocumentsIdRouteImport.update({
-  id: '/documents/$id',
-  path: '/documents/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PeopleIdRoute = PeopleIdRouteImport.update({
-  id: '/people_/$id',
+const AuthenticatedDocumentsIdRoute =
+  AuthenticatedDocumentsIdRouteImport.update({
+    id: '/_authenticated/documents/$id',
+    path: '/documents/$id',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AuthenticatedPeopleIdRoute = AuthenticatedPeopleIdRouteImport.update({
+  id: '/_authenticated/people_/$id',
   path: '/people/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CasesIdCloseRoute = CasesIdCloseRouteImport.update({
-  id: '/cases_/$id_/close',
-  path: '/cases/$id/close',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CasesIdPrintRoute = CasesIdPrintRouteImport.update({
-  id: '/cases_/$id_/print',
-  path: '/cases/$id/print',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PeopleIdFamilyRoute = PeopleIdFamilyRouteImport.update({
-  id: '/people_/$id_/family',
-  path: '/people/$id/family',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const AuthenticatedCasesIdCloseRoute =
+  AuthenticatedCasesIdCloseRouteImport.update({
+    id: '/_authenticated/cases_/$id_/close',
+    path: '/cases/$id/close',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AuthenticatedCasesIdPrintRoute =
+  AuthenticatedCasesIdPrintRouteImport.update({
+    id: '/_authenticated/cases_/$id_/print',
+    path: '/cases/$id/print',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AuthenticatedPeopleIdFamilyRoute =
+  AuthenticatedPeopleIdFamilyRouteImport.update({
+    id: '/_authenticated/people_/$id_/family',
+    path: '/people/$id/family',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/cases': typeof CasesRoute
-  '/court-dashboard': typeof CourtDashboardRoute
-  '/courts': typeof CourtsRoute
-  '/family-events': typeof FamilyEventsRoute
-  '/people': typeof PeopleRoute
-  '/cases/$id': typeof CasesIdRoute
-  '/documents/$id': typeof DocumentsIdRoute
-  '/people/$id': typeof PeopleIdRoute
-  '/cases/$id/close': typeof CasesIdCloseRoute
-  '/cases/$id/print': typeof CasesIdPrintRoute
-  '/people/$id/family': typeof PeopleIdFamilyRoute
+  '/cases': typeof AuthenticatedCasesRoute
+  '/court-dashboard': typeof AuthenticatedCourtDashboardRoute
+  '/courts': typeof AuthenticatedCourtsRoute
+  '/family-events': typeof AuthenticatedFamilyEventsRoute
+  '/people': typeof AuthenticatedPeopleRoute
+  '/cases/$id': typeof AuthenticatedCasesIdRoute
+  '/documents/$id': typeof AuthenticatedDocumentsIdRoute
+  '/people/$id': typeof AuthenticatedPeopleIdRoute
+  '/cases/$id/close': typeof AuthenticatedCasesIdCloseRoute
+  '/cases/$id/print': typeof AuthenticatedCasesIdPrintRoute
+  '/people/$id/family': typeof AuthenticatedPeopleIdFamilyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/cases': typeof CasesRoute
-  '/court-dashboard': typeof CourtDashboardRoute
-  '/courts': typeof CourtsRoute
-  '/family-events': typeof FamilyEventsRoute
-  '/people': typeof PeopleRoute
-  '/cases/$id': typeof CasesIdRoute
-  '/documents/$id': typeof DocumentsIdRoute
-  '/people/$id': typeof PeopleIdRoute
-  '/cases/$id/close': typeof CasesIdCloseRoute
-  '/cases/$id/print': typeof CasesIdPrintRoute
-  '/people/$id/family': typeof PeopleIdFamilyRoute
+  '/cases': typeof AuthenticatedCasesRoute
+  '/court-dashboard': typeof AuthenticatedCourtDashboardRoute
+  '/courts': typeof AuthenticatedCourtsRoute
+  '/family-events': typeof AuthenticatedFamilyEventsRoute
+  '/people': typeof AuthenticatedPeopleRoute
+  '/cases/$id': typeof AuthenticatedCasesIdRoute
+  '/documents/$id': typeof AuthenticatedDocumentsIdRoute
+  '/people/$id': typeof AuthenticatedPeopleIdRoute
+  '/cases/$id/close': typeof AuthenticatedCasesIdCloseRoute
+  '/cases/$id/print': typeof AuthenticatedCasesIdPrintRoute
+  '/people/$id/family': typeof AuthenticatedPeopleIdFamilyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/cases': typeof CasesRoute
-  '/court-dashboard': typeof CourtDashboardRoute
-  '/courts': typeof CourtsRoute
-  '/family-events': typeof FamilyEventsRoute
-  '/people': typeof PeopleRoute
-  '/cases_/$id': typeof CasesIdRoute
-  '/documents/$id': typeof DocumentsIdRoute
-  '/people_/$id': typeof PeopleIdRoute
-  '/cases_/$id_/close': typeof CasesIdCloseRoute
-  '/cases_/$id_/print': typeof CasesIdPrintRoute
-  '/people_/$id_/family': typeof PeopleIdFamilyRoute
+  '/_authenticated/cases': typeof AuthenticatedCasesRoute
+  '/_authenticated/court-dashboard': typeof AuthenticatedCourtDashboardRoute
+  '/_authenticated/courts': typeof AuthenticatedCourtsRoute
+  '/_authenticated/family-events': typeof AuthenticatedFamilyEventsRoute
+  '/_authenticated/people': typeof AuthenticatedPeopleRoute
+  '/_authenticated/cases_/$id': typeof AuthenticatedCasesIdRoute
+  '/_authenticated/documents/$id': typeof AuthenticatedDocumentsIdRoute
+  '/_authenticated/people_/$id': typeof AuthenticatedPeopleIdRoute
+  '/_authenticated/cases_/$id_/close': typeof AuthenticatedCasesIdCloseRoute
+  '/_authenticated/cases_/$id_/print': typeof AuthenticatedCasesIdPrintRoute
+  '/_authenticated/people_/$id_/family': typeof AuthenticatedPeopleIdFamilyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -158,32 +164,32 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/cases'
-    | '/court-dashboard'
-    | '/courts'
-    | '/family-events'
-    | '/people'
-    | '/cases_/$id'
-    | '/documents/$id'
-    | '/people_/$id'
-    | '/cases_/$id_/close'
-    | '/cases_/$id_/print'
-    | '/people_/$id_/family'
+    | '/_authenticated/cases'
+    | '/_authenticated/court-dashboard'
+    | '/_authenticated/courts'
+    | '/_authenticated/family-events'
+    | '/_authenticated/people'
+    | '/_authenticated/cases_/$id'
+    | '/_authenticated/documents/$id'
+    | '/_authenticated/people_/$id'
+    | '/_authenticated/cases_/$id_/close'
+    | '/_authenticated/cases_/$id_/print'
+    | '/_authenticated/people_/$id_/family'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  CasesRoute: typeof CasesRoute
-  CourtDashboardRoute: typeof CourtDashboardRoute
-  CourtsRoute: typeof CourtsRoute
-  FamilyEventsRoute: typeof FamilyEventsRoute
-  PeopleRoute: typeof PeopleRoute
-  CasesIdRoute: typeof CasesIdRoute
-  DocumentsIdRoute: typeof DocumentsIdRoute
-  PeopleIdRoute: typeof PeopleIdRoute
-  CasesIdCloseRoute: typeof CasesIdCloseRoute
-  CasesIdPrintRoute: typeof CasesIdPrintRoute
-  PeopleIdFamilyRoute: typeof PeopleIdFamilyRoute
+  AuthenticatedCasesRoute: typeof AuthenticatedCasesRoute
+  AuthenticatedCourtDashboardRoute: typeof AuthenticatedCourtDashboardRoute
+  AuthenticatedCourtsRoute: typeof AuthenticatedCourtsRoute
+  AuthenticatedFamilyEventsRoute: typeof AuthenticatedFamilyEventsRoute
+  AuthenticatedPeopleRoute: typeof AuthenticatedPeopleRoute
+  AuthenticatedCasesIdRoute: typeof AuthenticatedCasesIdRoute
+  AuthenticatedDocumentsIdRoute: typeof AuthenticatedDocumentsIdRoute
+  AuthenticatedPeopleIdRoute: typeof AuthenticatedPeopleIdRoute
+  AuthenticatedCasesIdCloseRoute: typeof AuthenticatedCasesIdCloseRoute
+  AuthenticatedCasesIdPrintRoute: typeof AuthenticatedCasesIdPrintRoute
+  AuthenticatedPeopleIdFamilyRoute: typeof AuthenticatedPeopleIdFamilyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -195,81 +201,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/cases': {
-      id: '/cases'
+    '/_authenticated/cases': {
+      id: '/_authenticated/cases'
       path: '/cases'
       fullPath: '/cases'
-      preLoaderRoute: typeof CasesRouteImport
+      preLoaderRoute: typeof AuthenticatedCasesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/court-dashboard': {
-      id: '/court-dashboard'
+    '/_authenticated/court-dashboard': {
+      id: '/_authenticated/court-dashboard'
       path: '/court-dashboard'
       fullPath: '/court-dashboard'
-      preLoaderRoute: typeof CourtDashboardRouteImport
+      preLoaderRoute: typeof AuthenticatedCourtDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/courts': {
-      id: '/courts'
+    '/_authenticated/courts': {
+      id: '/_authenticated/courts'
       path: '/courts'
       fullPath: '/courts'
-      preLoaderRoute: typeof CourtsRouteImport
+      preLoaderRoute: typeof AuthenticatedCourtsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/family-events': {
-      id: '/family-events'
+    '/_authenticated/family-events': {
+      id: '/_authenticated/family-events'
       path: '/family-events'
       fullPath: '/family-events'
-      preLoaderRoute: typeof FamilyEventsRouteImport
+      preLoaderRoute: typeof AuthenticatedFamilyEventsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/people': {
-      id: '/people'
+    '/_authenticated/people': {
+      id: '/_authenticated/people'
       path: '/people'
       fullPath: '/people'
-      preLoaderRoute: typeof PeopleRouteImport
+      preLoaderRoute: typeof AuthenticatedPeopleRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/cases_/$id': {
-      id: '/cases_/$id'
+    '/_authenticated/cases_/$id': {
+      id: '/_authenticated/cases_/$id'
       path: '/cases/$id'
       fullPath: '/cases/$id'
-      preLoaderRoute: typeof CasesIdRouteImport
+      preLoaderRoute: typeof AuthenticatedCasesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/documents/$id': {
-      id: '/documents/$id'
+    '/_authenticated/documents/$id': {
+      id: '/_authenticated/documents/$id'
       path: '/documents/$id'
       fullPath: '/documents/$id'
-      preLoaderRoute: typeof DocumentsIdRouteImport
+      preLoaderRoute: typeof AuthenticatedDocumentsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/people_/$id': {
-      id: '/people_/$id'
+    '/_authenticated/people_/$id': {
+      id: '/_authenticated/people_/$id'
       path: '/people/$id'
       fullPath: '/people/$id'
-      preLoaderRoute: typeof PeopleIdRouteImport
+      preLoaderRoute: typeof AuthenticatedPeopleIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/cases_/$id_/close': {
-      id: '/cases_/$id_/close'
+    '/_authenticated/cases_/$id_/close': {
+      id: '/_authenticated/cases_/$id_/close'
       path: '/cases/$id/close'
       fullPath: '/cases/$id/close'
-      preLoaderRoute: typeof CasesIdCloseRouteImport
+      preLoaderRoute: typeof AuthenticatedCasesIdCloseRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/cases_/$id_/print': {
-      id: '/cases_/$id_/print'
+    '/_authenticated/cases_/$id_/print': {
+      id: '/_authenticated/cases_/$id_/print'
       path: '/cases/$id/print'
       fullPath: '/cases/$id/print'
-      preLoaderRoute: typeof CasesIdPrintRouteImport
+      preLoaderRoute: typeof AuthenticatedCasesIdPrintRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/people_/$id_/family': {
-      id: '/people_/$id_/family'
+    '/_authenticated/people_/$id_/family': {
+      id: '/_authenticated/people_/$id_/family'
       path: '/people/$id/family'
       fullPath: '/people/$id/family'
-      preLoaderRoute: typeof PeopleIdFamilyRouteImport
+      preLoaderRoute: typeof AuthenticatedPeopleIdFamilyRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -277,17 +283,17 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  CasesRoute: CasesRoute,
-  CourtDashboardRoute: CourtDashboardRoute,
-  CourtsRoute: CourtsRoute,
-  FamilyEventsRoute: FamilyEventsRoute,
-  PeopleRoute: PeopleRoute,
-  CasesIdRoute: CasesIdRoute,
-  DocumentsIdRoute: DocumentsIdRoute,
-  PeopleIdRoute: PeopleIdRoute,
-  CasesIdCloseRoute: CasesIdCloseRoute,
-  CasesIdPrintRoute: CasesIdPrintRoute,
-  PeopleIdFamilyRoute: PeopleIdFamilyRoute,
+  AuthenticatedCasesRoute: AuthenticatedCasesRoute,
+  AuthenticatedCourtDashboardRoute: AuthenticatedCourtDashboardRoute,
+  AuthenticatedCourtsRoute: AuthenticatedCourtsRoute,
+  AuthenticatedFamilyEventsRoute: AuthenticatedFamilyEventsRoute,
+  AuthenticatedPeopleRoute: AuthenticatedPeopleRoute,
+  AuthenticatedCasesIdRoute: AuthenticatedCasesIdRoute,
+  AuthenticatedDocumentsIdRoute: AuthenticatedDocumentsIdRoute,
+  AuthenticatedPeopleIdRoute: AuthenticatedPeopleIdRoute,
+  AuthenticatedCasesIdCloseRoute: AuthenticatedCasesIdCloseRoute,
+  AuthenticatedCasesIdPrintRoute: AuthenticatedCasesIdPrintRoute,
+  AuthenticatedPeopleIdFamilyRoute: AuthenticatedPeopleIdFamilyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
