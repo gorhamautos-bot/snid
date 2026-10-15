@@ -162,7 +162,9 @@ function PeoplePage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                <th className="px-4 py-3">Name</th>
+                <th className="px-4 py-3">First Name</th>
+                <th className="px-4 py-3">Middle Name</th>
+                <th className="px-4 py-3">Last Name</th>
                 <th className="hidden px-4 py-3 md:table-cell">Date of birth</th>
                 <th className="hidden px-4 py-3 md:table-cell">Email</th>
                 <th className="hidden px-4 py-3 sm:table-cell">Phone</th>
