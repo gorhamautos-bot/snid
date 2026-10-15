@@ -8,17 +8,17 @@ export function getSupabase(): SupabaseClient<Database> {
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key) throw new Error("Missing Supabase environment variables");
-  const auth = getRequestHeader("authorization");
-  if (!auth?.startsWith("Bearer ") || auth === `Bearer ${key}`) throw new Error("Please sign in");
+  const header = getRequestHeader("authorization");
+  const auth = header?.startsWith("Bearer ") && header !== `Bearer ${key}` ? header : null;
   return createClient<Database>(url, key, {
     global: {
-      headers: { Authorization: auth },
       fetch: (input, init) => {
         const headers = new Headers(
           typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined,
         );
         if (init?.headers) new Headers(init.headers).forEach((v, k) => headers.set(k, v));
-        headers.set("Authorization", auth);
+        if (auth) headers.set("Authorization", auth);
+        else headers.delete("Authorization");
         headers.set("apikey", key);
         return fetch(input, { ...init, headers });
       },

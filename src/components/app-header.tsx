@@ -45,16 +45,7 @@ export function AppHeader() {
           >
             Court dashboard
           </Link>
-          <Link
-            to="/staff"
-            className="text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
-          >
-            Staff
-          </Link>
         </nav>
-        <button onClick={signOut} className="ml-auto text-sm font-medium text-muted-foreground hover:text-foreground">
-          Sign out
-        </button>
       </div>
     </header>
   );
