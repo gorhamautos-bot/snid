@@ -1,11 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { toast } from "sonner";
 import { listCases } from "@/lib/people.functions";
 import { listExpiringCourtDocs } from "@/lib/cases.functions";
-import { addCourt, deleteCourt, listCourts } from "@/lib/courts.functions";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 import { caseStatusBadgeClass } from "@/lib/utils";
@@ -14,7 +12,6 @@ type CasesSearch = {
   q?: string | undefined;
   status?: string | undefined;
   doc?: string | undefined;
-  tab?: "cases" | "courts" | undefined;
 };
 
 export const Route = createFileRoute("/_authenticated/cases")({
