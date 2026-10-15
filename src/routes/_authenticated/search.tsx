@@ -53,7 +53,7 @@ function SearchPage() {
     queryFn: () => fetchSearch({ data: { q } }),
   });
 
-  const total = data.people.length + data.cases.length + data.documents.length;
+  const total = data.people.length + data.cases.length + data.vehicles.length + data.documents.length;
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -62,7 +62,7 @@ function SearchPage() {
         <div className="page-shell">
           <h1 className="text-2xl font-bold tracking-tight">Search</h1>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Find a person, a criminal case or a document across the whole registry.
+            Find a person, a criminal case, a vehicle or a document across the whole registry.
           </p>
 
           <form
@@ -75,7 +75,7 @@ function SearchPage() {
           >
             <input
               className="field-input max-w-md"
-              placeholder="Search a name, ID number, case number, offense or document…"
+              placeholder="Search a name, ID number, license plate, case number, offense or document…"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               autoFocus
