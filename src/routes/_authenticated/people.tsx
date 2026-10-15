@@ -249,3 +249,9 @@ function PeoplePage() {
     </div>
   );
 }
+
+function formatDate(value: string | null | undefined) {
+  if (!value) return "—";
+  const d = new Date(`${value}T00:00:00`);
+  return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
