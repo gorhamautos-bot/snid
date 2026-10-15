@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CasesRouteImport } from './routes/cases'
+import { Route as CourtDashboardRouteImport } from './routes/court-dashboard'
 import { Route as CourtsRouteImport } from './routes/courts'
 import { Route as FamilyEventsRouteImport } from './routes/family-events'
 import { Route as PeopleRouteImport } from './routes/people'
@@ -29,6 +30,11 @@ const IndexRoute = IndexRouteImport.update({
 const CasesRoute = CasesRouteImport.update({
   id: '/cases',
   path: '/cases',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CourtDashboardRoute = CourtDashboardRouteImport.update({
+  id: '/court-dashboard',
+  path: '/court-dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CourtsRoute = CourtsRouteImport.update({
@@ -80,6 +86,7 @@ const PeopleIdFamilyRoute = PeopleIdFamilyRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cases': typeof CasesRoute
+  '/court-dashboard': typeof CourtDashboardRoute
   '/courts': typeof CourtsRoute
   '/family-events': typeof FamilyEventsRoute
   '/people': typeof PeopleRoute
@@ -93,6 +100,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cases': typeof CasesRoute
+  '/court-dashboard': typeof CourtDashboardRoute
   '/courts': typeof CourtsRoute
   '/family-events': typeof FamilyEventsRoute
   '/people': typeof PeopleRoute
@@ -107,6 +115,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/cases': typeof CasesRoute
+  '/court-dashboard': typeof CourtDashboardRoute
   '/courts': typeof CourtsRoute
   '/family-events': typeof FamilyEventsRoute
   '/people': typeof PeopleRoute
@@ -122,6 +131,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/cases'
+    | '/court-dashboard'
     | '/courts'
     | '/family-events'
     | '/people'
@@ -135,6 +145,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/cases'
+    | '/court-dashboard'
     | '/courts'
     | '/family-events'
     | '/people'
@@ -148,6 +159,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/cases'
+    | '/court-dashboard'
     | '/courts'
     | '/family-events'
     | '/people'
@@ -162,6 +174,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CasesRoute: typeof CasesRoute
+  CourtDashboardRoute: typeof CourtDashboardRoute
   CourtsRoute: typeof CourtsRoute
   FamilyEventsRoute: typeof FamilyEventsRoute
   PeopleRoute: typeof PeopleRoute
@@ -187,6 +200,13 @@ declare module '@tanstack/react-router' {
       path: '/cases'
       fullPath: '/cases'
       preLoaderRoute: typeof CasesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/court-dashboard': {
+      id: '/court-dashboard'
+      path: '/court-dashboard'
+      fullPath: '/court-dashboard'
+      preLoaderRoute: typeof CourtDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/courts': {
@@ -258,6 +278,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CasesRoute: CasesRoute,
+  CourtDashboardRoute: CourtDashboardRoute,
   CourtsRoute: CourtsRoute,
   FamilyEventsRoute: FamilyEventsRoute,
   PeopleRoute: PeopleRoute,
