@@ -29,6 +29,12 @@ export function AppHeader() {
           >
             Courts
           </Link>
+          <Link
+            to="/court-dashboard"
+            className="text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
+          >
+            Court dashboard
+          </Link>
         </nav>
       </div>
     </header>
