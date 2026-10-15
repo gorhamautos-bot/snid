@@ -162,7 +162,9 @@ function PeoplePage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                <th className="px-4 py-3">Name</th>
+                <th className="px-4 py-3">First Name</th>
+                <th className="px-4 py-3">Middle Name</th>
+                <th className="px-4 py-3">Last Name</th>
                 <th className="hidden px-4 py-3 md:table-cell">Date of birth</th>
                 <th className="hidden px-4 py-3 md:table-cell">Email</th>
                 <th className="hidden px-4 py-3 sm:table-cell">Phone</th>
@@ -183,8 +185,14 @@ function PeoplePage() {
                       className="flex items-center gap-3 hover:text-primary"
                     >
                       <PersonPhoto path={row.photo_path} name={row.full_name} size="sm" wantedLevel={row.wanted_level} />
-                      <span className="hover:underline">{row.full_name}</span>
+                      <span className="hover:underline">{row.first_name ?? "—"}</span>
                     </Link>
+                  </td>
+                  <td className="px-4 py-3 text-muted-foreground">
+                    {row.middle_name ?? "—"}
+                  </td>
+                  <td className="px-4 py-3 font-medium">
+                    {row.last_name ?? "—"}
                   </td>
                   <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">
                     {formatDate(row.date_of_birth)}
