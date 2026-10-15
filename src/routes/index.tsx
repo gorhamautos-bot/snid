@@ -64,16 +64,10 @@ const SECTIONS = [
   },
   {
     to: "/cases",
-    title: "Cases",
+    title: "Cases & courts",
     description:
-      "Track each criminal case by offense, status and sentence, and find cases by their court documents.",
+      "Track each criminal case by offense, status and sentence, find cases by their court documents, and manage your court list.",
     cta: "View cases",
-  },
-  {
-    to: "/courts",
-    title: "Courts",
-    description: "Your list of courts with their jurisdictions, kept for reference across cases.",
-    cta: "Manage courts",
   },
   {
     to: "/court-dashboard",

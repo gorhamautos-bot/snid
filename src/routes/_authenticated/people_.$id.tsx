@@ -681,7 +681,7 @@ function RecordForm({
             </select>
             {courts.length === 0 && (
               <p className="mt-1 text-xs text-muted-foreground">
-                No courts yet — add them on the <Link to="/courts" className="underline">Courts</Link> page.
+                No courts yet — add them on the <Link to="/cases" search={{ tab: "courts" }} className="underline">Cases &amp; courts</Link> page.
               </p>
             )}
           </div>
