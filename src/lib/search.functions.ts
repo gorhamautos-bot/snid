@@ -103,29 +103,34 @@ export const globalSearch = createServerFn({ method: "GET" })
       person_name: (r.people as { full_name: string } | null)?.full_name ?? "Unknown",
     }));
 
-    const docRows = docsRes.data ?? [];
-    const docPersonIds = [...new Set(docRows.map((d) => d.person_id).filter((x): x is string => !!x))];
-    let docNames = new Map<string, string>();
-    if (docPersonIds.length > 0) {
-      const { data: names, error: nErr } = await supabase
-        .from("people")
-        .select("id, full_name")
-        .in("id", docPersonIds);
-      if (nErr) throw nErr;
-      docNames = new Map((names ?? []).map((n) => [n.id, n.full_name]));
-    }
+    const vehicles: SearchVehicle[] = (vehiclesRes.data ?? []).map((v) => {
+      const owner = v.people as { full_name: string; photo_path: string | null; wanted_level: number | null } | null;
+      return {
+        id: v.id,
+        person_id: v.person_id,
+        plate_number: v.plate_number,
+        make: v.make,
+        model: v.model,
+        year: v.year,
+        color: v.color,
+        person_name: owner?.full_name ?? "Unknown",
+        photo_path: owner?.photo_path ?? null,
+        wanted_level: owner?.wanted_level ?? null,
+      };
+    });
 
-    const documents: SearchDocument[] = docRows.map((d) => ({
+    const documents: SearchDocument[] = (docsRes.data ?? []).map((d) => ({
       id: d.id,
       file_name: d.file_name,
       document_type: d.document_type,
       person_id: d.person_id ?? "",
-      person_name: docNames.get(d.person_id ?? "") ?? "Unknown",
+      person_name: (d.people as { full_name: string } | null)?.full_name ?? "Unknown",
     }));
 
     return {
       people: (peopleRes.data ?? []) as SearchPerson[],
       cases,
+      vehicles,
       documents,
     };
   });
