@@ -405,6 +405,48 @@ export type Database = {
         }
         Relationships: []
       }
+      record_change_history: {
+        Row: {
+          action: string
+          after_values: Json | null
+          before_values: Json | null
+          changed_at: string
+          changed_by: string | null
+          changed_by_name: string
+          criminal_record_id: string | null
+          id: string
+          person_id: string | null
+          record_id: string
+          table_name: string
+        }
+        Insert: {
+          action: string
+          after_values?: Json | null
+          before_values?: Json | null
+          changed_at?: string
+          changed_by?: string | null
+          changed_by_name: string
+          criminal_record_id?: string | null
+          id?: string
+          person_id?: string | null
+          record_id: string
+          table_name: string
+        }
+        Update: {
+          action?: string
+          after_values?: Json | null
+          before_values?: Json | null
+          changed_at?: string
+          changed_by?: string | null
+          changed_by_name?: string
+          criminal_record_id?: string | null
+          id?: string
+          person_id?: string | null
+          record_id?: string
+          table_name?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -570,6 +612,7 @@ export type Database = {
       }
     }
     Functions: {
+      can_delete_records: { Args: { _user_id: string }; Returns: boolean }
       claim_first_admin: { Args: never; Returns: undefined }
       grant_staff_access: { Args: { _target: string }; Returns: undefined }
       has_role: {
@@ -583,7 +626,7 @@ export type Database = {
       revoke_staff_access: { Args: { _target: string }; Returns: undefined }
     }
     Enums: {
-      app_role: "admin" | "user"
+      app_role: "admin" | "user" | "manager"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -711,7 +754,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["admin", "user", "manager"],
     },
   },
 } as const

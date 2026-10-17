@@ -1,6 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { listCourts } from "@/lib/courts.functions";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -10,7 +9,6 @@ import {
   addPersonFile,
   deletePersonFile,
   setPersonPhoto,
-  addCriminalRecord,
   deleteCriminalRecord,
   deleteVehicle,
   getFamily,
@@ -19,11 +17,14 @@ import {
   type CriminalRecordRow,
   type VehicleRow,
 } from "@/lib/people.functions";
+import { RecordEditForm, VehicleEditForm } from "@/components/record-edit-form";
+import { RecordChangeHistory } from "@/components/record-change-history";
+import { useRecordPermissions } from "@/hooks/use-record-permissions";
 import { PersonForm } from "@/components/person-form";
 import { PersonPhoto } from "@/components/person-photo";
 import { wantedClass, wantedLabel } from "@/lib/wanted";
 import { AppHeader } from "@/components/app-header";
-import { Button, Modal } from "@/components/ui-bits";
+import { Button } from "@/components/ui-bits";
 import { caseStatusBadgeClass } from "@/lib/utils";
 import { generateProfileSummary } from "@/lib/ai.functions";
 
@@ -99,6 +100,10 @@ function PersonDetailPage() {
   const records = data.records as CriminalRecordRow[];
   const vehicles = data.vehicles as VehicleRow[];
   const [recordOpen, setRecordOpen] = useState(false);
+  const [editingRecord, setEditingRecord] = useState<CriminalRecordRow | null>(null);
+  const [vehicleOpen, setVehicleOpen] = useState(false);
+  const [editingVehicle, setEditingVehicle] = useState<VehicleRow | null>(null);
+  const { canDelete } = useRecordPermissions();
 
   const [editOpen, setEditOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -359,7 +364,7 @@ function PersonDetailPage() {
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold tracking-tight">Criminal history</h2>
-        <Button onClick={() => setRecordOpen(true)}>+ Add record</Button>
+        <Button onClick={() => { setEditingRecord(null); setRecordOpen(true); }}>+ Add record</Button>
       </div>
       <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
         {records.length === 0 ? (
@@ -385,9 +390,8 @@ function PersonDetailPage() {
                   {r.sentence && <p className="mt-1">Sentence Date (Jail Time): {r.sentence}</p>}
                   {r.notes && <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{r.notes}</p>}
                 </div>
-                <Button variant="destructive" onClick={() => handleDeleteRecord(r)}>
-                  Remove
-                </Button>
+                <Button variant="outline" onClick={() => { setEditingRecord(r); setRecordOpen(true); }}>Edit</Button>
+                {canDelete && <Button variant="destructive" onClick={() => handleDeleteRecord(r)}>Remove</Button>}
               </li>
             ))}
           </ul>
@@ -396,7 +400,7 @@ function PersonDetailPage() {
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold tracking-tight">Vehicle information</h2>
-        <Button onClick={() => setEditOpen(true)}>+ Add vehicle</Button>
+        <Button onClick={() => { setEditingVehicle(null); setVehicleOpen(true); }}>+ Add vehicle</Button>
       </div>
       <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
         {vehicles.length === 0 ? (
@@ -423,9 +427,8 @@ function PersonDetailPage() {
                       .join(" · ")}
                   </p>
                 </div>
-                <Button variant="destructive" onClick={() => handleDeleteVehicle(v)}>
-                  Remove
-                </Button>
+                <Button variant="outline" onClick={() => { setEditingVehicle(v); setVehicleOpen(true); }}>Edit</Button>
+                {canDelete && <Button variant="destructive" onClick={() => handleDeleteVehicle(v)}>Remove</Button>}
               </li>
             ))}
           </ul>
@@ -589,13 +592,13 @@ function PersonDetailPage() {
                   <Button variant="outline" onClick={() => handleDownload(file)}>
                     Download
                   </Button>
-                  <Button
+                  {canDelete && <Button
                     variant="destructive"
                     disabled={removingFileId === file.id}
                     onClick={() => handleDeleteFile(file)}
                   >
                     Remove
-                  </Button>
+                  </Button>}
                 </div>
               </li>
             ))}
@@ -604,112 +607,11 @@ function PersonDetailPage() {
       </div>
 
       <PersonForm open={editOpen} person={person} onClose={() => setEditOpen(false)} />
-      <RecordForm personId={id} open={recordOpen} onClose={() => setRecordOpen(false)} />
+      <RecordChangeHistory personId={id} />
+      <RecordEditForm personId={id} record={editingRecord} open={recordOpen} onClose={() => setRecordOpen(false)} />
+      <VehicleEditForm personId={id} vehicle={editingVehicle} open={vehicleOpen} onClose={() => setVehicleOpen(false)} />
         </div>
       </main>
     </div>
-  );
-}
-
-const emptyRecord = {
-  offense: "",
-  offense_date: "",
-  case_number: "",
-  jurisdiction: "",
-  status: "",
-  sentence: "",
-  notes: "",
-};
-
-function RecordForm({
-  personId,
-  open,
-  onClose,
-}: {
-  personId: string;
-  open: boolean;
-  onClose: () => void;
-}) {
-  const queryClient = useQueryClient();
-  const save = useServerFn(addCriminalRecord);
-  const [v, setV] = useState(emptyRecord);
-  const [busy, setBusy] = useState(false);
-  const { data: courts = [] } = useQuery({ queryKey: ["courts"], queryFn: () => listCourts() });
-  useEffect(() => {
-    if (open) setV(emptyRecord);
-  }, [open]);
-  const set = (k: keyof typeof emptyRecord, val: string) => setV((x) => ({ ...x, [k]: val }));
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    try {
-      await save({ data: { person_id: personId, ...v } });
-      await queryClient.invalidateQueries({ queryKey: ["person", personId] });
-      toast.success("Record added");
-      onClose();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not save");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Modal open={open} title="Add criminal record" onClose={onClose}>
-      <form onSubmit={submit} className="space-y-4">
-        <div>
-          <label className="field-label" htmlFor="cr-offense">Offense *</label>
-          <input id="cr-offense" required className="field-input" value={v.offense} onChange={(e) => set("offense", e.target.value)} />
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="field-label" htmlFor="cr-date">Date</label>
-            <input id="cr-date" type="date" className="field-input" value={v.offense_date} onChange={(e) => set("offense_date", e.target.value)} />
-          </div>
-          <div>
-            <label className="field-label" htmlFor="cr-case">Case number</label>
-            <input id="cr-case" className="field-input" placeholder={courts.find((c) => c.name === v.jurisdiction)?.case_prefix} value={v.case_number} onChange={(e) => set("case_number", e.target.value)} />
-          </div>
-          <div>
-            <label className="field-label" htmlFor="cr-jur">Court Names</label>
-            <select id="cr-jur" className="field-input" value={v.jurisdiction} onChange={(e) => set("jurisdiction", e.target.value)}>
-              <option value="">—</option>
-              {courts.map((c) => (
-                <option key={c.id} value={c.name}>{c.name} — {c.jurisdiction}</option>
-              ))}
-            </select>
-            {courts.length === 0 && (
-              <p className="mt-1 text-xs text-muted-foreground">
-                No courts yet — add them on the <Link to="/court-dashboard" className="underline">Courts dashboard</Link> page.
-              </p>
-            )}
-          </div>
-          <div>
-            <label className="field-label" htmlFor="cr-status">Status</label>
-            <select id="cr-status" className="field-input" value={v.status} onChange={(e) => set("status", e.target.value)}>
-              <option value="">—</option>
-              <option>Charged</option>
-              <option>Pending</option>
-              <option>Convicted</option>
-              <option>Acquitted</option>
-              <option>Dismissed</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label className="field-label" htmlFor="cr-sentence">Sentence Date (Jail Time)</label>
-          <input id="cr-sentence" className="field-input" value={v.sentence} onChange={(e) => set("sentence", e.target.value)} />
-        </div>
-        <div>
-          <label className="field-label" htmlFor="cr-notes">Notes</label>
-          <textarea id="cr-notes" className="field-input min-h-20" value={v.notes} onChange={(e) => set("notes", e.target.value)} />
-        </div>
-        <div className="flex justify-end gap-2 pt-2">
-          <Button variant="outline" type="button" onClick={onClose}>Cancel</Button>
-          <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Add record"}</Button>
-        </div>
-      </form>
-    </Modal>
   );
 }
