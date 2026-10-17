@@ -514,6 +514,11 @@ function PersonDetailPage() {
                         {v.color}
                       </span>
                     ) : null}
+                    {v.deleted ? (
+                      <span className="ml-2 rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                        Previous vehicle
+                      </span>
+                    ) : null}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {[
@@ -526,8 +531,12 @@ function PersonDetailPage() {
                       .join(" · ")}
                   </p>
                 </div>
-                <Button variant="outline" onClick={() => { setEditingVehicle(v); setVehicleOpen(true); }}>Edit</Button>
-                {canDelete && <Button variant="destructive" onClick={() => handleDeleteVehicle(v)}>Remove</Button>}
+                {!v.deleted && (
+                  <>
+                    <Button variant="outline" onClick={() => { setEditingVehicle(v); setVehicleOpen(true); }}>Edit</Button>
+                    {canDelete && <Button variant="destructive" onClick={() => handleDeleteVehicle(v)}>Remove</Button>}
+                  </>
+                )}
               </li>
             ))}
           </ul>
