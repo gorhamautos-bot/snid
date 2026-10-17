@@ -3,13 +3,13 @@ export type SearchableRecord = {
   offense: string;
   case_number: string | null;
   jurisdiction: string | null;
-  person_name?: string;
 };
 
 /**
  * Filter criminal records by court name and/or a free-text term
- * (person name, case number or offense). Mirrors searchCourtCases:
- * an unknown court matches nothing, empty inputs match everything.
+ * (case number or offense — person pages list one person's cases only,
+ * so names are never matched). Mirrors searchCourtCases: an unknown
+ * court matches nothing, empty inputs match everything.
  */
 export function searchCriminalRecords<T extends SearchableRecord>(
   records: T[],
@@ -22,7 +22,7 @@ export function searchCriminalRecords<T extends SearchableRecord>(
   return records.filter((record) => {
     if (courtName && (record.jurisdiction ?? "").trim().toLowerCase() !== courtName) return false;
     if (!term) return true;
-    return [record.offense, record.case_number, record.person_name].some((value) =>
+    return [record.offense, record.case_number].some((value) =>
       value?.toLowerCase().includes(term),
     );
   });
