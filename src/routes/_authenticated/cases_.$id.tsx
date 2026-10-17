@@ -4,6 +4,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { getCase, updateCaseStatus, linkDocumentToCase, addCaseNote, reopenCase } from "@/lib/cases.functions";
+import { listCourts } from "@/lib/courts.functions";
+import { searchCriminalRecords } from "@/lib/record-search";
+import { RecordSearchControls } from "@/components/record-search-controls";
 import { RecordEditForm } from "@/components/record-edit-form";
 import { RecordChangeHistory } from "@/components/record-change-history";
 import { AppHeader } from "@/components/app-header";
@@ -62,6 +65,17 @@ function CasePage() {
   }
   const { data } = useSuspenseQuery({ queryKey: ["case", id], queryFn: () => fetchCase({ data: { id } }) });
   const { record, person, history, documents, unlinkedDocuments, personRecords } = data;
+
+  const fetchCourts = useServerFn(listCourts);
+  const { data: courts } = useSuspenseQuery({ queryKey: ["courts"], queryFn: () => fetchCourts() });
+  const courtNames = [...new Set([...courts.map((c) => c.name), ...personRecords.map((r) => r.jurisdiction ?? "")].filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const [recordSearchCourt, setRecordSearchCourt] = useState("");
+  const [recordSearchQ, setRecordSearchQ] = useState("");
+  const [recordSubmitted, setRecordSubmitted] = useState({ court: "", q: "" });
+  const recordSearched = Boolean(recordSubmitted.court || recordSubmitted.q.trim());
+  const shownRecords = recordSearched
+    ? searchCriminalRecords(personRecords, recordSubmitted.court, recordSubmitted.q)
+    : personRecords;
 
   const [form, setForm] = useState({ status: record.status ?? "", status_date: "", sentence: "", notes: "" });
   const [busy, setBusy] = useState(false);
@@ -168,12 +182,35 @@ function CasePage() {
             </h2>
             <Button onClick={() => setAddOpen(true)}>+ Add criminal record</Button>
           </div>
+          {personRecords.length > 0 && (
+            <RecordSearchControls
+              courts={courtNames}
+              court={recordSearchCourt}
+              onCourtChange={(c) => {
+                setRecordSearchCourt(c);
+                setRecordSearchQ("");
+                setRecordSubmitted({ court: c, q: "" });
+              }}
+              query={recordSearchQ}
+              onQueryChange={setRecordSearchQ}
+              onSubmit={() => setRecordSubmitted({ court: recordSearchCourt, q: recordSearchQ })}
+            />
+          )}
+          {recordSearched && (
+            <p role="status" className="mt-3 text-sm text-muted-foreground">
+              {shownRecords.length > 0
+                ? `${shownRecords.length} of ${personRecords.length} record${personRecords.length === 1 ? "" : "s"} shown for “${recordSubmitted.q.trim() || recordSubmitted.court}”.`
+                : `No records found for “${recordSubmitted.q.trim() || recordSubmitted.court}”.`}
+            </p>
+          )}
           <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
-            {personRecords.length === 0 ? (
-              <p className="p-6 text-center text-sm text-muted-foreground">No criminal records for this person yet.</p>
+            {shownRecords.length === 0 ? (
+              <p className="p-6 text-center text-sm text-muted-foreground">
+                {recordSearched ? "No records match this search." : "No criminal records for this person yet."}
+              </p>
             ) : (
               <ul className="divide-y divide-border">
-                {personRecords.map((r) => (
+                {shownRecords.map((r) => (
                   <li
                     key={r.id}
                     className={`flex flex-wrap items-center gap-3 px-4 py-3 text-sm ${r.id === id ? "border-l-2 border-primary bg-secondary/40" : ""}`}

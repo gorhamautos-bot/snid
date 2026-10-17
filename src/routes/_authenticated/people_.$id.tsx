@@ -19,6 +19,7 @@ import {
 } from "@/lib/people.functions";
 import { RecordEditForm, VehicleEditForm } from "@/components/record-edit-form";
 import { RecordChangeHistory } from "@/components/record-change-history";
+import { RecordSearchControls } from "@/components/record-search-controls";
 import { useRecordPermissions } from "@/hooks/use-record-permissions";
 import { PersonForm } from "@/components/person-form";
 import { PersonPhoto } from "@/components/person-photo";
@@ -26,6 +27,8 @@ import { wantedClass, wantedLabel } from "@/lib/wanted";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 import { caseStatusBadgeClass } from "@/lib/utils";
+import { listCourts } from "@/lib/courts.functions";
+import { searchCriminalRecords } from "@/lib/record-search";
 import { generateProfileSummary } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/_authenticated/people_/$id")({
@@ -99,6 +102,17 @@ function PersonDetailPage() {
   const files = data.files as PersonFileRow[];
   const records = data.records as CriminalRecordRow[];
   const vehicles = data.vehicles as VehicleRow[];
+
+  const fetchCourts = useServerFn(listCourts);
+  const { data: courts } = useSuspenseQuery({ queryKey: ["courts"], queryFn: () => fetchCourts() });
+  const courtNames = [...new Set([...courts.map((c) => c.name), ...records.map((r) => r.jurisdiction ?? "")].filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const [recordSearchCourt, setRecordSearchCourt] = useState("");
+  const [recordSearchQ, setRecordSearchQ] = useState("");
+  const [recordSubmitted, setRecordSubmitted] = useState({ court: "", q: "" });
+  const recordSearched = Boolean(recordSubmitted.court || recordSubmitted.q.trim());
+  const shownRecords = recordSearched
+    ? searchCriminalRecords(records, recordSubmitted.court, recordSubmitted.q)
+    : records;
   const [recordOpen, setRecordOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState<CriminalRecordRow | null>(null);
   const [vehicleOpen, setVehicleOpen] = useState(false);
@@ -366,12 +380,35 @@ function PersonDetailPage() {
         <h2 className="text-lg font-semibold tracking-tight">Criminal records</h2>
         <Button onClick={() => { setEditingRecord(null); setRecordOpen(true); }}>+ Add criminal record</Button>
       </div>
+      {records.length > 0 && (
+        <RecordSearchControls
+          courts={courtNames}
+          court={recordSearchCourt}
+          onCourtChange={(c) => {
+            setRecordSearchCourt(c);
+            setRecordSearchQ("");
+            setRecordSubmitted({ court: c, q: "" });
+          }}
+          query={recordSearchQ}
+          onQueryChange={setRecordSearchQ}
+          onSubmit={() => setRecordSubmitted({ court: recordSearchCourt, q: recordSearchQ })}
+        />
+      )}
+      {recordSearched && (
+        <p role="status" className="mt-3 text-sm text-muted-foreground">
+          {shownRecords.length > 0
+            ? `${shownRecords.length} of ${records.length} record${records.length === 1 ? "" : "s"} shown for “${recordSubmitted.q.trim() || recordSubmitted.court}”.`
+            : `No records found for “${recordSubmitted.q.trim() || recordSubmitted.court}”.`}
+        </p>
+      )}
       <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
-        {records.length === 0 ? (
-          <p className="p-8 text-center text-sm text-muted-foreground">No criminal records.</p>
+        {shownRecords.length === 0 ? (
+          <p className="p-8 text-center text-sm text-muted-foreground">
+            {recordSearched ? "No records match this search." : "No criminal records."}
+          </p>
         ) : (
           <ul className="divide-y divide-border">
-            {records.map((r) => (
+            {shownRecords.map((r) => (
               <li key={r.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1 text-sm">
                   <p className="font-semibold">
