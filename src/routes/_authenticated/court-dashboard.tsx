@@ -33,10 +33,11 @@ export const Route = createFileRoute("/_authenticated/court-dashboard")({
 function CourtDashboardPage() {
   const { data } = useSuspenseQuery(dashQuery());
   const [q, setQ] = useState("");
+  const [submittedQ, setSubmittedQ] = useState("");
   const [court, setCourt] = useState("");
   const [selectorOpen, setSelectorOpen] = useState(false);
   const courts = [...new Set(data.map((group) => group.court))].sort((a, b) => a.localeCompare(b));
-  const results = searchCourtCases(data, court, q);
+  const results = searchCourtCases(data, court, submittedQ);
   return (
     <div className="min-h-screen bg-background">
       <AppHeader />
