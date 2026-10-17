@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { searchCriminalRecords } from "./record-search";
 
 const records = [
-  { id: "r1", offense: "Burglary", case_number: "2026-03-0006", jurisdiction: "Banadir", person_name: "Ahmed Ali" },
-  { id: "r2", offense: "Theft", case_number: "2015-10-0003", jurisdiction: "Karaan", person_name: "Ahmed Ali" },
-  { id: "r3", offense: "Fraud", case_number: null, jurisdiction: null, person_name: "Ahmed Ali" },
+  { id: "r1", offense: "Burglary", case_number: "2026-03-0006", jurisdiction: "Banadir" },
+  { id: "r2", offense: "Theft", case_number: "2015-10-0003", jurisdiction: "Karaan" },
+  { id: "r3", offense: "Fraud", case_number: null, jurisdiction: null },
 ];
 
 describe("criminal record search", () => {
@@ -20,8 +20,8 @@ describe("criminal record search", () => {
   it("matches case numbers without selecting a court", () => {
     expect(searchCriminalRecords(records, "", "0003").map((r) => r.id)).toEqual(["r2"]);
   });
-  it("matches person names without selecting a court", () => {
-    expect(searchCriminalRecords(records, "", "ahmed").map((r) => r.id)).toEqual(["r1", "r2", "r3"]);
+  it("never matches person names — these pages search one person's cases only", () => {
+    expect(searchCriminalRecords(records, "", "ahmed")).toEqual([]);
   });
   it("matches offense text", () => {
     expect(searchCriminalRecords(records, "", "fraud").map((r) => r.id)).toEqual(["r3"]);

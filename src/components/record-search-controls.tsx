@@ -72,7 +72,7 @@ export function RecordSearchControls({ courts, court, onCourtChange, query, onQu
         </Popover>
       </div>
       <div className="min-w-0 space-y-2">
-        <Label htmlFor="record-case-search">Person name or case number</Label>
+        <Label htmlFor="record-case-search">Case number or offense</Label>
         <form
           className="flex gap-2"
           onSubmit={(e) => {
@@ -85,7 +85,7 @@ export function RecordSearchControls({ courts, court, onCourtChange, query, onQu
             type="search"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="Search person name or case number…"
+            placeholder="Search case number or offense…"
           />
           <Button type="submit" disabled={!court && !query.trim()}>
             Search
