@@ -64,6 +64,10 @@ function CourtDashboardPage() {
       return { ...g, pending, open, closed, docs };
     })
     .filter((g) => !term || matches(term, g.court) || g.pending.length + g.open.length + g.closed.length + g.docs.length > 0);
+  const resultCount = groups.reduce(
+    (sum, g) => sum + g.pending.length + g.open.length + g.closed.length + g.docs.length,
+    0,
+  );
   return (
     <div className="min-h-screen bg-background">
       <AppHeader />
