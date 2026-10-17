@@ -66,6 +66,17 @@ function CasePage() {
   const { data } = useSuspenseQuery({ queryKey: ["case", id], queryFn: () => fetchCase({ data: { id } }) });
   const { record, person, history, documents, unlinkedDocuments, personRecords } = data;
 
+  const fetchCourts = useServerFn(listCourts);
+  const { data: courts } = useSuspenseQuery({ queryKey: ["courts"], queryFn: () => fetchCourts() });
+  const courtNames = courts.map((c) => c.name);
+  const [recordSearchCourt, setRecordSearchCourt] = useState("");
+  const [recordSearchQ, setRecordSearchQ] = useState("");
+  const [recordSubmitted, setRecordSubmitted] = useState({ court: "", q: "" });
+  const recordSearched = Boolean(recordSubmitted.court || recordSubmitted.q.trim());
+  const shownRecords = recordSearched
+    ? searchCriminalRecords(personRecords, recordSubmitted.court, recordSubmitted.q)
+    : personRecords;
+
   const [form, setForm] = useState({ status: record.status ?? "", status_date: "", sentence: "", notes: "" });
   const [busy, setBusy] = useState(false);
   const [pick, setPick] = useState("");
