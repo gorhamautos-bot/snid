@@ -49,4 +49,10 @@ describe("vehicle change history", () => {
   it("never includes another person's audit events", () => {
     expect(buildVehicleTimeline("p2", [], [record], "c1", [], [audit])).toEqual([]);
   });
+  it("retains status events from a previous case link after a vehicle is unlinked", () => {
+    const unlinked = { ...vehicle, case_number: null };
+    const update = { ...audit, id: "a2", action: "UPDATE", changed_at: "2025-03-04T11:00:00Z", before_values: vehicle, after_values: unlinked };
+    const entries = buildVehicleTimeline("p1", [unlinked], [record], "c1", history, [audit, update]);
+    expect(entries.find((entry) => entry.key === "v1-h1")).toMatchObject({ status: "PENDING", caseNumber: "2025-03-2213" });
+  });
 });

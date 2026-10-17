@@ -45,10 +45,21 @@ export function buildVehicleTimeline(personId: string, vehicles: readonly Timeli
           fields: change.action === "UPDATE" ? changedFields(change.before_values, change.after_values) : [],
         };
       }),
-      ...(linkedCase?.id === caseId ? history.filter((event) => event.entry_type !== "note").map((event) => ({
-        ...base, key: `${vehicle.id}-${event.id}`, date: event.status_date || event.created_at,
-        kind: "Linked case status", status: event.status, actor: null as string | null, fields: [] as ReturnType<typeof changedFields>,
-      })) : []),
+      ...history.filter((event) => event.entry_type !== "note").flatMap((event) => {
+        const date = event.status_date || event.created_at;
+        const cutoff = date.length === 10 ? `${date}T23:59:59.999Z` : date;
+        if (vehicle.created_at > cutoff) return [];
+        const lastChange = vehicleAudits.filter((change) => change.changed_at <= cutoff).at(-1);
+        if (lastChange?.action === "DELETE") return [];
+        const snapshot = lastChange
+          ? vehicleSnapshot(lastChange.after_values, vehicle.id, personId, date)
+          : vehicleSnapshot(vehicleAudits[0]?.before_values ?? null, vehicle.id, personId, date) ?? vehicle;
+        const eventCase = cases.find((record) => Boolean(snapshot?.case_number?.trim()) && record.case_number === snapshot?.case_number?.trim());
+        if (!snapshot || eventCase?.id !== caseId) return [];
+        return [{ ...base, vehicle: snapshot, court: snapshot.jurisdiction || eventCase.jurisdiction, caseNumber: snapshot.case_number, caseId,
+          key: `${vehicle.id}-${event.id}`, date, kind: "Linked case status", status: event.status,
+          actor: null as string | null, fields: [] as ReturnType<typeof changedFields> }];
+      }),
     ];
   }).sort((a, b) => a.date.localeCompare(b.date) || a.key.localeCompare(b.key));
 }
