@@ -19,6 +19,7 @@ import {
 } from "@/lib/people.functions";
 import { RecordEditForm, VehicleEditForm } from "@/components/record-edit-form";
 import { RecordChangeHistory } from "@/components/record-change-history";
+import { RecordSearchControls } from "@/components/record-search-controls";
 import { useRecordPermissions } from "@/hooks/use-record-permissions";
 import { PersonForm } from "@/components/person-form";
 import { PersonPhoto } from "@/components/person-photo";
@@ -26,6 +27,8 @@ import { wantedClass, wantedLabel } from "@/lib/wanted";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 import { caseStatusBadgeClass } from "@/lib/utils";
+import { listCourts } from "@/lib/courts.functions";
+import { searchCriminalRecords } from "@/lib/record-search";
 import { generateProfileSummary } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/_authenticated/people_/$id")({
