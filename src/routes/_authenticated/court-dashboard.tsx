@@ -73,21 +73,32 @@ function CourtDashboardPage() {
           </div>
           <div className="min-w-0 space-y-2">
             <Label htmlFor="court-case-search">Person name or case number</Label>
-          <Input
-            id="court-case-search"
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            disabled={!court}
-            placeholder="Search person name or case number…"
-          />
+            <form
+              className="flex gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setSubmittedQ(q);
+              }}
+            >
+              <Input
+                id="court-case-search"
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                disabled={!court}
+                placeholder="Search person name or case number…"
+              />
+              <Button type="submit" disabled={!court || !q.trim()}>
+                Search
+              </Button>
+            </form>
           </div>
         </div>
-        {court && q.trim() && (
+        {court && submittedQ.trim() && (
           <div className="mt-6">
           <p role="status" className="text-sm text-muted-foreground">
             {results.length > 0
-              ? `${results.length} result${results.length === 1 ? "" : "s"} found for “${q.trim()}”.`
+              ? `${results.length} result${results.length === 1 ? "" : "s"} found for “${submittedQ.trim()}”.`
               : `No results found for “${q.trim()}”.`}
           </p>
           <ul className="mt-3 divide-y divide-border">
