@@ -1,8 +1,8 @@
 # Roadmap
 
-- [ ] Edit criminal records and vehicles directly from their sections
-- [ ] Enforce admin/manager-only deletion for all saved records and files
-- [ ] Retain and display attributed change history; verify editing and permissions
+- [x] Edit criminal records and vehicles directly from their sections; saved edits read back after reload
+- [x] Enforce admin/manager-only deletion for all saved records and files
+- [x] Retain and display attributed change history; criminal-record and vehicle changes verified with original values restored
 
 - [x] Court selector required before searching cases by person name or case number; verified matching-only results with saved cases
 
