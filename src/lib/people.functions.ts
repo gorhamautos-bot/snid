@@ -348,6 +348,8 @@ export const vehicleFieldsSchema = z.object({
   color: optionalText(60),
   plate_number: optionalText(40),
   insurance: optionalText(200),
+  jurisdiction: optionalText(200),
+  case_number: optionalText(40),
 });
 
 export const addVehicle = createServerFn({ method: "POST" })
@@ -398,6 +400,8 @@ export type VehicleRow = {
   color: string | null;
   plate_number: string | null;
   insurance: string | null;
+  jurisdiction: string | null;
+  case_number: string | null;
   created_at: string;
 };
 
