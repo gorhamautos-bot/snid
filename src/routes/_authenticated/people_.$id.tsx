@@ -132,9 +132,9 @@ function PersonDetailPage() {
   const [vehicleOwnership, setVehicleOwnership] = useState<VehicleOwnership>("");
   const [vehicleSubmitted, setVehicleSubmitted] = useState({ court: "", q: "", ownership: "" as VehicleOwnership });
   const vehicleSearched = Boolean(vehicleSubmitted.court || vehicleSubmitted.ownership || vehicleSubmitted.q.trim());
-  const shownVehicles = vehicleSearched
+  const shownVehicles: (VehicleRow & { deleted: boolean })[] = vehicleSearched
     ? searchVehicles(allVehicles, vehicleSubmitted.court, vehicleSubmitted.q, vehicleSubmitted.ownership)
-    : vehicles;
+    : allVehicles.filter((v) => !v.deleted);
   const [recordOpen, setRecordOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState<CriminalRecordRow | null>(null);
   const [vehicleOpen, setVehicleOpen] = useState(false);
