@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Assign all existing and new cases unique YYYY-MM-#### numbers; verify automatic numbering and non-reuse
+- [x] Assign all existing and new cases unique YYYY-MM-#### numbers; database assertions passed, creation/reload/edit display verified, original numbers retained and temporary case removed
 
 - [x] Case page now shows the person's full criminal history (all records, count badge, links) and an "+ Add criminal record" button; add verified from the case page and QA test rows removed
 - [x] Make new criminal-record and vehicle actions explicit; saved additions verified after reload and temporary entries removed
