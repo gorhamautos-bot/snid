@@ -24,7 +24,8 @@ export const Route = createFileRoute("/_authenticated/court-dashboard")({
   component: CourtDashboardPage,
 });
 
-function CaseList({ title, tone, cases }: { title: string; tone: string; cases: CourtDashCase[] }) {
+function CaseList({ title, tone, cases, hideWhenEmpty }: { title: string; tone: string; cases: CourtDashCase[]; hideWhenEmpty: boolean }) {
+  if (hideWhenEmpty && cases.length === 0) return null;
   return (
     <div className="rounded-lg border border-border p-3">
       <div className="flex items-center justify-between">
