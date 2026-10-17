@@ -182,12 +182,35 @@ function CasePage() {
             </h2>
             <Button onClick={() => setAddOpen(true)}>+ Add criminal record</Button>
           </div>
+          {personRecords.length > 0 && (
+            <RecordSearchControls
+              courts={courtNames}
+              court={recordSearchCourt}
+              onCourtChange={(c) => {
+                setRecordSearchCourt(c);
+                setRecordSearchQ("");
+                setRecordSubmitted({ court: c, q: "" });
+              }}
+              query={recordSearchQ}
+              onQueryChange={setRecordSearchQ}
+              onSubmit={() => setRecordSubmitted({ court: recordSearchCourt, q: recordSearchQ })}
+            />
+          )}
+          {recordSearched && (
+            <p role="status" className="mt-3 text-sm text-muted-foreground">
+              {shownRecords.length > 0
+                ? `${shownRecords.length} of ${personRecords.length} record${personRecords.length === 1 ? "" : "s"} shown for “${recordSubmitted.q.trim() || recordSubmitted.court}”.`
+                : `No records found for “${recordSubmitted.q.trim() || recordSubmitted.court}”.`}
+            </p>
+          )}
           <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
-            {personRecords.length === 0 ? (
-              <p className="p-6 text-center text-sm text-muted-foreground">No criminal records for this person yet.</p>
+            {shownRecords.length === 0 ? (
+              <p className="p-6 text-center text-sm text-muted-foreground">
+                {recordSearched ? "No records match this search." : "No criminal records for this person yet."}
+              </p>
             ) : (
               <ul className="divide-y divide-border">
-                {personRecords.map((r) => (
+                {shownRecords.map((r) => (
                   <li
                     key={r.id}
                     className={`flex flex-wrap items-center gap-3 px-4 py-3 text-sm ${r.id === id ? "border-l-2 border-primary bg-secondary/40" : ""}`}
