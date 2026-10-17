@@ -343,6 +343,7 @@ function CasePage() {
           </aside>
         </div>
         <RecordEditForm personId={record.person_id} record={record} open={editOpen} onClose={() => setEditOpen(false)} />
+        <RecordEditForm personId={record.person_id} record={null} open={addOpen} onClose={() => setAddOpen(false)} />
       </main>
     </div>
   );
