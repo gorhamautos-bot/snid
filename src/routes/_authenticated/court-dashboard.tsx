@@ -79,33 +79,42 @@ function CourtDashboardPage() {
             className="max-w-md"
           />
         </div>
-        {groups.length === 0 && (
-          <p className="mt-6 text-sm text-muted-foreground">{term ? "No courts, cases or documents match that search." : "No cases yet."}</p>
+        {term && (
+          <p className="mt-3 text-sm text-muted-foreground">
+            {resultCount > 0
+              ? `${resultCount} result${resultCount === 1 ? "" : "s"} found for “${q.trim()}”.`
+              : `No results found for “${q.trim()}”.`}
+          </p>
         )}
+        {groups.length === 0 && !term && <p className="mt-6 text-sm text-muted-foreground">No cases yet.</p>}
         <div className="mt-6 space-y-6">
           {groups.map((g) => (
             <section key={g.court} className="rounded-xl border border-border bg-card p-4">
               <h2 className="text-lg font-semibold">{g.court}</h2>
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                <CaseList title="PENDING" tone="badge-status-pending" cases={g.pending} />
-                <CaseList title="OPEN" tone="badge-status-open" cases={g.open} />
-                <CaseList title="CLOSED" tone="badge-status-closed" cases={g.closed} />
+                <CaseList title="PENDING" tone="badge-status-pending" cases={g.pending} hideWhenEmpty={!!term} />
+                <CaseList title="OPEN" tone="badge-status-open" cases={g.open} hideWhenEmpty={!!term} />
+                <CaseList title="CLOSED" tone="badge-status-closed" cases={g.closed} hideWhenEmpty={!!term} />
               </div>
-              <h3 className="mt-4 text-sm font-semibold">Documents by expiry date</h3>
-              {g.docs.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No documents.</p>
-              ) : (
-                <ul className="mt-2 divide-y divide-border text-sm">
-                  {g.docs.map((d) => (
-                    <li key={d.id} className="flex flex-wrap gap-3 py-1.5">
-                      <span className={d.expired ? "w-32 font-medium text-destructive" : "w-32"}>
-                        {d.expiry_date ? `${d.expired ? "Expired" : "Expires"} ${d.expiry_date}` : "No expiry"}
-                      </span>
-                      <Link to="/documents/$id" params={{ id: d.id }} className="hover:underline">{d.file_name}</Link>
-                      <span className="text-muted-foreground">{d.document_type ?? ""}</span>
-                    </li>
-                  ))}
-                </ul>
+              {(!term || g.docs.length > 0) && (
+                <>
+                  <h3 className="mt-4 text-sm font-semibold">Documents by expiry date</h3>
+                  {g.docs.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">No documents.</p>
+                  ) : (
+                    <ul className="mt-2 divide-y divide-border text-sm">
+                      {g.docs.map((d) => (
+                        <li key={d.id} className="flex flex-wrap gap-3 py-1.5">
+                          <span className={d.expired ? "w-32 font-medium text-destructive" : "w-32"}>
+                            {d.expiry_date ? `${d.expired ? "Expired" : "Expires"} ${d.expiry_date}` : "No expiry"}
+                          </span>
+                          <Link to="/documents/$id" params={{ id: d.id }} className="hover:underline">{d.file_name}</Link>
+                          <span className="text-muted-foreground">{d.document_type ?? ""}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
               )}
             </section>
           ))}
