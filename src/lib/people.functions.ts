@@ -263,7 +263,6 @@ export const criminalRecordFieldsSchema = z
   .object({
     offense: z.string().trim().min(1, "Offense is required").max(300),
     offense_date: optionalText(10),
-    case_number: optionalText(120),
     jurisdiction: optionalText(200),
     status: optionalText(80),
     sentence: optionalText(500),
