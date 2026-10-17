@@ -28,7 +28,7 @@ import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 import { caseStatusBadgeClass } from "@/lib/utils";
 import { listCourts } from "@/lib/courts.functions";
-import { searchCriminalRecords } from "@/lib/record-search";
+import { searchCriminalRecords, searchVehicles } from "@/lib/record-search";
 import { generateProfileSummary } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/_authenticated/people_/$id")({
@@ -105,7 +105,7 @@ function PersonDetailPage() {
 
   const fetchCourts = useServerFn(listCourts);
   const { data: courts } = useSuspenseQuery({ queryKey: ["courts"], queryFn: () => fetchCourts() });
-  const courtNames = [...new Set([...courts.map((c) => c.name), ...records.map((r) => r.jurisdiction ?? "")].filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const courtNames = [...new Set([...courts.map((c) => c.name), ...records.map((r) => r.jurisdiction ?? ""), ...vehicles.map((v) => v.jurisdiction ?? "")].filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const [recordSearchCourt, setRecordSearchCourt] = useState("");
   const [recordSearchQ, setRecordSearchQ] = useState("");
   const [recordSubmitted, setRecordSubmitted] = useState({ court: "", q: "" });
@@ -113,6 +113,13 @@ function PersonDetailPage() {
   const shownRecords = recordSearched
     ? searchCriminalRecords(records, recordSubmitted.court, recordSubmitted.q)
     : records;
+  const [vehicleSearchCourt, setVehicleSearchCourt] = useState("");
+  const [vehicleSearchQ, setVehicleSearchQ] = useState("");
+  const [vehicleSubmitted, setVehicleSubmitted] = useState({ court: "", q: "" });
+  const vehicleSearched = Boolean(vehicleSubmitted.court || vehicleSubmitted.q.trim());
+  const shownVehicles = vehicleSearched
+    ? searchVehicles(vehicles, vehicleSubmitted.court, vehicleSubmitted.q)
+    : vehicles;
   const [recordOpen, setRecordOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState<CriminalRecordRow | null>(null);
   const [vehicleOpen, setVehicleOpen] = useState(false);
@@ -439,12 +446,38 @@ function PersonDetailPage() {
         <h2 className="text-lg font-semibold tracking-tight">Vehicle information</h2>
         <Button onClick={() => { setEditingVehicle(null); setVehicleOpen(true); }}>+ Add vehicle</Button>
       </div>
+      {vehicles.length > 0 && (
+        <RecordSearchControls
+          courts={courtNames}
+          court={vehicleSearchCourt}
+          onCourtChange={(c) => {
+            setVehicleSearchCourt(c);
+            setVehicleSearchQ("");
+            setVehicleSubmitted({ court: c, q: "" });
+          }}
+          query={vehicleSearchQ}
+          onQueryChange={setVehicleSearchQ}
+          onSubmit={() => setVehicleSubmitted({ court: vehicleSearchCourt, q: vehicleSearchQ })}
+          queryLabel="Case number or plate"
+          queryPlaceholder="Search case number or plate…"
+          idPrefix="vehicle"
+        />
+      )}
+      {vehicleSearched && (
+        <p role="status" className="mt-3 text-sm text-muted-foreground">
+          {shownVehicles.length > 0
+            ? `${shownVehicles.length} of ${vehicles.length} vehicle${vehicles.length === 1 ? "" : "s"} shown for “${vehicleSubmitted.q.trim() || vehicleSubmitted.court}”.`
+            : `No vehicles found for “${vehicleSubmitted.q.trim() || vehicleSubmitted.court}”.`}
+        </p>
+      )}
       <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
-        {vehicles.length === 0 ? (
-          <p className="p-8 text-center text-sm text-muted-foreground">No vehicles added.</p>
+        {shownVehicles.length === 0 ? (
+          <p className="p-8 text-center text-sm text-muted-foreground">
+            {vehicleSearched ? "No vehicles match this search." : "No vehicles added."}
+          </p>
         ) : (
           <ul className="divide-y divide-border">
-            {vehicles.map((v) => (
+            {shownVehicles.map((v) => (
               <li key={v.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1 text-sm">
                   <p className="font-semibold">
@@ -457,8 +490,10 @@ function PersonDetailPage() {
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {[
+                      v.case_number && `Case ${v.case_number}`,
                       v.plate_number && `Plate ${v.plate_number}`,
                       v.insurance && `Insurance: ${v.insurance}`,
+                      v.jurisdiction,
                     ]
                       .filter(Boolean)
                       .join(" · ")}
