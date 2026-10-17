@@ -1,16 +1,11 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
-import { toast } from "sonner";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { getCourtDashboard, type CourtDashCase } from "@/lib/cases.functions";
-import { addCourt, deleteCourt, listCourts } from "@/lib/courts.functions";
 import { AppHeader } from "@/components/app-header";
-import { Button } from "@/components/ui-bits";
 import { Input } from "@/components/ui/input";
 
 const dashQuery = () => queryOptions({ queryKey: ["court-dashboard"], queryFn: () => getCourtDashboard() });
-const courtsQuery = () => queryOptions({ queryKey: ["courts"], queryFn: () => listCourts() });
 
 export const Route = createFileRoute("/_authenticated/court-dashboard")({
   head: () => ({
@@ -23,11 +18,7 @@ export const Route = createFileRoute("/_authenticated/court-dashboard")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context }) =>
-    Promise.all([
-      context.queryClient.ensureQueryData(dashQuery()),
-      context.queryClient.ensureQueryData(courtsQuery()),
-    ]),
+  loader: ({ context }) => context.queryClient.ensureQueryData(dashQuery()),
   errorComponent: ({ error }) => <div role="alert" className="p-8">{error instanceof Error ? error.message : String(error)}</div>,
   notFoundComponent: () => <div className="p-8">Not found.</div>,
   component: CourtDashboardPage,
@@ -77,7 +68,7 @@ function CourtDashboardPage() {
       <AppHeader />
       <main className="page-shell py-8">
         <h1 className="text-2xl font-bold tracking-tight">Courts dashboard</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Manage your court list and see each court's cases and document expiry dates.</p>
+        <p className="mt-1 text-sm text-muted-foreground">See each court's cases and document expiry dates.</p>
         <div className="mt-4">
           <Input
             type="search"
@@ -118,93 +109,7 @@ function CourtDashboardPage() {
             </section>
           ))}
         </div>
-        <CourtList />
       </main>
     </div>
-  );
-}
-
-function CourtList() {
-  const { data: courts } = useSuspenseQuery(courtsQuery());
-  const qc = useQueryClient();
-  const add = useServerFn(addCourt);
-  const del = useServerFn(deleteCourt);
-  const [form, setForm] = useState({ name: "", jurisdiction: "", case_prefix: "" });
-  const [busy, setBusy] = useState(false);
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    try {
-      await add({ data: form });
-      setForm({ name: "", jurisdiction: "", case_prefix: "" });
-      await qc.invalidateQueries({ queryKey: ["courts"] });
-      await qc.invalidateQueries({ queryKey: ["court-dashboard"] });
-      toast.success("Court added");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not add court");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <section className="mt-10">
-      <h2 className="text-lg font-semibold">Court list</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Keep a list of courts with their jurisdictions and case number prefixes for reference.
-      </p>
-      <form onSubmit={submit} className="mt-4 grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-4 sm:items-end">
-        <div>
-          <label className="field-label" htmlFor="ct-name">Court name</label>
-          <input id="ct-name" required className="field-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-        </div>
-        <div>
-          <label className="field-label" htmlFor="ct-jur">Jurisdiction</label>
-          <input id="ct-jur" required className="field-input" value={form.jurisdiction} onChange={(e) => setForm({ ...form, jurisdiction: e.target.value })} />
-        </div>
-        <div>
-          <label className="field-label" htmlFor="ct-prefix">Case number prefix</label>
-          <input id="ct-prefix" required placeholder="e.g. MOG-" className="field-input" value={form.case_prefix} onChange={(e) => setForm({ ...form, case_prefix: e.target.value })} />
-        </div>
-        <Button type="submit" disabled={busy}>{busy ? "Adding…" : "Add court"}</Button>
-      </form>
-      <div className="mt-6 overflow-x-auto rounded-xl border border-border bg-card">
-        {courts.length === 0 ? (
-          <p className="p-8 text-center text-sm text-muted-foreground">No courts yet. Add one above.</p>
-        ) : (
-          <table className="w-full text-sm">
-            <thead className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Court</th>
-                <th className="px-4 py-3 font-semibold">Jurisdiction</th>
-                <th className="px-4 py-3 font-semibold">Case prefix</th>
-                <th className="px-4 py-3" />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {courts.map((c) => (
-                <tr key={c.id}>
-                  <td className="px-4 py-3 font-medium">{c.name}</td>
-                  <td className="px-4 py-3">{c.jurisdiction}</td>
-                  <td className="px-4 py-3 font-mono text-xs">{c.case_prefix}</td>
-                  <td className="px-4 py-3 text-right">
-                    <Button
-                      variant="outline"
-                      onClick={async () => {
-                        await del({ data: { id: c.id } });
-                        await qc.invalidateQueries({ queryKey: ["courts"] });
-                      }}
-                    >
-                      Remove
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-    </section>
   );
 }
