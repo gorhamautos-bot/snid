@@ -95,6 +95,7 @@ export type Database = {
           created_by: string | null
           id: string
           jurisdiction: string | null
+          legacy_case_number: string | null
           notes: string | null
           offense: string
           offense_date: string | null
@@ -110,6 +111,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           jurisdiction?: string | null
+          legacy_case_number?: string | null
           notes?: string | null
           offense: string
           offense_date?: string | null
@@ -125,6 +127,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           jurisdiction?: string | null
+          legacy_case_number?: string | null
           notes?: string | null
           offense?: string
           offense_date?: string | null
