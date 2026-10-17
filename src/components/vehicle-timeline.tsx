@@ -18,7 +18,7 @@ export function VehicleTimeline({ personId, caseId, history }: Props) {
     <section className="mt-10" aria-labelledby="vehicle-timeline-heading">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="vehicle-timeline-heading" className="text-lg font-semibold">Vehicle timeline</h2>
-        <Link to="/people/$id" params={{ id: personId }} hash="vehicles" className="text-sm font-medium text-primary hover:underline">{data.person.full_name} · View profile</Link>
+        <Link to="/people/$id" params={{ id: personId }} className="text-sm font-medium text-primary hover:underline">{data.person.full_name} · View profile</Link>
       </div>
       {entries.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No vehicles recorded for this person.</p> : (
         <ol className="relative mt-4 space-y-6 border-l border-border pl-6">
