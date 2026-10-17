@@ -16,7 +16,7 @@ export const getCase = createServerFn({ method: "GET" })
       .maybeSingle();
     if (error) throw error;
     if (!record) throw new Response("Not found", { status: 404 });
-    const [{ data: history, error: he }, { data: docs, error: de }, { data: personDocs, error: pe }] =
+    const [{ data: history, error: he }, { data: docs, error: de }, { data: personDocs, error: pe }, { data: personRecords, error: pre }] =
       await Promise.all([
         sb
           .from("case_status_history")
@@ -30,12 +30,19 @@ export const getCase = createServerFn({ method: "GET" })
           .select("id, file_name, document_type")
           .eq("person_id", record.person_id)
           .is("criminal_record_id", null),
+        sb
+          .from("criminal_records")
+          .select("id, person_id, offense, offense_date, case_number, jurisdiction, status, sentence")
+          .eq("person_id", record.person_id)
+          .order("offense_date", { ascending: false, nullsFirst: false })
+          .order("created_at", { ascending: false }),
       ]);
     if (he) throw he;
     if (de) throw de;
     if (pe) throw pe;
+    if (pre) throw pre;
     const person = record.people as { id: string; full_name: string } | null;
-    return { record, person, history: history ?? [], documents: docs ?? [], unlinkedDocuments: personDocs ?? [] };
+    return { record, person, history: history ?? [], documents: docs ?? [], unlinkedDocuments: personDocs ?? [], personRecords: personRecords ?? [] };
   });
 
 export const updateCaseStatus = createServerFn({ method: "POST" })
