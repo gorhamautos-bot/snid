@@ -28,7 +28,9 @@ import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 import { caseStatusBadgeClass } from "@/lib/utils";
 import { listCourts } from "@/lib/courts.functions";
-import { searchCriminalRecords, searchVehicles } from "@/lib/record-search";
+import { listRecordChanges } from "@/lib/record-access.functions";
+import { searchCriminalRecords, searchVehicles, type VehicleOwnership } from "@/lib/record-search";
+import { collectDeletedVehicles } from "@/lib/vehicle-timeline";
 import { generateProfileSummary } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/_authenticated/people_/$id")({
