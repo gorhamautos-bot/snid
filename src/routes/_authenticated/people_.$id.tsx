@@ -466,18 +466,25 @@ function PersonDetailPage() {
         <h2 className="text-lg font-semibold tracking-tight">Vehicle information</h2>
         <Button onClick={() => { setEditingVehicle(null); setVehicleOpen(true); }}>+ Add vehicle</Button>
       </div>
-      {vehicles.length > 0 && (
+      {allVehicles.length > 0 && (
         <RecordSearchControls
           courts={courtNames}
           court={vehicleSearchCourt}
           onCourtChange={(c) => {
             setVehicleSearchCourt(c);
             setVehicleSearchQ("");
-            setVehicleSubmitted({ court: c, q: "" });
+            setVehicleOwnership("");
+            setVehicleSubmitted({ court: c, q: "", ownership: "" });
           }}
           query={vehicleSearchQ}
           onQueryChange={setVehicleSearchQ}
-          onSubmit={() => setVehicleSubmitted({ court: vehicleSearchCourt, q: vehicleSearchQ })}
+          ownership={vehicleOwnership}
+          onOwnershipChange={(o) => {
+            setVehicleOwnership(o);
+            setVehicleSearchQ("");
+            setVehicleSubmitted({ court: "", q: "", ownership: o });
+          }}
+          onSubmit={() => setVehicleSubmitted({ court: vehicleSearchCourt, q: vehicleSearchQ, ownership: vehicleOwnership })}
           queryLabel="Case number or plate"
           queryPlaceholder="Search case number or plate…"
           idPrefix="vehicle"
@@ -486,8 +493,8 @@ function PersonDetailPage() {
       {vehicleSearched && (
         <p role="status" className="mt-3 text-sm text-muted-foreground">
           {shownVehicles.length > 0
-            ? `${shownVehicles.length} of ${vehicles.length} vehicle${vehicles.length === 1 ? "" : "s"} shown for “${vehicleSubmitted.q.trim() || vehicleSubmitted.court}”.`
-            : `No vehicles found for “${vehicleSubmitted.q.trim() || vehicleSubmitted.court}”.`}
+            ? `${shownVehicles.length} of ${allVehicles.length} vehicle${allVehicles.length === 1 ? "" : "s"} shown for “${vehicleSubmitted.q.trim() || vehicleSubmitted.court || (vehicleSubmitted.ownership === "current" ? "Current Vehicle" : "Previous Vehicle")}”.`
+            : `No vehicles found for “${vehicleSubmitted.q.trim() || vehicleSubmitted.court || (vehicleSubmitted.ownership === "current" ? "Current Vehicle" : "Previous Vehicle")}”.`}
         </p>
       )}
       <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
