@@ -5,6 +5,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
+import type { VehicleOwnership } from "@/lib/record-search";
+
+const ownershipLabels: Record<Exclude<VehicleOwnership, "">, string> = {
+  current: "Current Vehicle",
+  previous: "Previous Vehicle",
+};
 
 type Props = {
   courts: string[];
@@ -17,11 +23,24 @@ type Props = {
   queryLabel?: string;
   queryPlaceholder?: string;
   idPrefix?: string;
+  /** When set, adds Current/Previous Vehicle choices to the court dropdown. */
+  ownership?: VehicleOwnership;
+  onOwnershipChange?: (ownership: VehicleOwnership) => void;
 };
 
 /** Court-name picker plus person-name / case-number search, matching the Courts dashboard. */
-export function RecordSearchControls({ courts, court, onCourtChange, query, onQueryChange, onSubmit, queryLabel = "Case number or offense", queryPlaceholder = "Search case number or offense…", idPrefix = "record" }: Props) {
+export function RecordSearchControls({ courts, court, onCourtChange, query, onQueryChange, onSubmit, queryLabel = "Case number or offense", queryPlaceholder = "Search case number or offense…", idPrefix = "record", ownership = "", onOwnershipChange }: Props) {
   const [selectorOpen, setSelectorOpen] = useState(false);
+  const pickCourt = (name: string) => {
+    onOwnershipChange?.("");
+    onCourtChange(name);
+    setSelectorOpen(false);
+  };
+  const pickOwnership = (value: Exclude<VehicleOwnership, "">) => {
+    onCourtChange("");
+    onOwnershipChange?.(value);
+    setSelectorOpen(false);
+  };
   return (
     <div className="mt-4 grid max-w-3xl gap-4 sm:grid-cols-2">
       <div className="min-w-0 space-y-2">
@@ -36,7 +55,7 @@ export function RecordSearchControls({ courts, court, onCourtChange, query, onQu
               aria-label="Court Names"
               className="w-full justify-between"
             >
-              <span className="truncate">{court || "All courts"}</span>
+              <span className="truncate">{court || (ownership ? ownershipLabels[ownership] : "") || "All courts"}</span>
               <ChevronsUpDown className="ml-2 size-4 shrink-0 text-muted-foreground" />
             </Button>
           </PopoverTrigger>
@@ -48,22 +67,26 @@ export function RecordSearchControls({ courts, court, onCourtChange, query, onQu
                 <CommandGroup>
                   <CommandItem
                     value="All courts"
-                    onSelect={() => {
-                      onCourtChange("");
-                      setSelectorOpen(false);
-                    }}
+                    onSelect={() => pickCourt("")}
                   >
-                    <Check className={!court ? "size-4" : "size-4 invisible"} />
+                    <Check className={!court && !ownership ? "size-4" : "size-4 invisible"} />
                     All courts
                   </CommandItem>
+                  {onOwnershipChange && (["current", "previous"] as const).map((value) => (
+                    <CommandItem
+                      key={value}
+                      value={ownershipLabels[value]}
+                      onSelect={() => pickOwnership(value)}
+                    >
+                      <Check className={ownership === value ? "size-4" : "size-4 invisible"} />
+                      {ownershipLabels[value]}
+                    </CommandItem>
+                  ))}
                   {courts.map((name) => (
                     <CommandItem
                       key={name}
                       value={name}
-                      onSelect={() => {
-                        onCourtChange(name);
-                        setSelectorOpen(false);
-                      }}
+                      onSelect={() => pickCourt(name)}
                     >
                       <Check className={court === name ? "size-4" : "size-4 invisible"} />
                       {name}
@@ -91,7 +114,7 @@ export function RecordSearchControls({ courts, court, onCourtChange, query, onQu
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder={queryPlaceholder}
           />
-          <Button type="submit" disabled={!court && !query.trim()}>
+          <Button type="submit" disabled={!court && !ownership && !query.trim()}>
             Search
           </Button>
         </form>

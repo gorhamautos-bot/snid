@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildVehicleTimeline } from "./vehicle-timeline";
+import { buildVehicleTimeline, collectDeletedVehicles } from "./vehicle-timeline";
 
 const vehicle = { id: "v1", person_id: "p1", make: "Toyota", model: "Corolla", plate_number: "DEH231", jurisdiction: "Banadir", case_number: "2025-03-2213", created_at: "2025-03-01T10:00:00Z" };
 const record = { id: "c1", case_number: "2025-03-2213", jurisdiction: "Banadir", status: "OPEN" };
@@ -54,5 +54,22 @@ describe("vehicle change history", () => {
     const update = { ...audit, id: "a2", action: "UPDATE", changed_at: "2025-03-04T11:00:00Z", before_values: vehicle, after_values: unlinked };
     const entries = buildVehicleTimeline("p1", [unlinked], [record], "c1", history, [audit, update]);
     expect(entries.find((entry) => entry.key === "v1-h1")).toMatchObject({ status: "PENDING", caseNumber: "2025-03-2213" });
+  });
+});
+
+describe("collectDeletedVehicles (Previous Vehicle)", () => {
+  const deletion = { ...audit, id: "a2", action: "DELETE", changed_at: "2025-03-04T11:00:00Z", before_values: vehicle, after_values: null };
+  it("reconstructs deleted vehicles with their original information", () => {
+    expect(collectDeletedVehicles("p1", [], [audit, deletion])).toMatchObject([{ ...vehicle, year: null, color: null, insurance: null }]);
+  });
+  it("excludes vehicles that are still saved", () => {
+    expect(collectDeletedVehicles("p1", [vehicle], [audit, deletion])).toEqual([]);
+  });
+  it("ignores vehicles whose last event was an update, not a delete", () => {
+    const update = { ...audit, id: "a2", action: "UPDATE", changed_at: "2025-03-04T11:00:00Z", before_values: vehicle, after_values: { ...vehicle, color: "Red" } };
+    expect(collectDeletedVehicles("p1", [], [audit, update])).toEqual([]);
+  });
+  it("never includes another person's deleted vehicles", () => {
+    expect(collectDeletedVehicles("p2", [], [audit, deletion])).toEqual([]);
   });
 });

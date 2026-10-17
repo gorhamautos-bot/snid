@@ -28,7 +28,9 @@ import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 import { caseStatusBadgeClass } from "@/lib/utils";
 import { listCourts } from "@/lib/courts.functions";
-import { searchCriminalRecords, searchVehicles } from "@/lib/record-search";
+import { listRecordChanges } from "@/lib/record-access.functions";
+import { searchCriminalRecords, searchVehicles, type VehicleOwnership } from "@/lib/record-search";
+import { collectDeletedVehicles } from "@/lib/vehicle-timeline";
 import { generateProfileSummary } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/_authenticated/people_/$id")({
@@ -103,9 +105,21 @@ function PersonDetailPage() {
   const records = data.records as CriminalRecordRow[];
   const vehicles = data.vehicles as VehicleRow[];
 
+  const fetchChanges = useServerFn(listRecordChanges);
+  const { data: vehicleChanges } = useSuspenseQuery({
+    queryKey: ["record-changes", id, undefined],
+    queryFn: () => fetchChanges({ data: { personId: id } }),
+  });
+  // Saved vehicles plus previous (deleted) ones reconstructed from audit history.
+  const deletedVehicles = collectDeletedVehicles(id, vehicles, vehicleChanges ?? []);
+  const allVehicles: (VehicleRow & { deleted: boolean })[] = [
+    ...vehicles.map((v) => ({ ...v, deleted: false as const })),
+    ...deletedVehicles.map((v) => ({ ...v, deleted: true as const })),
+  ];
+
   const fetchCourts = useServerFn(listCourts);
   const { data: courts } = useSuspenseQuery({ queryKey: ["courts"], queryFn: () => fetchCourts() });
-  const courtNames = [...new Set([...courts.map((c) => c.name), ...records.map((r) => r.jurisdiction ?? ""), ...vehicles.map((v) => v.jurisdiction ?? "")].filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const courtNames = [...new Set([...courts.map((c) => c.name), ...records.map((r) => r.jurisdiction ?? ""), ...vehicles.map((v) => v.jurisdiction ?? ""), ...deletedVehicles.map((v) => v.jurisdiction ?? "")].filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const [recordSearchCourt, setRecordSearchCourt] = useState("");
   const [recordSearchQ, setRecordSearchQ] = useState("");
   const [recordSubmitted, setRecordSubmitted] = useState({ court: "", q: "" });
@@ -115,11 +129,12 @@ function PersonDetailPage() {
     : records;
   const [vehicleSearchCourt, setVehicleSearchCourt] = useState("");
   const [vehicleSearchQ, setVehicleSearchQ] = useState("");
-  const [vehicleSubmitted, setVehicleSubmitted] = useState({ court: "", q: "" });
-  const vehicleSearched = Boolean(vehicleSubmitted.court || vehicleSubmitted.q.trim());
-  const shownVehicles = vehicleSearched
-    ? searchVehicles(vehicles, vehicleSubmitted.court, vehicleSubmitted.q)
-    : vehicles;
+  const [vehicleOwnership, setVehicleOwnership] = useState<VehicleOwnership>("");
+  const [vehicleSubmitted, setVehicleSubmitted] = useState({ court: "", q: "", ownership: "" as VehicleOwnership });
+  const vehicleSearched = Boolean(vehicleSubmitted.court || vehicleSubmitted.ownership || vehicleSubmitted.q.trim());
+  const shownVehicles: (VehicleRow & { deleted: boolean })[] = vehicleSearched
+    ? searchVehicles(allVehicles, vehicleSubmitted.court, vehicleSubmitted.q, vehicleSubmitted.ownership)
+    : allVehicles.filter((v) => !v.deleted);
   const [recordOpen, setRecordOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState<CriminalRecordRow | null>(null);
   const [vehicleOpen, setVehicleOpen] = useState(false);
@@ -451,18 +466,25 @@ function PersonDetailPage() {
         <h2 className="text-lg font-semibold tracking-tight">Vehicle information</h2>
         <Button onClick={() => { setEditingVehicle(null); setVehicleOpen(true); }}>+ Add vehicle</Button>
       </div>
-      {vehicles.length > 0 && (
+      {allVehicles.length > 0 && (
         <RecordSearchControls
           courts={courtNames}
           court={vehicleSearchCourt}
           onCourtChange={(c) => {
             setVehicleSearchCourt(c);
             setVehicleSearchQ("");
-            setVehicleSubmitted({ court: c, q: "" });
+            setVehicleOwnership("");
+            setVehicleSubmitted({ court: c, q: "", ownership: "" });
           }}
           query={vehicleSearchQ}
           onQueryChange={setVehicleSearchQ}
-          onSubmit={() => setVehicleSubmitted({ court: vehicleSearchCourt, q: vehicleSearchQ })}
+          ownership={vehicleOwnership}
+          onOwnershipChange={(o) => {
+            setVehicleOwnership(o);
+            setVehicleSearchQ("");
+            setVehicleSubmitted({ court: "", q: "", ownership: o });
+          }}
+          onSubmit={() => setVehicleSubmitted({ court: vehicleSearchCourt, q: vehicleSearchQ, ownership: vehicleOwnership })}
           queryLabel="Case number or plate"
           queryPlaceholder="Search case number or plate…"
           idPrefix="vehicle"
@@ -471,8 +493,8 @@ function PersonDetailPage() {
       {vehicleSearched && (
         <p role="status" className="mt-3 text-sm text-muted-foreground">
           {shownVehicles.length > 0
-            ? `${shownVehicles.length} of ${vehicles.length} vehicle${vehicles.length === 1 ? "" : "s"} shown for “${vehicleSubmitted.q.trim() || vehicleSubmitted.court}”.`
-            : `No vehicles found for “${vehicleSubmitted.q.trim() || vehicleSubmitted.court}”.`}
+            ? `${shownVehicles.length} of ${allVehicles.length} vehicle${allVehicles.length === 1 ? "" : "s"} shown for “${vehicleSubmitted.q.trim() || vehicleSubmitted.court || (vehicleSubmitted.ownership === "current" ? "Current Vehicle" : "Previous Vehicle")}”.`
+            : `No vehicles found for “${vehicleSubmitted.q.trim() || vehicleSubmitted.court || (vehicleSubmitted.ownership === "current" ? "Current Vehicle" : "Previous Vehicle")}”.`}
         </p>
       )}
       <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
@@ -492,6 +514,11 @@ function PersonDetailPage() {
                         {v.color}
                       </span>
                     ) : null}
+                    {v.deleted ? (
+                      <span className="ml-2 rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                        Previous vehicle
+                      </span>
+                    ) : null}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {[
@@ -504,8 +531,12 @@ function PersonDetailPage() {
                       .join(" · ")}
                   </p>
                 </div>
-                <Button variant="outline" onClick={() => { setEditingVehicle(v); setVehicleOpen(true); }}>Edit</Button>
-                {canDelete && <Button variant="destructive" onClick={() => handleDeleteVehicle(v)}>Remove</Button>}
+                {!v.deleted && (
+                  <>
+                    <Button variant="outline" onClick={() => { setEditingVehicle(v); setVehicleOpen(true); }}>Edit</Button>
+                    {canDelete && <Button variant="destructive" onClick={() => handleDeleteVehicle(v)}>Remove</Button>}
+                  </>
+                )}
               </li>
             ))}
           </ul>

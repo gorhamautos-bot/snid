@@ -38,8 +38,24 @@ describe("criminal record search", () => {
 const vehicles = [
   { id: "v1", jurisdiction: "Banadir", case_number: "2026-03-0006", plate_number: "SN-101", make: "Toyota", model: "Hilux" },
   { id: "v2", jurisdiction: "Karaan", case_number: "2015-10-0003", plate_number: "SN-202", make: "Ford", model: "Ranger" },
-  { id: "v3", jurisdiction: null, case_number: null, plate_number: "SN-303", make: "Nissan", model: "Patrol" },
+  { id: "v3", jurisdiction: null, case_number: null, plate_number: "SN-303", make: "Nissan", model: "Patrol", deleted: true },
 ];
+
+describe("vehicle ownership filter (Current / Previous Vehicle)", () => {
+  it("Current Vehicle keeps only vehicles the person still has", () => {
+    expect(searchVehicles(vehicles, "", "", "current").map((v) => v.id)).toEqual(["v1", "v2"]);
+  });
+  it("Previous Vehicle keeps only deleted vehicles reconstructed from history", () => {
+    expect(searchVehicles(vehicles, "", "", "previous").map((v) => v.id)).toEqual(["v3"]);
+  });
+  it("ownership combines with court and search term", () => {
+    expect(searchVehicles(vehicles, "Karaan", "", "current").map((v) => v.id)).toEqual(["v2"]);
+    expect(searchVehicles(vehicles, "", "hilux", "previous")).toEqual([]);
+  });
+  it("ownership alone is enough to search", () => {
+    expect(searchVehicles(vehicles, "", " ", "previous")).toHaveLength(1);
+  });
+});
 
 describe("vehicle search", () => {
   it("returns all vehicles when nothing is entered", () => {
