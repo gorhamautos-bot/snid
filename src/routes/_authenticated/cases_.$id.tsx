@@ -211,35 +211,51 @@ function CasePage() {
               </p>
             ) : (
               <ul className="divide-y divide-border">
-                {shownRecords.map((r) => (
-                  <li
-                    key={r.id}
-                    className={`flex flex-wrap items-center gap-3 px-4 py-3 text-sm ${r.id === id ? "border-l-2 border-primary bg-secondary/40" : ""}`}
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold">
-                        {r.offense}
-                        {r.status ? <span className={`ml-2 ${caseStatusBadgeClass(r.status)}`}>{r.status}</span> : null}
-                        {r.id === id && (
-                          <span className="ml-2 rounded-md bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
-                            This case
-                          </span>
-                        )}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {[r.offense_date, r.case_number && `Case ${r.case_number}`, r.jurisdiction]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                      {r.sentence && <p className="mt-1 text-xs">Sentence Date (Jail Time): {r.sentence}</p>}
-                    </div>
-                    {r.id !== id && (
-                      <Link to="/cases/$id" params={{ id: r.id }} className="font-medium text-primary hover:underline">
-                        Open case
-                      </Link>
-                    )}
-                  </li>
-                ))}
+                {shownRecords.map((r) => {
+                  const isCurrent = r.id === id;
+                  const row = (
+                    <>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold">
+                          {r.offense}
+                          {r.status ? <span className={`ml-2 ${caseStatusBadgeClass(r.status)}`}>{r.status}</span> : null}
+                          {isCurrent && (
+                            <span className="ml-2 rounded-md bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
+                              This case
+                            </span>
+                          )}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {[r.offense_date, r.case_number && `Case ${r.case_number}`, r.jurisdiction]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </p>
+                        {r.sentence && <p className="mt-1 text-xs">Sentence Date (Jail Time): {r.sentence}</p>}
+                      </div>
+                      {!isCurrent && (
+                        <span className="font-medium text-primary">Open case →</span>
+                      )}
+                    </>
+                  );
+                  return (
+                    <li
+                      key={r.id}
+                      className={`overflow-hidden ${isCurrent ? "border-l-2 border-primary bg-secondary/40" : ""}`}
+                    >
+                      {isCurrent ? (
+                        <div className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">{row}</div>
+                      ) : (
+                        <Link
+                          to="/cases/$id"
+                          params={{ id: r.id }}
+                          className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm transition-colors hover:bg-secondary/40"
+                        >
+                          {row}
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>
