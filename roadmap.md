@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Show each person's vehicles chronologically on the case page with linked case status, court, case number and profile link; verify saved data and profile navigation.
+- [x] Show each person's vehicles chronologically on the case page with linked case status, court, case number and profile link; saved vehicle display and profile navigation verified, five timeline tests passed.
 
 - [x] Assign all existing and new cases unique YYYY-MM-#### numbers; database assertions passed, creation/reload/edit display verified, original numbers retained and temporary case removed
 
