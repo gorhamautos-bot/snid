@@ -41,7 +41,7 @@ export function VehicleTimeline({ personId, caseId, history }: Props) {
           <Link to="/people/$id" params={{ id: personId }} className="text-sm font-medium text-primary hover:underline">{data.person.full_name} · View profile</Link>
         </div>
       </div>
-      {entries.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No vehicles recorded for this person.</p> : (
+      {entries.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">{ownership === "current" ? "No current vehicles for this person." : ownership === "previous" ? "No previous vehicles for this person." : "No vehicles recorded for this person."}</p> : (
         <ol className="relative mt-4 space-y-6 border-l border-border pl-6">
           {entries.map((entry) => (
             <li key={entry.key} className="relative">

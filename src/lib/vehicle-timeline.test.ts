@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildVehicleTimeline } from "./vehicle-timeline";
+import { buildVehicleTimeline, collectDeletedVehicles } from "./vehicle-timeline";
 
 const vehicle = { id: "v1", person_id: "p1", make: "Toyota", model: "Corolla", plate_number: "DEH231", jurisdiction: "Banadir", case_number: "2025-03-2213", created_at: "2025-03-01T10:00:00Z" };
 const record = { id: "c1", case_number: "2025-03-2213", jurisdiction: "Banadir", status: "OPEN" };
