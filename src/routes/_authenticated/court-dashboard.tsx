@@ -60,7 +60,7 @@ function CourtDashboardPage() {
                     <CommandEmpty>No courts found.</CommandEmpty>
                     <CommandGroup>
                       {courts.map((name) => (
-                        <CommandItem key={name} value={name} onSelect={() => { setCourt(name); setQ(""); setSelectorOpen(false); }}>
+                        <CommandItem key={name} value={name} onSelect={() => { setCourt(name); setQ(""); setSubmittedQ(""); setSelectorOpen(false); }}>
                           <Check className={court === name ? "size-4" : "size-4 invisible"} />
                           {name}
                         </CommandItem>
@@ -99,7 +99,7 @@ function CourtDashboardPage() {
           <p role="status" className="text-sm text-muted-foreground">
             {results.length > 0
               ? `${results.length} result${results.length === 1 ? "" : "s"} found for “${submittedQ.trim()}”.`
-              : `No results found for “${q.trim()}”.`}
+              : `No results found for “${submittedQ.trim()}”.`}
           </p>
           <ul className="mt-3 divide-y divide-border">
             {results.map((record) => (
