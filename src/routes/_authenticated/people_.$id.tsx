@@ -105,9 +105,21 @@ function PersonDetailPage() {
   const records = data.records as CriminalRecordRow[];
   const vehicles = data.vehicles as VehicleRow[];
 
+  const fetchChanges = useServerFn(listRecordChanges);
+  const { data: vehicleChanges } = useSuspenseQuery({
+    queryKey: ["record-changes", id, undefined],
+    queryFn: () => fetchChanges({ data: { personId: id } }),
+  });
+  // Saved vehicles plus previous (deleted) ones reconstructed from audit history.
+  const deletedVehicles = collectDeletedVehicles(id, vehicles, vehicleChanges ?? []);
+  const allVehicles: (VehicleRow & { deleted: boolean })[] = [
+    ...vehicles.map((v) => ({ ...v, deleted: false as const })),
+    ...deletedVehicles.map((v) => ({ ...v, deleted: true as const })),
+  ];
+
   const fetchCourts = useServerFn(listCourts);
   const { data: courts } = useSuspenseQuery({ queryKey: ["courts"], queryFn: () => fetchCourts() });
-  const courtNames = [...new Set([...courts.map((c) => c.name), ...records.map((r) => r.jurisdiction ?? ""), ...vehicles.map((v) => v.jurisdiction ?? "")].filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const courtNames = [...new Set([...courts.map((c) => c.name), ...records.map((r) => r.jurisdiction ?? ""), ...vehicles.map((v) => v.jurisdiction ?? ""), ...deletedVehicles.map((v) => v.jurisdiction ?? "")].filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const [recordSearchCourt, setRecordSearchCourt] = useState("");
   const [recordSearchQ, setRecordSearchQ] = useState("");
   const [recordSubmitted, setRecordSubmitted] = useState({ court: "", q: "" });
@@ -117,10 +129,11 @@ function PersonDetailPage() {
     : records;
   const [vehicleSearchCourt, setVehicleSearchCourt] = useState("");
   const [vehicleSearchQ, setVehicleSearchQ] = useState("");
-  const [vehicleSubmitted, setVehicleSubmitted] = useState({ court: "", q: "" });
-  const vehicleSearched = Boolean(vehicleSubmitted.court || vehicleSubmitted.q.trim());
+  const [vehicleOwnership, setVehicleOwnership] = useState<VehicleOwnership>("");
+  const [vehicleSubmitted, setVehicleSubmitted] = useState({ court: "", q: "", ownership: "" as VehicleOwnership });
+  const vehicleSearched = Boolean(vehicleSubmitted.court || vehicleSubmitted.ownership || vehicleSubmitted.q.trim());
   const shownVehicles = vehicleSearched
-    ? searchVehicles(vehicles, vehicleSubmitted.court, vehicleSubmitted.q)
+    ? searchVehicles(allVehicles, vehicleSubmitted.court, vehicleSubmitted.q, vehicleSubmitted.ownership)
     : vehicles;
   const [recordOpen, setRecordOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState<CriminalRecordRow | null>(null);
