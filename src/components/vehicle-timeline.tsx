@@ -19,12 +19,27 @@ export function VehicleTimeline({ personId, caseId, history }: Props) {
   const fetchChanges = useServerFn(listRecordChanges);
   const { data } = useSuspenseQuery({ queryKey: ["person", personId], queryFn: () => fetchPerson({ data: { id: personId } }) });
   const { data: changes } = useSuspenseQuery({ queryKey: ["record-changes", personId, undefined], queryFn: () => fetchChanges({ data: { personId } }) });
-  const entries = buildVehicleTimeline(personId, data.vehicles, data.records, caseId, history, changes);
+  const [ownership, setOwnership] = useState<"" | "current" | "previous">("");
+  const entries = buildVehicleTimeline(personId, data.vehicles, data.records, caseId, history, changes)
+    .filter((entry) => (ownership === "current" ? !entry.deleted : ownership === "previous" ? entry.deleted : true));
   return (
     <section className="mt-10" aria-labelledby="vehicle-timeline-heading">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="vehicle-timeline-heading" className="text-lg font-semibold">Vehicle timeline</h2>
-        <Link to="/people/$id" params={{ id: personId }} className="text-sm font-medium text-primary hover:underline">{data.person.full_name} · View profile</Link>
+        <div className="flex items-center gap-3">
+          <label htmlFor="vehicle-timeline-ownership" className="text-sm text-muted-foreground">Show</label>
+          <select
+            id="vehicle-timeline-ownership"
+            value={ownership}
+            onChange={(e) => setOwnership(e.target.value as "" | "current" | "previous")}
+            className="h-9 rounded-md border border-border bg-card px-3 text-sm"
+          >
+            <option value="">All vehicles</option>
+            <option value="current">Current Vehicle</option>
+            <option value="previous">Previous Vehicle</option>
+          </select>
+          <Link to="/people/$id" params={{ id: personId }} className="text-sm font-medium text-primary hover:underline">{data.person.full_name} · View profile</Link>
+        </div>
       </div>
       {entries.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No vehicles recorded for this person.</p> : (
         <ol className="relative mt-4 space-y-6 border-l border-border pl-6">
