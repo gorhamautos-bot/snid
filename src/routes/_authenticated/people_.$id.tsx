@@ -417,7 +417,11 @@ function PersonDetailPage() {
           <ul className="divide-y divide-border">
             {shownRecords.map((r) => (
               <li key={r.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
-                <div className="min-w-0 flex-1 text-sm">
+                <Link
+                  to="/cases/$id"
+                  params={{ id: r.id }}
+                  className="min-w-0 flex-1 text-sm"
+                >
                   <p className="font-semibold">
                     {r.offense}
                     {r.status ? (
@@ -433,7 +437,8 @@ function PersonDetailPage() {
                   </p>
                   {r.sentence && <p className="mt-1">Sentence Date (Jail Time): {r.sentence}</p>}
                   {r.notes && <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{r.notes}</p>}
-                </div>
+                  <p className="mt-1 font-medium text-primary">Open case →</p>
+                </Link>
                 <Button variant="outline" onClick={() => { setEditingRecord(r); setRecordOpen(true); }}>Edit</Button>
                 {canDelete && <Button variant="destructive" onClick={() => handleDeleteRecord(r)}>Remove</Button>}
               </li>

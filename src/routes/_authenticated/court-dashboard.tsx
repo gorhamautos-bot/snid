@@ -108,12 +108,18 @@ function CourtDashboardPage() {
           </p>
           <ul className="mt-3 divide-y divide-border">
             {results.map((record) => (
-              <li key={record.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
-                <div className="min-w-0">
-                  <Link to="/cases/$id" params={{ id: record.id }} className="font-medium text-primary hover:underline break-words">{record.case_number || record.offense}</Link>
-                  <p className="text-sm text-muted-foreground break-words">{record.person_name} · {record.court}</p>
-                </div>
-                <span className={`badge-status-${record.status} rounded-md px-2 py-1 text-xs font-medium`}>{record.status.toUpperCase()}</span>
+              <li key={record.id} className="overflow-hidden">
+                <Link
+                  to="/cases/$id"
+                  params={{ id: record.id }}
+                  className="flex flex-wrap items-center justify-between gap-3 py-4 transition-colors hover:bg-secondary/40"
+                >
+                  <div className="min-w-0">
+                    <span className="font-medium text-primary break-words">{record.case_number || record.offense}</span>
+                    <p className="text-sm text-muted-foreground break-words">{record.person_name} · {record.court}</p>
+                  </div>
+                  <span className={`badge-status-${record.status} rounded-md px-2 py-1 text-xs font-medium`}>{record.status.toUpperCase()}</span>
+                </Link>
               </li>
             ))}
           </ul>
