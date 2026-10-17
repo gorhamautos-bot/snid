@@ -15,6 +15,27 @@ function vehicleSnapshot(value: Json | null, id: string, personId: string, date:
   return { id, person_id: text("person_id") ?? personId, make: text("make"), model: text("model"), plate_number: text("plate_number"), jurisdiction: text("jurisdiction"), case_number: text("case_number"), created_at: text("created_at") ?? date };
 }
 
+/**
+ * Reconstruct previous (deleted) vehicles from audit history: the last
+ * event per record is a DELETE and the vehicle is no longer saved.
+ */
+export function collectDeletedVehicles(personId: string, vehicles: readonly TimelineVehicle[], changes: readonly VehicleChange[] = []): TimelineVehicle[] {
+  const saved = new Set(vehicles.filter((vehicle) => vehicle.person_id === personId).map((vehicle) => vehicle.id));
+  const lastByRecord = new Map<string, VehicleChange>();
+  for (const change of changes) {
+    if (change.table_name !== "vehicles" || change.person_id !== personId) continue;
+    const previous = lastByRecord.get(change.record_id);
+    if (!previous || previous.changed_at.localeCompare(change.changed_at) <= 0) lastByRecord.set(change.record_id, change);
+  }
+  const deleted: TimelineVehicle[] = [];
+  for (const [recordId, change] of lastByRecord) {
+    if (saved.has(recordId) || change.action !== "DELETE") continue;
+    const snapshot = vehicleSnapshot(change.before_values ?? change.after_values, recordId, personId, change.changed_at);
+    if (snapshot) deleted.push(snapshot);
+  }
+  return deleted.sort((a, b) => a.created_at.localeCompare(b.created_at));
+}
+
 export function buildVehicleTimeline(personId: string, vehicles: readonly TimelineVehicle[], cases: readonly VehicleCase[], caseId: string, history: readonly StatusEvent[], changes: readonly VehicleChange[] = []) {
   const audits = changes.filter((change) => change.table_name === "vehicles" && change.person_id === personId).sort((a, b) => a.changed_at.localeCompare(b.changed_at));
   const allVehicles = new Map(vehicles.filter((vehicle) => vehicle.person_id === personId).map((vehicle) => [vehicle.id, vehicle]));
