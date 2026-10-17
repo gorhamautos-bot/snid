@@ -420,7 +420,7 @@ function PersonDetailPage() {
                 <Link
                   to="/cases/$id"
                   params={{ id: r.id }}
-                  className="min-w-0 flex-1 text-sm hover:underline [&_p:first-child]:group-hover:text-primary"
+                  className="min-w-0 flex-1 text-sm"
                 >
                   <p className="font-semibold">
                     {r.offense}
