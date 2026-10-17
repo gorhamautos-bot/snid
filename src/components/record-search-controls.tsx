@@ -32,13 +32,13 @@ type Props = {
 export function RecordSearchControls({ courts, court, onCourtChange, query, onQueryChange, onSubmit, queryLabel = "Case number or offense", queryPlaceholder = "Search case number or offense…", idPrefix = "record", ownership = "", onOwnershipChange }: Props) {
   const [selectorOpen, setSelectorOpen] = useState(false);
   const pickCourt = (name: string) => {
-    onCourtChange(name);
     onOwnershipChange?.("");
+    onCourtChange(name);
     setSelectorOpen(false);
   };
   const pickOwnership = (value: Exclude<VehicleOwnership, "">) => {
-    onOwnershipChange?.(value);
     onCourtChange("");
+    onOwnershipChange?.(value);
     setSelectorOpen(false);
   };
   return (
