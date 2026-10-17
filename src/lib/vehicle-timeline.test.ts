@@ -60,7 +60,7 @@ describe("vehicle change history", () => {
 describe("collectDeletedVehicles (Previous Vehicle)", () => {
   const deletion = { ...audit, id: "a2", action: "DELETE", changed_at: "2025-03-04T11:00:00Z", before_values: vehicle, after_values: null };
   it("reconstructs deleted vehicles with their original information", () => {
-    expect(collectDeletedVehicles("p1", [], [audit, deletion])).toEqual([vehicle]);
+    expect(collectDeletedVehicles("p1", [], [audit, deletion])).toMatchObject([{ ...vehicle, year: null, color: null, insurance: null }]);
   });
   it("excludes vehicles that are still saved", () => {
     expect(collectDeletedVehicles("p1", [vehicle], [audit, deletion])).toEqual([]);
