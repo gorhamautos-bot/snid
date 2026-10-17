@@ -13,10 +13,14 @@ type Props = {
   query: string;
   onQueryChange: (query: string) => void;
   onSubmit: () => void;
+  /** Overrides for reuse on other sections (e.g. vehicles). */
+  queryLabel?: string;
+  queryPlaceholder?: string;
+  idPrefix?: string;
 };
 
 /** Court-name picker plus person-name / case-number search, matching the Courts dashboard. */
-export function RecordSearchControls({ courts, court, onCourtChange, query, onQueryChange, onSubmit }: Props) {
+export function RecordSearchControls({ courts, court, onCourtChange, query, onQueryChange, onSubmit, queryLabel = "Case number or offense", queryPlaceholder = "Search case number or offense…", idPrefix = "record" }: Props) {
   const [selectorOpen, setSelectorOpen] = useState(false);
   return (
     <div className="mt-4 grid max-w-3xl gap-4 sm:grid-cols-2">
@@ -25,7 +29,7 @@ export function RecordSearchControls({ courts, court, onCourtChange, query, onQu
         <Popover open={selectorOpen} onOpenChange={setSelectorOpen}>
           <PopoverTrigger asChild>
             <Button
-              id="record-court-selector"
+              id={`${idPrefix}-court-selector`}
               variant="outline"
               role="combobox"
               aria-expanded={selectorOpen}
@@ -72,7 +76,7 @@ export function RecordSearchControls({ courts, court, onCourtChange, query, onQu
         </Popover>
       </div>
       <div className="min-w-0 space-y-2">
-        <Label htmlFor="record-case-search">Case number or offense</Label>
+        <Label htmlFor={`${idPrefix}-case-search`}>{queryLabel}</Label>
         <form
           className="flex gap-2"
           onSubmit={(e) => {
@@ -81,11 +85,11 @@ export function RecordSearchControls({ courts, court, onCourtChange, query, onQu
           }}
         >
           <Input
-            id="record-case-search"
+            id={`${idPrefix}-case-search`}
             type="search"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="Search case number or offense…"
+            placeholder={queryPlaceholder}
           />
           <Button type="submit" disabled={!court && !query.trim()}>
             Search

@@ -470,10 +470,12 @@ export type Database = {
       }
       vehicles: {
         Row: {
+          case_number: string | null
           color: string | null
           created_at: string
           id: string
           insurance: string | null
+          jurisdiction: string | null
           make: string | null
           model: string | null
           person_id: string
@@ -481,10 +483,12 @@ export type Database = {
           year: string | null
         }
         Insert: {
+          case_number?: string | null
           color?: string | null
           created_at?: string
           id?: string
           insurance?: string | null
+          jurisdiction?: string | null
           make?: string | null
           model?: string | null
           person_id: string
@@ -492,10 +496,12 @@ export type Database = {
           year?: string | null
         }
         Update: {
+          case_number?: string | null
           color?: string | null
           created_at?: string
           id?: string
           insurance?: string | null
+          jurisdiction?: string | null
           make?: string | null
           model?: string | null
           person_id?: string

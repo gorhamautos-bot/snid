@@ -42,15 +42,15 @@ export function RecordEditForm({ personId, record, open, onClose }: { personId: 
   </Modal>;
 }
 
-const emptyVehicle = { make: "", model: "", year: "", color: "", plate_number: "", insurance: "" };
-const vehicleFields = [["make", "Make"], ["model", "Model"], ["year", "Year"], ["color", "Color"], ["plate_number", "Plate number"], ["insurance", "Insurance"]] as const;
+const emptyVehicle = { make: "", model: "", year: "", color: "", plate_number: "", insurance: "", jurisdiction: "", case_number: "" };
+const vehicleFields = [["make", "Make"], ["model", "Model"], ["year", "Year"], ["color", "Color"], ["plate_number", "Plate number"], ["insurance", "Insurance"], ["jurisdiction", "Court Names"], ["case_number", "Case number"]] as const;
 export function VehicleEditForm({ personId, vehicle, open, onClose }: { personId: string; vehicle?: VehicleRow | null; open: boolean; onClose: () => void }) {
   const qc = useQueryClient();
   const add = useServerFn(addVehicle);
   const update = useServerFn(updateVehicle);
   const [values, setValues] = useState(emptyVehicle);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (open) setValues(vehicle ? { make: vehicle.make ?? "", model: vehicle.model ?? "", year: vehicle.year ?? "", color: vehicle.color ?? "", plate_number: vehicle.plate_number ?? "", insurance: vehicle.insurance ?? "" } : emptyVehicle); }, [open, vehicle]);
+  useEffect(() => { if (open) setValues(vehicle ? { make: vehicle.make ?? "", model: vehicle.model ?? "", year: vehicle.year ?? "", color: vehicle.color ?? "", plate_number: vehicle.plate_number ?? "", insurance: vehicle.insurance ?? "", jurisdiction: vehicle.jurisdiction ?? "", case_number: vehicle.case_number ?? "" } : emptyVehicle); }, [open, vehicle]);
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setBusy(true);
     try {
