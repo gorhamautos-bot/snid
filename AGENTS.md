@@ -13,7 +13,7 @@
 - Enforce saved-record deletion through database restrictions and server-side role checks; shared permission controls hide unavailable actions so direct calls cannot bypass the UI.
 - Capture record changes with database triggers into immutable history, including actor and before/after values, so every write path is audited without relying on the browser.
 - Use shared record and vehicle dialogs for both additions and edits on detail pages so each section writes and refreshes the same saved records.
-- Build case-page vehicle timelines from the person's saved vehicles and matching case statuses in a tested browser-safe helper; never infer a case link for vehicles without a matching saved case number.
+- Build case-page vehicle timelines from saved vehicles, immutable audit snapshots (including deleted vehicles), and matching case statuses in a tested browser-safe helper; never infer a case link without a matching saved case number or present current status as historical status.
 - Assign case numbers atomically in a database trigger using a noncycling global sequence; keep inputs read-only and retain original numbers separately so concurrent writes, edits and deletions cannot cause identifier reuse.
 
 - Store wanted marking as a nullable validated level on each person; null preserves unmarked existing records.
