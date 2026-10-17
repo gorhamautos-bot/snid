@@ -34,6 +34,7 @@ function CourtDashboardPage() {
   const { data } = useSuspenseQuery(dashQuery());
   const [q, setQ] = useState("");
   const [submittedQ, setSubmittedQ] = useState("");
+  const [hasSearched, setHasSearched] = useState(false);
   const [court, setCourt] = useState("");
   const [selectorOpen, setSelectorOpen] = useState(false);
   const courts = [...new Set(data.map((group) => group.court))].sort((a, b) => a.localeCompare(b));
@@ -49,7 +50,7 @@ function CourtDashboardPage() {
             <Popover open={selectorOpen} onOpenChange={setSelectorOpen}>
               <PopoverTrigger asChild>
                 <Button id="court-selector" variant="outline" role="combobox" aria-expanded={selectorOpen} aria-label="Court Names" className="w-full justify-between">
-                  <span className="truncate">{court || "Select court name"}</span>
+                  <span className="truncate">{court || "All courts"}</span>
                   <ChevronsUpDown className="ml-2 size-4 shrink-0 text-muted-foreground" />
                 </Button>
               </PopoverTrigger>
@@ -59,8 +60,12 @@ function CourtDashboardPage() {
                   <CommandList>
                     <CommandEmpty>No courts found.</CommandEmpty>
                     <CommandGroup>
+                       <CommandItem value="All courts" onSelect={() => { setCourt(""); setSubmittedQ(""); setHasSearched(false); setSelectorOpen(false); }}>
+                         <Check className={!court ? "size-4" : "size-4 invisible"} />
+                         All courts
+                       </CommandItem>
                       {courts.map((name) => (
-                        <CommandItem key={name} value={name} onSelect={() => { setCourt(name); setQ(""); setSubmittedQ(""); setSelectorOpen(false); }}>
+                         <CommandItem key={name} value={name} onSelect={() => { setCourt(name); setQ(""); setSubmittedQ(""); setHasSearched(false); setSelectorOpen(false); }}>
                           <Check className={court === name ? "size-4" : "size-4 invisible"} />
                           {name}
                         </CommandItem>
@@ -78,6 +83,7 @@ function CourtDashboardPage() {
               onSubmit={(e) => {
                 e.preventDefault();
                 setSubmittedQ(q);
+                 setHasSearched(Boolean(court || q.trim()));
               }}
             >
               <Input
@@ -85,28 +91,27 @@ function CourtDashboardPage() {
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                disabled={!court}
                 placeholder="Search person name or case number…"
               />
-              <Button type="submit" disabled={!court || !q.trim()}>
+              <Button type="submit" disabled={!court && !q.trim()}>
                 Search
               </Button>
             </form>
           </div>
         </div>
-        {court && submittedQ.trim() && (
+        {hasSearched && (
           <div className="mt-6">
           <p role="status" className="text-sm text-muted-foreground">
             {results.length > 0
-              ? `${results.length} result${results.length === 1 ? "" : "s"} found for “${submittedQ.trim()}”.`
-              : `No results found for “${submittedQ.trim()}”.`}
+              ? `${results.length} result${results.length === 1 ? "" : "s"} found for “${submittedQ.trim() || court}”.`
+              : `No results found for “${submittedQ.trim() || court}”.`}
           </p>
           <ul className="mt-3 divide-y divide-border">
             {results.map((record) => (
               <li key={record.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
                 <div className="min-w-0">
                   <Link to="/cases/$id" params={{ id: record.id }} className="font-medium text-primary hover:underline break-words">{record.case_number || record.offense}</Link>
-                  <p className="text-sm text-muted-foreground break-words">{record.person_name}</p>
+                  <p className="text-sm text-muted-foreground break-words">{record.person_name} · {record.court}</p>
                 </div>
                 <span className={`badge-status-${record.status} rounded-md px-2 py-1 text-xs font-medium`}>{record.status.toUpperCase()}</span>
               </li>
