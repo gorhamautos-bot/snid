@@ -571,6 +571,8 @@ export function PersonForm({
                       id={`pf-rec-${r.key}-${f.key}`}
                       type={f.type ?? "text"}
                       className="field-input"
+                      readOnly={f.key === "case_number"}
+                      placeholder={f.key === "case_number" ? "Assigned on save · YYYY-MM-####" : undefined}
                       value={r[f.key]}
                       onChange={(e) => setRecord(r.key, f.key, e.target.value)}
                     />
