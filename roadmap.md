@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Include vehicle audit history in case timelines: additions, edits, deletions, changed values, actor and last-updated dates; verify retained saved history.
+- [x] Include vehicle audit history in case timelines: additions, edits, deletions, changed values, actor and last-updated dates; saved edits and deleted vehicles verified in the case page, 16 timeline/history tests passed.
 
 - [x] Show each person's vehicles chronologically on the case page with linked case status, court, case number and profile link; saved vehicle display and profile navigation verified, five timeline tests passed.
 
