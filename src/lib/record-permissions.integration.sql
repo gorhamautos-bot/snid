@@ -22,7 +22,8 @@ BEGIN
  IF affected <> 0 THEN RAISE EXCEPTION 'Ordinary staff deletion must be blocked'; END IF;
  BEGIN
    UPDATE public.record_change_history SET changed_by_name = 'Tampered' WHERE id = audit_id;
-   RAISE EXCEPTION 'Audit must not be writable by staff';
+   GET DIAGNOSTICS affected = ROW_COUNT;
+   IF affected <> 0 THEN RAISE EXCEPTION 'Audit must not be writable by staff'; END IF;
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 END $$;
 RESET ROLE;
