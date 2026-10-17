@@ -43,6 +43,7 @@ function CasePage() {
   const [note, setNote] = useState({ note: "", note_date: "" });
   const [noteBusy, setNoteBusy] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
 
   async function submitNote(e: React.FormEvent) {
     e.preventDefault();
@@ -60,7 +61,7 @@ function CasePage() {
     }
   }
   const { data } = useSuspenseQuery({ queryKey: ["case", id], queryFn: () => fetchCase({ data: { id } }) });
-  const { record, person, history, documents, unlinkedDocuments } = data;
+  const { record, person, history, documents, unlinkedDocuments, personRecords } = data;
 
   const [form, setForm] = useState({ status: record.status ?? "", status_date: "", sentence: "", notes: "" });
   const [busy, setBusy] = useState(false);
