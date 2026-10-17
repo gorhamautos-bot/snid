@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
 import { getPerson } from "@/lib/people.functions";
 import { buildVehicleTimeline } from "@/lib/vehicle-timeline";
 import { caseStatusBadgeClass } from "@/lib/utils";
