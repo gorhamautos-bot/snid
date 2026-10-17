@@ -158,6 +158,55 @@ function CasePage() {
           )}
         </div>
 
+        <div className="mt-10">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold tracking-tight">
+              Criminal history
+              <span className="ml-2 rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+                {personRecords.length} {personRecords.length === 1 ? "record" : "records"}
+              </span>
+            </h2>
+            <Button onClick={() => setAddOpen(true)}>+ Add criminal record</Button>
+          </div>
+          <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
+            {personRecords.length === 0 ? (
+              <p className="p-6 text-center text-sm text-muted-foreground">No criminal records for this person yet.</p>
+            ) : (
+              <ul className="divide-y divide-border">
+                {personRecords.map((r) => (
+                  <li
+                    key={r.id}
+                    className={`flex flex-wrap items-center gap-3 px-4 py-3 text-sm ${r.id === id ? "border-l-2 border-primary bg-secondary/40" : ""}`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold">
+                        {r.offense}
+                        {r.status ? <span className={`ml-2 ${caseStatusBadgeClass(r.status)}`}>{r.status}</span> : null}
+                        {r.id === id && (
+                          <span className="ml-2 rounded-md bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
+                            This case
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {[r.offense_date, r.case_number && `Case ${r.case_number}`, r.jurisdiction]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                      {r.sentence && <p className="mt-1 text-xs">Sentence Date (Jail Time): {r.sentence}</p>}
+                    </div>
+                    {r.id !== id && (
+                      <Link to="/cases/$id" params={{ id: r.id }} className="font-medium text-primary hover:underline">
+                        Open case
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+
         <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
           <section>
             <h2 className="text-lg font-semibold tracking-tight">Timeline</h2>
