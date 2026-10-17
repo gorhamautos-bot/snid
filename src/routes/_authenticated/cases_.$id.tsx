@@ -9,6 +9,7 @@ import { searchCriminalRecords } from "@/lib/record-search";
 import { RecordSearchControls } from "@/components/record-search-controls";
 import { RecordEditForm } from "@/components/record-edit-form";
 import { RecordChangeHistory } from "@/components/record-change-history";
+import { VehicleTimeline } from "@/components/vehicle-timeline";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 import { caseStatusBadgeClass } from "@/lib/utils";
@@ -24,9 +25,9 @@ export const Route = createFileRoute("/_authenticated/cases_/$id")({
   head: () => ({
     meta: [
       { title: "Case Details — People Registry" },
-      { name: "description", content: "Status timeline, supporting documents and updates for a criminal case." },
+      { name: "description", content: "Case status and vehicle timelines, linked personal profiles, supporting documents and updates." },
       { property: "og:title", content: "Case Details — People Registry" },
-      { property: "og:description", content: "Status timeline, supporting documents and updates for a criminal case." },
+      { property: "og:description", content: "Case status and vehicle timelines, linked personal profiles, supporting documents and updates." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -275,6 +276,8 @@ function CasePage() {
                 ))}
               </ol>
             )}
+
+            <VehicleTimeline personId={record.person_id} caseId={id} history={history} />
 
             <h2 className="mt-10 text-lg font-semibold tracking-tight">Case notes</h2>
             <form onSubmit={submitNote} className="mt-4 space-y-3 rounded-xl border border-border bg-card p-4">
