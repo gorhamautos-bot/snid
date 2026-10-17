@@ -105,7 +105,7 @@ function PersonDetailPage() {
 
   const fetchCourts = useServerFn(listCourts);
   const { data: courts } = useSuspenseQuery({ queryKey: ["courts"], queryFn: () => fetchCourts() });
-  const courtNames = courts.map((c) => c.name);
+  const courtNames = [...new Set([...courts.map((c) => c.name), ...records.map((r) => r.jurisdiction ?? "")].filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const [recordSearchCourt, setRecordSearchCourt] = useState("");
   const [recordSearchQ, setRecordSearchQ] = useState("");
   const [recordSubmitted, setRecordSubmitted] = useState({ court: "", q: "" });
