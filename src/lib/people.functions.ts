@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { wantedLevelSchema } from "@/lib/wanted";
 
-import { getSupabase } from "@/lib/supabase-user.server";
+import { getSupabase, requireRecordDeletion } from "@/lib/supabase-user.server";
 
 const optionalText = (max: number) =>
   z.string().trim().max(max).optional().transform((v) => (v ? v : null));
@@ -141,6 +141,7 @@ export const deletePerson = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
   .handler(async ({ data }) => {
     const supabase = getSupabase();
+    await requireRecordDeletion(supabase);
     const { error } = await supabase.from("people").delete().eq("id", data.id);
     if (error) throw error;
     return { ok: true };
@@ -189,6 +190,7 @@ export const deletePersonFile = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
   .handler(async ({ data }) => {
     const supabase = getSupabase();
+    await requireRecordDeletion(supabase);
     const { data: row, error } = await supabase
       .from("person_files")
       .delete()
@@ -321,6 +323,7 @@ export const deleteCriminalRecord = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
   .handler(async ({ data }) => {
     const supabase = getSupabase();
+    await requireRecordDeletion(supabase);
     const { error } = await supabase.from("criminal_records").delete().eq("id", data.id);
     if (error) throw error;
     return { ok: true };
@@ -381,6 +384,7 @@ export const deleteVehicle = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
   .handler(async ({ data }) => {
     const supabase = getSupabase();
+    await requireRecordDeletion(supabase);
     const { error } = await supabase.from("vehicles").delete().eq("id", data.id);
     if (error) throw error;
     return { ok: true };
@@ -530,7 +534,9 @@ export const addRelationship = createServerFn({ method: "POST" })
 export const deleteRelationship = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
   .handler(async ({ data }) => {
-    const { error } = await getSupabase().from("family_relationships").delete().eq("id", data.id);
+    const supabase = getSupabase();
+    await requireRecordDeletion(supabase);
+    const { error } = await supabase.from("family_relationships").delete().eq("id", data.id);
     if (error) throw error;
     return { ok: true };
   });

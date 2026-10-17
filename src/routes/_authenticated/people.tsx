@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { listPeople, deletePerson, type PersonRow } from "@/lib/people.functions";
+import { useRecordPermissions } from "@/hooks/use-record-permissions";
 import { PersonForm } from "@/components/person-form";
 import { PersonPhoto } from "@/components/person-photo";
 import { AppHeader } from "@/components/app-header";
@@ -63,6 +64,7 @@ function PeoplePage() {
   const q = routeSearch.q ?? "";
   const page = routeSearch.page ?? 1;
   const navigate = useNavigate();
+  const { canDelete } = useRecordPermissions();
   const queryClient = useQueryClient();
   const fetchPeople = useServerFn(listPeople);
   const removePerson = useServerFn(deletePerson);
@@ -216,13 +218,13 @@ function PeoplePage() {
                       >
                         Edit
                       </Button>
-                      <Button
+                      {canDelete && <Button
                         variant="destructive"
                         disabled={deleting}
                         onClick={() => handleDelete(row.id)}
                       >
                         Delete
-                      </Button>
+                      </Button>}
                     </div>
                   </td>
                 </tr>

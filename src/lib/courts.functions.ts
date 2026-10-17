@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { getSupabase } from "@/lib/supabase-user.server";
+import { getSupabase, requireRecordDeletion } from "@/lib/supabase-user.server";
 
 export type Court = { id: string; name: string; jurisdiction: string; case_prefix: string };
 
@@ -32,7 +32,9 @@ export const addCourt = createServerFn({ method: "POST" })
 export const deleteCourt = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    const { error } = await getSupabase().from("courts").delete().eq("id", data.id);
+    const supabase = getSupabase();
+    await requireRecordDeletion(supabase);
+    const { error } = await supabase.from("courts").delete().eq("id", data.id);
     if (error) throw error;
     return { ok: true };
   });

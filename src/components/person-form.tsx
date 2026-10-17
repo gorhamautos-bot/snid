@@ -28,6 +28,7 @@ import {
 } from "@/lib/people.functions";
 import { Modal, Button } from "@/components/ui-bits";
 import { caseStatusSelectClass } from "@/lib/utils";
+import { useRecordPermissions } from "@/hooks/use-record-permissions";
 import { wantedClass } from "@/lib/wanted";
 
 const emptyValues = {
@@ -187,6 +188,7 @@ export function PersonForm({
   onClose: () => void;
 }) {
   const navigate = useNavigate();
+  const { canDelete } = useRecordPermissions();
   const queryClient = useQueryClient();
   const saveNew = useServerFn(createPerson);
   const saveExisting = useServerFn(updatePerson);
@@ -445,7 +447,8 @@ export function PersonForm({
         await saveVehicles(person.id);
         await saveFamily(person.id);
         await saveDocs(person.id);
-        await queryClient.invalidateQueries({ queryKey: ["people"] });
+        await queryClient.invalidateQueries({ queryKey: ["record-changes"] });
+      await queryClient.invalidateQueries({ queryKey: ["people"] });
         await queryClient.invalidateQueries({ queryKey: ["person", person.id] });
         toast.success("Details saved");
         onClose();
@@ -456,7 +459,8 @@ export function PersonForm({
         await saveVehicles(created.id);
         await saveFamily(created.id);
         await saveDocs(created.id);
-        await queryClient.invalidateQueries({ queryKey: ["people"] });
+        await queryClient.invalidateQueries({ queryKey: ["record-changes"] });
+      await queryClient.invalidateQueries({ queryKey: ["people"] });
         onClose();
         navigate({ to: "/people/$id", params: { id: created.id } });
       }
@@ -553,9 +557,9 @@ export function PersonForm({
                   Record {idx + 1}
                   {!r.id && <span className="ml-2 text-xs text-muted-foreground">(new)</span>}
                 </span>
-                <Button variant="outline" type="button" onClick={() => removeRecord(r)}>
+                {(!r.id || canDelete) && <Button variant="outline" type="button" onClick={() => removeRecord(r)}>
                   Remove
-                </Button>
+                </Button>}
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 {recordFields.map((f) => (
@@ -630,9 +634,9 @@ export function PersonForm({
                   Vehicle {idx + 1}
                   {!v.id && <span className="ml-2 text-xs text-muted-foreground">(new)</span>}
                 </span>
-                <Button variant="outline" type="button" onClick={() => removeVehicle(v)}>
+                {(!v.id || canDelete) && <Button variant="outline" type="button" onClick={() => removeVehicle(v)}>
                   Remove
-                </Button>
+                </Button>}
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 {vehicleFields.map((f) => (
@@ -778,9 +782,9 @@ export function PersonForm({
                   </div>
                 </>
               )}
-              <Button variant="outline" type="button" onClick={() => removeFamily(f)}>
+              {(!f.id || canDelete) && <Button variant="outline" type="button" onClick={() => removeFamily(f)}>
                 Remove
-              </Button>
+              </Button>}
             </div>
           ))}
           <Button

@@ -4,6 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { getCase, updateCaseStatus, linkDocumentToCase, addCaseNote, reopenCase } from "@/lib/cases.functions";
+import { RecordEditForm } from "@/components/record-edit-form";
+import { RecordChangeHistory } from "@/components/record-change-history";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 import { caseStatusBadgeClass } from "@/lib/utils";
@@ -40,13 +42,15 @@ function CasePage() {
   const reopen = useServerFn(reopenCase);
   const [note, setNote] = useState({ note: "", note_date: "" });
   const [noteBusy, setNoteBusy] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
 
   async function submitNote(e: React.FormEvent) {
     e.preventDefault();
     setNoteBusy(true);
     try {
       await saveNote({ data: { id, ...note } });
-      await qc.invalidateQueries({ queryKey: ["case", id] });
+      await qc.invalidateQueries({ queryKey: ["record-changes"] });
+    await qc.invalidateQueries({ queryKey: ["case", id] });
       setNote({ note: "", note_date: "" });
       toast.success("Note added");
     } catch (err) {
@@ -63,6 +67,7 @@ function CasePage() {
   const [pick, setPick] = useState("");
 
   const refresh = async () => {
+    await qc.invalidateQueries({ queryKey: ["record-changes"] });
     await qc.invalidateQueries({ queryKey: ["case", id] });
     await qc.invalidateQueries({ queryKey: ["cases"] });
     await qc.invalidateQueries({ queryKey: ["person", record.person_id] });
@@ -119,6 +124,7 @@ function CasePage() {
               {record.status ?? "No status"}
             </span>
             {record.sentence && <span className="text-muted-foreground">Sentence Date (Jail Time): {record.sentence}</span>}
+            <Button variant="outline" onClick={() => setEditOpen(true)}>Edit criminal record</Button>
             <Link to="/cases/$id/print" params={{ id }} className="ml-auto font-medium text-primary hover:underline">
               Printable summary
             </Link>
@@ -253,6 +259,7 @@ function CasePage() {
                 Upload court papers or police reports on the person's page, then link them here.
               </p>
             )}
+            <RecordChangeHistory caseId={id} />
           </section>
 
           <aside>
@@ -285,6 +292,7 @@ function CasePage() {
             </form>
           </aside>
         </div>
+        <RecordEditForm personId={record.person_id} record={record} open={editOpen} onClose={() => setEditOpen(false)} />
       </main>
     </div>
   );
