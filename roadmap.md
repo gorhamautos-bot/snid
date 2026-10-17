@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Court selector required before searching cases by person name or case number; verify matching-only results
+
 - [x] Wanted section: Levels 1–5 with distinct picture colors (yellow/orange/red/maroon/purple); compact select at the top right of the person form; save, reload and clear verified
 
 - [x] Remove login (routes public, anon DB access, auth pages deleted)
