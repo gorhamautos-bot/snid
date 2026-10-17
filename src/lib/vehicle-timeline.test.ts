@@ -56,3 +56,20 @@ describe("vehicle change history", () => {
     expect(entries.find((entry) => entry.key === "v1-h1")).toMatchObject({ status: "PENDING", caseNumber: "2025-03-2213" });
   });
 });
+
+describe("collectDeletedVehicles (Previous Vehicle)", () => {
+  const deletion = { ...audit, id: "a2", action: "DELETE", changed_at: "2025-03-04T11:00:00Z", before_values: vehicle, after_values: null };
+  it("reconstructs deleted vehicles with their original information", () => {
+    expect(collectDeletedVehicles("p1", [], [audit, deletion])).toEqual([vehicle]);
+  });
+  it("excludes vehicles that are still saved", () => {
+    expect(collectDeletedVehicles("p1", [vehicle], [audit, deletion])).toEqual([]);
+  });
+  it("ignores vehicles whose last event was an update, not a delete", () => {
+    const update = { ...audit, id: "a2", action: "UPDATE", changed_at: "2025-03-04T11:00:00Z", before_values: vehicle, after_values: { ...vehicle, color: "Red" } };
+    expect(collectDeletedVehicles("p1", [], [audit, update])).toEqual([]);
+  });
+  it("never includes another person's deleted vehicles", () => {
+    expect(collectDeletedVehicles("p2", [], [audit, deletion])).toEqual([]);
+  });
+});
