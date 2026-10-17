@@ -1,9 +1,15 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Check, ChevronsUpDown } from "lucide-react";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { getCourtDashboard } from "@/lib/cases.functions";
 import { AppHeader } from "@/components/app-header";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
+import { searchCourtCases } from "@/lib/court-search";
 
 const dashQuery = () => queryOptions({ queryKey: ["court-dashboard"], queryFn: () => getCourtDashboard() });
 
@@ -24,51 +30,78 @@ export const Route = createFileRoute("/_authenticated/court-dashboard")({
   component: CourtDashboardPage,
 });
 
-const matches = (term: string, ...fields: (string | null | undefined)[]) =>
-  fields.some((f) => (f ?? "").toLowerCase().includes(term));
-
 function CourtDashboardPage() {
   const { data } = useSuspenseQuery(dashQuery());
   const [q, setQ] = useState("");
-  const term = q.trim().toLowerCase();
-  const groups = data
-    .map((g) => {
-      if (!term) return g;
-      if (matches(term, g.court)) return g;
-      const pending = g.pending.filter((c) => matches(term, c.case_number, c.offense, c.person_name));
-      const open = g.open.filter((c) => matches(term, c.case_number, c.offense, c.person_name));
-      const closed = g.closed.filter((c) => matches(term, c.case_number, c.offense, c.person_name));
-      const docs = g.docs.filter((d) => matches(term, d.file_name, d.document_type));
-      return { ...g, pending, open, closed, docs };
-    })
-    .filter((g) => !term || matches(term, g.court) || g.pending.length + g.open.length + g.closed.length + g.docs.length > 0);
-  const resultCount = groups.reduce(
-    (sum, g) => sum + g.pending.length + g.open.length + g.closed.length + g.docs.length,
-    0,
-  );
+  const [court, setCourt] = useState("");
+  const [selectorOpen, setSelectorOpen] = useState(false);
+  const courts = [...new Set(data.map((group) => group.court))].sort((a, b) => a.localeCompare(b));
+  const results = searchCourtCases(data, court, q);
   return (
     <div className="min-h-screen bg-background">
       <AppHeader />
       <main className="page-shell py-8">
         <h1 className="text-2xl font-bold tracking-tight">Courts dashboard</h1>
-        <p className="mt-1 text-sm text-muted-foreground">See each court's cases and document expiry dates.</p>
-        <div className="mt-4">
+        <div className="mt-6 grid max-w-3xl gap-4 sm:grid-cols-2">
+          <div className="min-w-0 space-y-2">
+            <Label htmlFor="court-selector">Court Names</Label>
+            <Popover open={selectorOpen} onOpenChange={setSelectorOpen}>
+              <PopoverTrigger asChild>
+                <Button id="court-selector" variant="outline" role="combobox" aria-expanded={selectorOpen} aria-label="Court Names" className="w-full justify-between">
+                  <span className="truncate">{court || "Select court name"}</span>
+                  <ChevronsUpDown className="ml-2 size-4 shrink-0 text-muted-foreground" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] p-0">
+                <Command>
+                  <CommandInput placeholder="Search court names…" aria-label="Search court names" />
+                  <CommandList>
+                    <CommandEmpty>No courts found.</CommandEmpty>
+                    <CommandGroup>
+                      {courts.map((name) => (
+                        <CommandItem key={name} value={name} onSelect={() => { setCourt(name); setQ(""); setSelectorOpen(false); }}>
+                          <Check className={court === name ? "size-4" : "size-4 invisible"} />
+                          {name}
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
+          </div>
+          <div className="min-w-0 space-y-2">
+            <Label htmlFor="court-case-search">Person name or case number</Label>
           <Input
+            id="court-case-search"
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search court, case number, offense, person or document…"
-            className="max-w-md"
+            disabled={!court}
+            placeholder="Search person name or case number…"
           />
+          </div>
         </div>
-        {term && (
-          <p className="mt-3 text-sm text-muted-foreground">
-            {resultCount > 0
-              ? `${resultCount} result${resultCount === 1 ? "" : "s"} found for “${q.trim()}”.`
+        {court && q.trim() && (
+          <div className="mt-6">
+          <p role="status" className="text-sm text-muted-foreground">
+            {results.length > 0
+              ? `${results.length} result${results.length === 1 ? "" : "s"} found for “${q.trim()}”.`
               : `No results found for “${q.trim()}”.`}
           </p>
+          <ul className="mt-3 divide-y divide-border">
+            {results.map((record) => (
+              <li key={record.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                <div className="min-w-0">
+                  <Link to="/cases/$id" params={{ id: record.id }} className="font-medium text-primary hover:underline break-words">{record.case_number || record.offense}</Link>
+                  <p className="text-sm text-muted-foreground break-words">{record.person_name}</p>
+                </div>
+                <span className={`badge-status-${record.status} rounded-md px-2 py-1 text-xs font-medium`}>{record.status.toUpperCase()}</span>
+              </li>
+            ))}
+          </ul>
+          </div>
         )}
-        {groups.length === 0 && !term && <p className="mt-6 text-sm text-muted-foreground">No cases yet.</p>}
       </main>
     </div>
   );
