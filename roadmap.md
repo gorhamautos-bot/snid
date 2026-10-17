@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Make new criminal-record and vehicle actions explicit; saved additions verified after reload and temporary entries removed
+- [x] Allow court-only, person-only and case-number-only searches; each verified independently with saved cases and seven helper tests
+
 - [x] Edit criminal records and vehicles directly from their sections; saved edits read back after reload
 - [x] Enforce admin/manager-only deletion for all saved records and files
 - [x] Retain and display attributed change history; criminal-record and vehicle changes verified with original values restored

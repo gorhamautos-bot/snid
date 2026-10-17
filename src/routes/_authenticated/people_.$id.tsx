@@ -363,8 +363,8 @@ function PersonDetailPage() {
       </div>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold tracking-tight">Criminal history</h2>
-        <Button onClick={() => { setEditingRecord(null); setRecordOpen(true); }}>+ Add record</Button>
+        <h2 className="text-lg font-semibold tracking-tight">Criminal records</h2>
+        <Button onClick={() => { setEditingRecord(null); setRecordOpen(true); }}>+ Add criminal record</Button>
       </div>
       <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
         {records.length === 0 ? (
@@ -404,7 +404,7 @@ function PersonDetailPage() {
       </div>
       <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
         {vehicles.length === 0 ? (
-          <p className="p-8 text-center text-sm text-muted-foreground">No vehicles added. Use “Edit details” to add one.</p>
+          <p className="p-8 text-center text-sm text-muted-foreground">No vehicles added.</p>
         ) : (
           <ul className="divide-y divide-border">
             {vehicles.map((v) => (

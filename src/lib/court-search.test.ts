@@ -8,8 +8,8 @@ const courts = [
 ];
 
 describe("court case search", () => {
-  it("requires a court selection", () => {
-    expect(searchCourtCases(courts, "", "Ahmed")).toEqual([]);
+  it("searches person names without selecting a court", () => {
+    expect(searchCourtCases(courts, "", "Ahmed").map((item) => item.id)).toEqual(["case-1", "case-2"]);
   });
   it("matches person names only within the selected court", () => {
     expect(searchCourtCases(courts, "Banadir", " ahmed ").map((item) => item.id)).toEqual(["case-1"]);
@@ -17,7 +17,16 @@ describe("court case search", () => {
   it("matches case numbers", () => {
     expect(searchCourtCases(courts, "Karaan", "2026-123").map((item) => item.id)).toEqual(["case-2"]);
   });
-  it("shows no records without a search term", () => {
-    expect(searchCourtCases(courts, "Banadir", " ")).toEqual([]);
+  it("searches by court alone", () => {
+    expect(searchCourtCases(courts, "Banadir", " ").map((item) => item.id)).toEqual(["case-1"]);
+  });
+  it("searches case numbers without selecting a court", () => {
+    expect(searchCourtCases(courts, "", "2026-123").map((item) => item.id)).toEqual(["case-1", "case-2"]);
+  });
+  it("shows no records when every search field is empty", () => {
+    expect(searchCourtCases(courts, "", " ")).toEqual([]);
+  });
+  it("does not broaden an unknown court to all courts", () => {
+    expect(searchCourtCases(courts, "Unknown court", "Ahmed")).toEqual([]);
   });
 });
