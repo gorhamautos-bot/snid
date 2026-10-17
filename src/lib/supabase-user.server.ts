@@ -26,3 +26,13 @@ export function getSupabase(): SupabaseClient<Database> {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
+
+export async function requireRecordDeletion(supabase: SupabaseClient<Database>) {
+  const header = getRequestHeader("authorization");
+  const token = header?.startsWith("Bearer ") ? header.slice(7) : undefined;
+  if (!token) throw new Error("Sign in to delete records");
+  const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+  if (authError || !user) throw new Error("Sign in to delete records");
+  const { data, error } = await supabase.rpc("can_delete_records", { _user_id: user.id });
+  if (error || !data) throw new Error("Only admins or managers can delete saved records");
+}

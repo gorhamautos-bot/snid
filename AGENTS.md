@@ -10,6 +10,9 @@
 <!-- LOVABLE:END -->
 
 - Keep court-case search filtering in a browser-safe pure helper with tests so court selection and result scoping stay consistent.
+- Enforce saved-record deletion through database restrictions and server-side role checks; shared permission controls hide unavailable actions so direct calls cannot bypass the UI.
+- Capture record changes with database triggers into immutable history, including actor and before/after values, so every write path is audited without relying on the browser.
+- Use shared record and vehicle edit dialogs on detail pages so direct section edits and case edits update the same saved records.
 
 - Store wanted marking as a nullable validated level on each person; null preserves unmarked existing records.
 - Use the shared PersonPhoto and wanted helpers for profile imagery across form, registry, detail and family tree so saved levels render consistently.
