@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Add admin/manager approval queue and decision log; require reasons for existing-profile edits and file removal requests, with saved changes applied only after approval.
+- [x] Add admin/manager approval queue and decision log; require reasons for existing-profile/photo/document edits and file removals. Verified pending edits leave saved values unchanged, approval readback, decline retention, file approval/deletion and retained decisions; original city restored and temporary file removed. Rollback-only role/direct-write/approval/decline checks and all 87 tests passed.
 
 - [x] Hide NIRA and Driver License pictures until clicked across all existing and future profiles and identification uploads; signed-in click/open/close verified and all 85 tests passed.
 
