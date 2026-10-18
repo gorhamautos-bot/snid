@@ -14,7 +14,6 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as WelcomeRouteImport } from './routes/welcome'
-import { Route as AuthenticatedApprovalsRouteImport } from './routes/_authenticated/approvals'
 import { Route as AuthenticatedCasesRouteImport } from './routes/_authenticated/cases'
 import { Route as AuthenticatedCourtDashboardRouteImport } from './routes/_authenticated/court-dashboard'
 import { Route as AuthenticatedCourtsRouteImport } from './routes/_authenticated/courts'
@@ -52,11 +51,6 @@ const WelcomeRoute = WelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedApprovalsRoute = AuthenticatedApprovalsRouteImport.update({
-  id: '/approvals',
-  path: '/approvals',
-  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCasesRoute = AuthenticatedCasesRouteImport.update({
   id: '/cases',
@@ -135,7 +129,6 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/explore': typeof ExploreRoute
   '/welcome': typeof WelcomeRoute
-  '/approvals': typeof AuthenticatedApprovalsRoute
   '/cases': typeof AuthenticatedCasesRoute
   '/court-dashboard': typeof AuthenticatedCourtDashboardRoute
   '/courts': typeof AuthenticatedCourtsRoute
@@ -155,7 +148,6 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/explore': typeof ExploreRoute
   '/welcome': typeof WelcomeRoute
-  '/approvals': typeof AuthenticatedApprovalsRoute
   '/cases': typeof AuthenticatedCasesRoute
   '/court-dashboard': typeof AuthenticatedCourtDashboardRoute
   '/courts': typeof AuthenticatedCourtsRoute
@@ -177,7 +169,6 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/explore': typeof ExploreRoute
   '/welcome': typeof WelcomeRoute
-  '/_authenticated/approvals': typeof AuthenticatedApprovalsRoute
   '/_authenticated/cases': typeof AuthenticatedCasesRoute
   '/_authenticated/court-dashboard': typeof AuthenticatedCourtDashboardRoute
   '/_authenticated/courts': typeof AuthenticatedCourtsRoute
@@ -199,7 +190,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/explore'
     | '/welcome'
-    | '/approvals'
     | '/cases'
     | '/court-dashboard'
     | '/courts'
@@ -219,7 +209,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/explore'
     | '/welcome'
-    | '/approvals'
     | '/cases'
     | '/court-dashboard'
     | '/courts'
@@ -240,7 +229,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/explore'
     | '/welcome'
-    | '/_authenticated/approvals'
     | '/_authenticated/cases'
     | '/_authenticated/court-dashboard'
     | '/_authenticated/courts'
@@ -301,13 +289,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/welcome'
       preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/approvals': {
-      id: '/_authenticated/approvals'
-      path: '/approvals'
-      fullPath: '/approvals'
-      preLoaderRoute: typeof AuthenticatedApprovalsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/cases': {
       id: '/_authenticated/cases'
@@ -404,7 +385,6 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedApprovalsRoute: typeof AuthenticatedApprovalsRoute
   AuthenticatedCasesRoute: typeof AuthenticatedCasesRoute
   AuthenticatedCourtDashboardRoute: typeof AuthenticatedCourtDashboardRoute
   AuthenticatedCourtsRoute: typeof AuthenticatedCourtsRoute
@@ -420,7 +400,6 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedApprovalsRoute: AuthenticatedApprovalsRoute,
   AuthenticatedCasesRoute: AuthenticatedCasesRoute,
   AuthenticatedCourtDashboardRoute: AuthenticatedCourtDashboardRoute,
   AuthenticatedCourtsRoute: AuthenticatedCourtsRoute,
