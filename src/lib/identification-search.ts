@@ -12,8 +12,8 @@ type IdentificationFile = {
 
 export type IdentificationSearchProfile = {
   id?: string | undefined;
-  national_id?: string | null;
-  driver_license_number?: string | null;
+  national_id?: string | null | undefined;
+  driver_license_number?: string | null | undefined;
 };
 
 const normalize = (value: string) => value.toLowerCase().replace(/['’()]/g, "").replace(/\s+/g, " ").trim();
