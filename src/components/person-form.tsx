@@ -31,6 +31,7 @@ import { Modal, Button } from "@/components/ui-bits";
 import { caseStatusSelectClass } from "@/lib/utils";
 import { useRecordPermissions } from "@/hooks/use-record-permissions";
 import { wantedClass } from "@/lib/wanted";
+import { plateExpiryFromRenewal } from "@/lib/vehicle-input";
 
 const emptyValues = {
   first_name: "",
@@ -659,7 +660,8 @@ export function PersonForm({
                       id={`pf-veh-${v.key}-${f.key}`}
                       type={f.type ?? "text"}
                       className="field-input"
-                      value={v[f.key]}
+                      value={f.key === "plate_expiry_date" && v.plate_renew_date ? plateExpiryFromRenewal(v.plate_renew_date) ?? "" : v[f.key]}
+                      readOnly={f.key === "plate_expiry_date"}
                       onChange={(e) => setVehicle(v.key, f.key, e.target.value)}
                     />
                   </div>
