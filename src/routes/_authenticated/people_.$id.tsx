@@ -21,6 +21,8 @@ import { RecordEditForm, VehicleEditForm } from "@/components/record-edit-form";
 import { RecordChangeHistory } from "@/components/record-change-history";
 import { RecordSearchControls } from "@/components/record-search-controls";
 import { useRecordPermissions } from "@/hooks/use-record-permissions";
+import { IdentificationExpiry } from "@/components/identification-expiry";
+import { identificationExpiryLabel } from "@/lib/identification";
 import { PersonForm } from "@/components/person-form";
 import { PersonPhoto } from "@/components/person-photo";
 import { wantedClass, wantedLabel } from "@/lib/wanted";
@@ -364,6 +366,26 @@ function PersonDetailPage() {
         ))}
       </dl>
 
+      {[
+        { title: "Somali National Identification Number", number: person.national_id, issued: person.national_id_issued_date, expiry: person.national_id_expiry_date, type: "National ID card" },
+        { title: "Driver’s license", number: person.driver_license_number, issued: person.driver_license_issued_date, expiry: person.driver_license_expiry_date, type: "Driver's license" },
+      ].map((identification) => (
+        <section key={identification.type} className="mt-8 border-b border-border pb-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">{identification.title}</h2>
+            <Button variant="outline" onClick={() => setEditOpen(true)}>Edit / upload</Button>
+          </div>
+          <dl className="mt-4 grid gap-4 sm:grid-cols-3">
+            <div><dt className="field-label">{identification.type === "National ID card" ? "ID Number (NIRA)" : "Driver license number"}</dt><dd className="break-all text-sm">{identification.number || "Not set"}</dd></div>
+            <div><dt className="field-label">Issued date:</dt><dd className="text-sm">{identification.issued || "Not set"}</dd></div>
+            <div><dt className="field-label">Expire date:</dt><dd className={identificationExpiryLabel(identification.expiry) ? "text-sm font-semibold text-destructive" : "text-sm"}>{identification.expiry || "Not set"}</dd><IdentificationExpiry date={identification.expiry} /></div>
+          </dl>
+          <ul className="mt-4 space-y-2">
+            {files.filter((file) => file.document_type === identification.type).map((file) => <li key={file.id} className="flex flex-wrap items-center gap-3"><Link to="/documents/$id" params={{ id: file.id }} className="min-w-0 break-all text-sm font-medium text-primary hover:underline">{file.file_name}</Link><IdentificationExpiry date={file.expiry_date} /><Button variant="outline" onClick={() => handleDownload(file)}>Download</Button></li>)}
+          </ul>
+        </section>
+      ))}
+
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold tracking-tight">Family</h2>
         <div className="flex gap-2">
@@ -701,7 +723,7 @@ function PersonDetailPage() {
                       {file.file_name}
                     </Link>
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className={identificationExpiryLabel(file.expiry_date) ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
                     {file.document_date ? `Dated ${file.document_date} · ` : ""}
                     {file.expiry_date
                       ? `${file.expiry_date < new Date().toISOString().slice(0, 10) ? "Expired" : "Expires"} ${file.expiry_date} · `
@@ -709,6 +731,7 @@ function PersonDetailPage() {
                     {formatBytes(file.file_size)}
                     {file.created_at ? ` · ${new Date(file.created_at).toLocaleDateString()}` : ""}
                   </p>
+                  <IdentificationExpiry date={file.expiry_date} />
                 </div>
                 <div className="flex gap-2">
                   <Button variant="outline" onClick={() => handleDownload(file)}>

@@ -14,6 +14,7 @@
 - Capture record changes with database triggers into immutable history, including actor and before/after values, so every write path is audited without relying on the browser.
 - Use shared record and vehicle dialogs for both additions and edits on detail pages so each section writes and refreshes the same saved records.
 - Validate vehicle plate dates in a browser-safe shared schema and persist nullable date columns; retain deprecated insurance data rather than converting free text into dates.
+- Keep identification dates in a shared browser-safe validation schema and expiry display; reuse staff-only person-files uploads with explicit document types so ID and license files stay protected.
 - Derive vehicle expiry with a shared browser-safe calendar-year helper for read-only form previews and a database trigger for every saved write; this keeps direct writes consistent with forms and existing audit triggers.
 - Reuse record/vehicle action controls across search, court, case and profile surfaces; load the saved record before editing to avoid overwriting omitted fields.
 - Update family relationships in place using the viewing person's relationship direction and retain saved marriage/divorce dates, so editing never requires deletion.

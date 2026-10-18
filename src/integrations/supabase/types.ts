@@ -221,6 +221,9 @@ export type Database = {
           created_by: string | null
           date_of_birth: string | null
           date_of_death: string | null
+          driver_license_expiry_date: string | null
+          driver_license_issued_date: string | null
+          driver_license_number: string | null
           email: string | null
           first_name: string | null
           full_name: string
@@ -230,6 +233,8 @@ export type Database = {
           last_name: string | null
           middle_name: string | null
           national_id: string | null
+          national_id_expiry_date: string | null
+          national_id_issued_date: string | null
           nationality: string | null
           notes: string | null
           phone: string | null
@@ -248,6 +253,9 @@ export type Database = {
           created_by?: string | null
           date_of_birth?: string | null
           date_of_death?: string | null
+          driver_license_expiry_date?: string | null
+          driver_license_issued_date?: string | null
+          driver_license_number?: string | null
           email?: string | null
           first_name?: string | null
           full_name: string
@@ -257,6 +265,8 @@ export type Database = {
           last_name?: string | null
           middle_name?: string | null
           national_id?: string | null
+          national_id_expiry_date?: string | null
+          national_id_issued_date?: string | null
           nationality?: string | null
           notes?: string | null
           phone?: string | null
@@ -275,6 +285,9 @@ export type Database = {
           created_by?: string | null
           date_of_birth?: string | null
           date_of_death?: string | null
+          driver_license_expiry_date?: string | null
+          driver_license_issued_date?: string | null
+          driver_license_number?: string | null
           email?: string | null
           first_name?: string | null
           full_name?: string
@@ -284,6 +297,8 @@ export type Database = {
           last_name?: string | null
           middle_name?: string | null
           national_id?: string | null
+          national_id_expiry_date?: string | null
+          national_id_issued_date?: string | null
           nationality?: string | null
           notes?: string | null
           phone?: string | null
