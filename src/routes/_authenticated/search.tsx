@@ -12,7 +12,7 @@ import { ExpiryStatusNotice } from "@/components/expiry-status";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AddRecordActions, SavedRecordEditButton } from "@/components/record-actions";
 
-type SearchSearch = { q?: string | undefined; scope: "all" | "vehicles" };
+type SearchSearch = { q?: string | undefined; scope?: "all" | "vehicles" | undefined };
 
 export const Route = createFileRoute("/_authenticated/search")({
   validateSearch: (search: Record<string, unknown>): SearchSearch => {
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/_authenticated/search")({
     const scope = search["scope"] === "vehicles" ? "vehicles" : "all";
     return { q, scope };
   },
-  loaderDeps: ({ search }) => ({ q: search.q ?? "", scope: search.scope }),
+  loaderDeps: ({ search }) => ({ q: search.q ?? "", scope: search.scope ?? "all" }),
   loader: async ({ context, deps }) => {
     await context.queryClient.ensureQueryData({
       queryKey: ["global-search", deps.q, deps.scope],
@@ -48,7 +48,7 @@ export const Route = createFileRoute("/_authenticated/search")({
 });
 
 function SearchPage() {
-  const { q = "", scope } = Route.useSearch();
+  const { q = "", scope = "all" } = Route.useSearch();
   const fetchSearch = useServerFn(globalSearch);
   const [input, setInput] = useState(q);
   const [selectedScope, setSelectedScope] = useState<"all" | "vehicles">(scope);
