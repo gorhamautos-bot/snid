@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Make images/documents clickable for viewing and add staff deletion requests with admin/manager approval.
+- [x] Make uploaded images/documents clickable for viewing and add staff deletion requests with admin/manager approval; saved picture preview and upload/request/reload/approval/deletion verified in the signed-in UI, rollback-only database approval/rejection checks passed, and 16 related tests passed.
 
 - [x] Separate multiple NIRA and Driver License uploads and show the selected type's pending and saved pictures; switching, save, reload and loaded pictures verified; temporary test profiles removed; 85 tests passed.
 
