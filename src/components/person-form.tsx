@@ -161,6 +161,7 @@ const isBlankVehicle = (v: VehicleEntry) =>
 export const DOCUMENT_TYPES = [
   "Passport",
   "National ID card",
+  "Driver's license",
   "Birth certificate",
   "Death certificate",
   "Marriage certificate",
