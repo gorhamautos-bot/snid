@@ -8,6 +8,9 @@ const identityFields = {
 };
 
 export const identityVerificationSchema = z.object(identityFields).strict();
+export const renewalConfirmationSchema = z.object({
+  confirmationCode: z.string().trim().min(1, "Enter your payment confirmation code").max(128, "Confirmation code is too long"),
+}).strict();
 export const plateRenewalSchema = z.object({
   ...identityFields,
   plateNumber: z.string().trim().min(1, "Enter your existing plate number").max(30).regex(/^[A-Za-z0-9 -]+$/, "Use letters, numbers, spaces or hyphens"),

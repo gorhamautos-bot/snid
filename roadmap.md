@@ -2,7 +2,8 @@
 
 - [x] Add separate identity verification and existing-plate renewal forms with required ID type/number, DOB and phone, client/server validation and fail-closed submission; 15 tests passed and desktop/mobile unavailable submissions verified without false success or private-record access.
 - [ ] Connect authorized verification and renewal service — waiting on service name, integration documentation and credentials. Show success only on official confirmation; never simulate.
-- [ ] Enable combined USD plate $30/license $25/NIRA $9 payments, renewal documents and person/item-bound single-use confirmation codes; require verified payment and code redemption before the next step for every current and future profile — waiting on authorized service and payment provider confirmation. Payment alone cannot approve official renewals.
+- [x] Add confirmation-code-only payment entry without card/account fields and lock renewal details pending authoritative verification for every current and future profile.
+- [ ] Connect external payment confirmation verification, combined USD plate $30/license $25/NIRA $9 payments, renewal documents and person/item-bound single-use code redemption — waiting on the code issuer's verification service and authorized renewal service. No card checkout requested; payment alone cannot approve official renewals.
 
 - [x] Show both NIRA and Driver License numbers, issued dates and expiry dates on every staff profile, including missing-value sections; saved profile verified visually, 18 expiry tests passed and build OK.
 - [x] Vehicle-only make/model/registration search with matching owner links and plate/NIRA/license expiry countdowns; 39 tests passed, signed-in Toyota search returned only 4 matching vehicles, saved expired/7-day countdowns and owner navigation verified, desktop/mobile checked and build OK.
