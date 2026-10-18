@@ -2,7 +2,7 @@
 
 - [x] Add separate identity verification and existing-plate renewal forms with required ID type/number, DOB and phone, client/server validation and fail-closed submission; 15 tests passed and desktop/mobile unavailable submissions verified without false success or private-record access.
 - [ ] Connect authorized verification and renewal service — waiting on service name, integration documentation and credentials. Show success only on official confirmation; never simulate.
-- [x] Add confirmation-code-only payment entry without card/account fields and lock renewal details pending authoritative verification for every current and future profile.
+- [ ] Reorder renewal steps: verify person, select eligible renewals, Next, confirmation code; keep selection locked until authoritative identity verification and success locked until official confirmation.
 - [ ] Connect external payment confirmation verification, combined USD plate $30/license $25/NIRA $9 payments, renewal documents and person/item-bound single-use code redemption — waiting on the code issuer's verification service and authorized renewal service. No card checkout requested; payment alone cannot approve official renewals.
 
 - [x] Show both NIRA and Driver License numbers, issued dates and expiry dates on every staff profile, including missing-value sections; saved profile verified visually, 18 expiry tests passed and build OK.

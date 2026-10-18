@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
-import { identityVerificationSchema, plateRenewalSchema, renewalConfirmationSchema, type SubmissionUnavailable } from "./renewal-submission";
+import { identityVerificationSchema, plateRenewalSchema, renewalConfirmationSchema, type SubmissionUnavailable, type RenewalVerificationResult } from "./renewal-submission";
 
 export const verifyRenewalConfirmation = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => renewalConfirmationSchema.parse(input))
@@ -13,7 +13,7 @@ export const verifyRenewalConfirmation = createServerFn({ method: "POST" })
 // are configured. Do not look up private registry rows or treat payment as approval.
 export const submitIdentityVerification = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => identityVerificationSchema.parse(input))
-  .handler(async (): Promise<SubmissionUnavailable> => {
+  .handler(async (): Promise<RenewalVerificationResult> => {
     setResponseHeader("Cache-Control", "no-store");
     return { status: "unavailable", message: "Identity verification is unavailable. No information was sent to a verification service and your identity has not been verified." };
   });

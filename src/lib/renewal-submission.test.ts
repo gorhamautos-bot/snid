@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { identityVerificationSchema, plateRenewalSchema, renewalConfirmationSchema, renewalTotalCents } from "./renewal-submission";
+import { canContinueRenewal, identityVerificationSchema, plateRenewalSchema, renewalConfirmationSchema, renewalTotalCents } from "./renewal-submission";
+
+describe("renewal step order", () => {
+  it("requires person verification before selections can continue", () => expect(canContinueRenewal(false, ["plate"], ["plate"])).toBe(false));
+  it("requires a renewal selection before Next", () => expect(canContinueRenewal(true, [], ["plate"])).toBe(false));
+  it("allows multiple eligible renewals after verification", () => expect(canContinueRenewal(true, ["plate", "license", "nira"], ["plate", "license", "nira"])).toBe(true));
+  it("rejects a renewal not eligible for the verified person", () => expect(canContinueRenewal(true, ["nira"], ["license"])).toBe(false));
+});
 
 describe("confirmation-code-only payment entry", () => {
   it("requires a nonblank confirmation code", () => {
