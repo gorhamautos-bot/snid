@@ -407,7 +407,7 @@ export function PersonForm({
   }
 
   const setVehicle = (key: string, field: keyof VehicleFields, value: string) =>
-    setVehicles((vs) => vs.map((v) => (v.key === key ? { ...v, [field]: value } : v)));
+    setVehicles((vs) => vs.map((v) => (v.key === key ? { ...v, [field]: value, ...(field === "plate_renew_date" ? { plate_expiry_date: plateExpiryFromRenewal(value) ?? "" } : {}) } : v)));
 
   const addVehicleEntry = () =>
     setVehicles((vs) => [...vs, { key: nextVehicleKey(), ...emptyVehicle }]);

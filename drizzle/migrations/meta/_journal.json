@@ -127,6 +127,13 @@
       "when": 1792295359238,
       "tag": "0017_vehicle_plate_dates",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1792296714260,
+      "tag": "0018_automatic_annual_plate_expiry",
+      "breakpoints": true
     }
   ]
 }
