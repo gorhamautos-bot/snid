@@ -31,6 +31,7 @@ export const personInputSchema = z.object({
   gender: optionalText(40),
   date_of_birth: optionalText(10),
   national_id: optionalText(80),
+  driver_license_number: optionalText(80),
   address: optionalText(500),
   notes: optionalText(2000),
 });
