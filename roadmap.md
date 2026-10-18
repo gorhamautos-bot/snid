@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Hide NIRA and Driver License pictures until clicked across all existing and future profiles and identification uploads.
+- [x] Hide NIRA and Driver License pictures until clicked across all existing and future profiles and identification uploads; signed-in click/open/close verified and all 85 tests passed.
 
 - [x] Make uploaded images/documents clickable for viewing and add staff deletion requests with admin/manager approval; saved picture preview and upload/request/reload/approval/deletion verified in the signed-in UI, rollback-only database approval/rejection checks passed, and 16 related tests passed.
 
