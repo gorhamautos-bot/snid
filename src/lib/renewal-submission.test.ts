@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { identityVerificationSchema, plateRenewalSchema, renewalTotalCents } from "./renewal-submission";
+
+const identity = { documentType: "license", idNumber: "DL-123456", dateOfBirth: "1990-01-01", phone: "+252 612345678" };
+describe("separate official submission rules", () => {
+  it("requires ID type, number, birth date and phone for identity verification", () => {
+    expect(identityVerificationSchema.safeParse(identity).success).toBe(true);
+    for (const field of Object.keys(identity)) {
+      expect(identityVerificationSchema.safeParse({ ...identity, [field]: "" }).success).toBe(false);
+    }
+  });
+  it("allows State ID", () => {
+    expect(identityVerificationSchema.safeParse({ ...identity, documentType: "state_id" }).success).toBe(true);
+  });
+  it("requires existing plate in addition to identity fields for renewal", () => {
+    expect(plateRenewalSchema.safeParse(identity).success).toBe(false);
+    expect(plateRenewalSchema.safeParse({ ...identity, plateNumber: "ABC-123" }).success).toBe(true);
+    for (const field of Object.keys(identity)) {
+      expect(plateRenewalSchema.safeParse({ ...identity, plateNumber: "ABC-123", [field]: "" }).success).toBe(false);
+    }
+  });
+  it("rejects renewal fields in identity verification", () => {
+    expect(identityVerificationSchema.safeParse({ ...identity, plateNumber: "ABC-123" }).success).toBe(false);
+  });
+  it("rejects invalid or future birth dates", () => {
+    for (const dateOfBirth of ["2026-02-30", "2999-01-01"]) {
+      expect(identityVerificationSchema.safeParse({ ...identity, dateOfBirth }).success).toBe(false);
+    }
+  });
+});
+describe("USD renewal fees", () => {
+  it("charges 30 dollars for plate renewal", () => expect(renewalTotalCents(["plate"])).toBe(3000));
+  it("charges 25 dollars for license renewal", () => expect(renewalTotalCents(["license"])).toBe(2500));
+  it("charges 9 dollars for NIRA renewal", () => expect(renewalTotalCents(["nira"])).toBe(900));
+  it("combines two selections into one total", () => expect(renewalTotalCents(["plate", "license"])).toBe(5500));
+  it("combines all three into 64 dollars", () => expect(renewalTotalCents(["plate", "license", "nira"])).toBe(6400));
+  it("never charges twice for the same selected item", () => expect(renewalTotalCents(["plate", "plate"])).toBe(3000));
+});
