@@ -20,6 +20,7 @@ import { Route as AuthenticatedCourtsRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedFamilyEventsRouteImport } from './routes/_authenticated/family-events'
 import { Route as AuthenticatedPeopleRouteImport } from './routes/_authenticated/people'
 import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
+import { Route as ExploreIdRouteImport } from './routes/explore_.$id'
 import { Route as AuthenticatedCasesIdRouteImport } from './routes/_authenticated/cases_.$id'
 import { Route as AuthenticatedDocumentsIdRouteImport } from './routes/_authenticated/documents.$id'
 import { Route as AuthenticatedPeopleIdRouteImport } from './routes/_authenticated/people_.$id'
@@ -83,6 +84,11 @@ const AuthenticatedSearchRoute = AuthenticatedSearchRouteImport.update({
   path: '/search',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ExploreIdRoute = ExploreIdRouteImport.update({
+  id: '/explore_/$id',
+  path: '/explore/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedCasesIdRoute = AuthenticatedCasesIdRouteImport.update({
   id: '/cases_/$id',
   path: '/cases/$id',
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/family-events': typeof AuthenticatedFamilyEventsRoute
   '/people': typeof AuthenticatedPeopleRoute
   '/search': typeof AuthenticatedSearchRoute
+  '/explore/$id': typeof ExploreIdRoute
   '/cases/$id': typeof AuthenticatedCasesIdRoute
   '/documents/$id': typeof AuthenticatedDocumentsIdRoute
   '/people/$id': typeof AuthenticatedPeopleIdRoute
@@ -147,6 +154,7 @@ export interface FileRoutesByTo {
   '/family-events': typeof AuthenticatedFamilyEventsRoute
   '/people': typeof AuthenticatedPeopleRoute
   '/search': typeof AuthenticatedSearchRoute
+  '/explore/$id': typeof ExploreIdRoute
   '/cases/$id': typeof AuthenticatedCasesIdRoute
   '/documents/$id': typeof AuthenticatedDocumentsIdRoute
   '/people/$id': typeof AuthenticatedPeopleIdRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/_authenticated/family-events': typeof AuthenticatedFamilyEventsRoute
   '/_authenticated/people': typeof AuthenticatedPeopleRoute
   '/_authenticated/search': typeof AuthenticatedSearchRoute
+  '/explore_/$id': typeof ExploreIdRoute
   '/_authenticated/cases_/$id': typeof AuthenticatedCasesIdRoute
   '/_authenticated/documents/$id': typeof AuthenticatedDocumentsIdRoute
   '/_authenticated/people_/$id': typeof AuthenticatedPeopleIdRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/family-events'
     | '/people'
     | '/search'
+    | '/explore/$id'
     | '/cases/$id'
     | '/documents/$id'
     | '/people/$id'
@@ -205,6 +215,7 @@ export interface FileRouteTypes {
     | '/family-events'
     | '/people'
     | '/search'
+    | '/explore/$id'
     | '/cases/$id'
     | '/documents/$id'
     | '/people/$id'
@@ -224,6 +235,7 @@ export interface FileRouteTypes {
     | '/_authenticated/family-events'
     | '/_authenticated/people'
     | '/_authenticated/search'
+    | '/explore_/$id'
     | '/_authenticated/cases_/$id'
     | '/_authenticated/documents/$id'
     | '/_authenticated/people_/$id'
@@ -238,6 +250,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ExploreRoute: typeof ExploreRoute
   WelcomeRoute: typeof WelcomeRoute
+  ExploreIdRoute: typeof ExploreIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -318,6 +331,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/search'
       preLoaderRoute: typeof AuthenticatedSearchRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/explore_/$id': {
+      id: '/explore_/$id'
+      path: '/explore/$id'
+      fullPath: '/explore/$id'
+      preLoaderRoute: typeof ExploreIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/cases_/$id': {
       id: '/_authenticated/cases_/$id'
@@ -403,6 +423,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ExploreRoute: ExploreRoute,
   WelcomeRoute: WelcomeRoute,
+  ExploreIdRoute: ExploreIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -47,7 +47,7 @@ function PublicPersonPage() {
       <main className="page-shell py-8">
         {isPending ? <p role="status" className="text-muted-foreground">Loading person…</p> : error ? (
           <p role="alert" className="text-destructive">Could not load this person. Please try again.</p>
-        ) : !person ? <h1 className="text-2xl font-bold">Person not found</h1> : (
+        ) : !person || !data ? <h1 className="text-2xl font-bold">Person not found</h1> : (
           <>
             <div className="flex flex-wrap items-center gap-5 border-b border-border pb-8">
               <PersonPhoto path={person.photo_path} name={person.full_name ?? "Unknown"} size="md" wantedLevel={person.wanted_level} />
