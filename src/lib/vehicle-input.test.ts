@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { plateExpiryFromRenewal, vehicleFieldsSchema } from "./vehicle-input";
+import { omitUndefined, plateExpiryFromRenewal, vehicleFieldsSchema } from "./vehicle-input";
 
 describe("vehicle plate dates", () => {
   it("expires exactly one calendar year after renewal", () => {
@@ -26,5 +26,22 @@ describe("vehicle plate dates", () => {
   it("rejects invalid calendar dates", () => {
     expect(vehicleFieldsSchema.safeParse({ plate_renew_date: "2026-02-30" }).success).toBe(false);
     expect(vehicleFieldsSchema.safeParse({ plate_expiry_date: "not a date" }).success).toBe(false);
+  });
+});
+describe("omitUndefined", () => {
+  it("drops keys the caller never sent so partial updates cannot erase saved columns", () => {
+    const parsed = vehicleFieldsSchema.parse({ make: "Toyota" });
+    // the schema keeps omitted fields undefined...
+    expect(parsed.jurisdiction).toBeUndefined();
+    expect(parsed.case_number).toBeUndefined();
+    // ...but a partial update payload must not contain them at all
+    const payload = omitUndefined({ make: "Toyota", jurisdiction: undefined, case_number: undefined });
+    expect(payload).toEqual({ make: "Toyota" });
+    expect("jurisdiction" in payload).toBe(false);
+    expect("case_number" in payload).toBe(false);
+  });
+  it("keeps values that were explicitly provided, including nulls", () => {
+    expect(omitUndefined({ make: "Toyota", jurisdiction: null, case_number: "2026-03-0001" }))
+      .toEqual({ make: "Toyota", jurisdiction: null, case_number: "2026-03-0001" });
   });
 });

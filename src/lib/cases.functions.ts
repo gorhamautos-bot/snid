@@ -1,9 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getSupabase } from "@/lib/supabase-user.server";
+import { omitUndefined } from "@/lib/vehicle-input";
 
+// Omitted (undefined) values must stay undefined so partial updates can drop
+// them via omitUndefined; only present-but-empty values become null.
 const opt = (max: number) =>
-  z.string().trim().max(max).optional().transform((v) => (v ? v : null));
+  z.string().trim().max(max).optional().transform((v) => (v === undefined ? undefined : v ? v : null));
 
 export const getCase = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
@@ -63,13 +66,13 @@ export const updateCaseStatus = createServerFn({ method: "POST" })
     if (data.sentence) update.sentence = data.sentence;
     const { error } = await sb.from("criminal_records").update(update).eq("id", data.id);
     if (error) throw error;
-    const { error: he } = await sb.from("case_status_history").insert({
+    const { error: he } = await sb.from("case_status_history").insert(omitUndefined({
       criminal_record_id: data.id,
       status: data.status,
       status_date: data.status_date,
       sentence: data.sentence,
       notes: data.notes,
-    });
+    }));
     if (he) throw he;
     return { ok: true };
   });
@@ -137,7 +140,7 @@ export const updateDocument = createServerFn({ method: "POST" })
         .maybeSingle();
       if (rec?.person_id !== values.person_id) values.criminal_record_id = null;
     }
-    const { error } = await sb.from("person_files").update(values).eq("id", id);
+    const { error } = await sb.from("person_files").update(omitUndefined(values)).eq("id", id);
     if (error) throw error;
     return { ok: true };
   });
@@ -234,12 +237,12 @@ export const addCaseNote = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    const { error } = await getSupabase().from("case_status_history").insert({
+    const { error } = await getSupabase().from("case_status_history").insert(omitUndefined({
       criminal_record_id: data.id,
       entry_type: "note",
       status_date: data.note_date,
       notes: data.note,
-    });
+    }));
     if (error) throw error;
     return { ok: true };
   });

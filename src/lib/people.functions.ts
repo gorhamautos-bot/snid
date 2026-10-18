@@ -4,14 +4,16 @@ import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { wantedLevelSchema } from "@/lib/wanted";
 import { relationshipInputSchema } from "@/lib/relationship-input";
-import { vehicleFieldsSchema } from "@/lib/vehicle-input";
+import { omitUndefined, vehicleFieldsSchema } from "@/lib/vehicle-input";
 import { identificationFieldsSchema } from "@/lib/identification";
 export { vehicleFieldsSchema } from "@/lib/vehicle-input";
 
 import { getSupabase, requireRecordDeletion } from "@/lib/supabase-user.server";
 
+// Omitted (undefined) values must stay undefined so partial updates can drop
+// them via omitUndefined; only present-but-empty values become null.
 const optionalText = (max: number) =>
-  z.string().trim().max(max).optional().transform((v) => (v ? v : null));
+  z.string().trim().max(max).optional().transform((v) => (v === undefined ? undefined : v ? v : null));
 
 export const personInputSchema = z.object({
   ...identificationFieldsSchema.shape,
@@ -175,7 +177,7 @@ export const addPersonFile = createServerFn({ method: "POST" })
     const supabase = getSupabase();
     const { data: file, error } = await supabase
       .from("person_files")
-      .insert({
+      .insert(omitUndefined({
         person_id: data.person_id,
         file_name: data.file_name,
         file_path: data.file_path,
@@ -186,7 +188,7 @@ export const addPersonFile = createServerFn({ method: "POST" })
         expiry_date: data.expiry_date,
         case_status: data.case_status,
         criminal_record_id: data.criminal_record_id ?? null,
-      })
+      }))
       .select("*")
       .single();
     if (error) throw error;
@@ -303,15 +305,15 @@ export const addCriminalRecord = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const supabase = getSupabase();
-    const { data: rec, error } = await supabase.from("criminal_records").insert(data).select("id").single();
+    const { data: rec, error } = await supabase.from("criminal_records").insert(omitUndefined(data)).select("id").single();
     if (error) throw error;
-    await supabase.from("case_status_history").insert({
+    await supabase.from("case_status_history").insert(omitUndefined({
       criminal_record_id: rec.id,
       status: data.status,
       status_date: data.offense_date,
       sentence: data.sentence,
       notes: "Record created",
-    });
+    }));
     return { ok: true, id: rec.id };
   });
 
@@ -325,7 +327,7 @@ export const updateCriminalRecord = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { id, ...values } = data;
     const supabase = getSupabase();
-    const { error } = await supabase.from("criminal_records").update(values).eq("id", id);
+    const { error } = await supabase.from("criminal_records").update(omitUndefined(values)).eq("id", id);
     if (error) throw error;
     return { ok: true };
   });
@@ -363,7 +365,7 @@ export const addVehicle = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const supabase = getSupabase();
     const { plate_renew_date, plate_expiry_date, ...fields } = data;
-    const { error } = await supabase.from("vehicles").insert({ ...fields, plate_renew_date: plate_renew_date ?? null, plate_expiry_date: plate_expiry_date ?? null });
+    const { error } = await supabase.from("vehicles").insert(omitUndefined({ ...fields, plate_renew_date: plate_renew_date ?? null, plate_expiry_date: plate_expiry_date ?? null }));
     if (error) throw error;
     return { ok: true };
   });
@@ -376,12 +378,9 @@ export const updateVehicle = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data }) => {
-    const { id, plate_renew_date, plate_expiry_date, ...values } = data;
+    const { id, ...values } = data;
     const supabase = getSupabase();
-    const { error } = await supabase.from("vehicles").update({ ...values,
-      ...(plate_renew_date !== undefined ? { plate_renew_date } : {}),
-      ...(plate_expiry_date !== undefined ? { plate_expiry_date } : {}),
-    }).eq("id", id);
+    const { error } = await supabase.from("vehicles").update(omitUndefined(values)).eq("id", id);
     if (error) throw error;
     return { ok: true };
   });
@@ -538,7 +537,7 @@ export const addRelationship = createServerFn({ method: "POST" })
         `and(person_id.eq.${data.person_id},related_person_id.eq.${data.related_person_id}),and(person_id.eq.${data.related_person_id},related_person_id.eq.${data.person_id})`,
       );
     if (existing && existing.length > 0) throw new Error("These people are already linked");
-    const { error } = await supabase.from("family_relationships").insert(data);
+    const { error } = await supabase.from("family_relationships").insert(omitUndefined(data));
     if (error) throw error;
     return { ok: true };
   });
