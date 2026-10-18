@@ -27,7 +27,7 @@ describe("isPlateExpired", () => {
 describe("daysSincePlateExpired", () => {
   it("returns whole days elapsed since the expiry date", () => {
     expect(daysSincePlateExpired("2026-10-15", new Date("2026-10-18T12:00:00Z"))).toBe(3);
-    expect(daysSincePlateExpired("2020-01-01", new Date("2026-10-18T12:00:00Z"))).toBe(2477);
+    expect(daysSincePlateExpired("2020-01-01", new Date("2026-10-18T12:00:00Z"))).toBe(2482);
   });
 
   it("returns null when the expiry date is today or in the future", () => {
