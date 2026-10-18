@@ -218,7 +218,8 @@ export function PersonForm({
   const [family, setFamily] = useState<FamilyEntry[]>([]);
   const [docs, setDocs] = useState<DocEntry[]>([]);
   const [idFile, setIdFile] = useState<File | null>(null);
-  const [idType, setIdType] = useState<IdentificationType>("nira");
+  const [licenseFile, setLicenseFile] = useState<File | null>(null);
+  const [idType, setIdType] = useState<IdentificationType | "">("");
   const [savedIdentificationFiles, setSavedIdentificationFiles] = useState<{ id: string; file_name: string; document_type: string | null }[]>([]);
   const [peopleOptions, setPeopleOptions] = useState<{ id: string; full_name: string; date_of_birth: string | null }[]>([]);
   const loadFamily = useServerFn(getFamily);
@@ -306,7 +307,8 @@ export function PersonForm({
     setFamily([]);
     setDocs([]);
     setIdFile(null);
-    setIdType(typeof src["driver_license_number"] === "string" && src["driver_license_number"] && !next.national_id ? "license" : "nira");
+    setLicenseFile(null);
+    setIdType(typeof src["driver_license_number"] === "string" && src["driver_license_number"] && !next.national_id ? "license" : next.national_id ? "nira" : "");
     setSavedIdentificationFiles([]);
     loadOptions().then(setPeopleOptions).catch(() => {});
     if (person?.id) {
