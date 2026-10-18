@@ -267,6 +267,8 @@ function PersonDetailPage() {
     ["Date of birth", person.date_of_birth],
     ["Date of death", person.date_of_death],
     ["ID Number (NIRA)", person.national_id],
+    ["NIRA expire date", person.national_id_expiry_date],
+    ["Driver license expire date", person.driver_license_expiry_date],
     ["Phone", person.phone],
     ["Email", person.email],
     ["House number", person.house_number],
@@ -343,19 +345,30 @@ function PersonDetailPage() {
       </div>
 
       <dl className="mt-8 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-        {rows.map(([label, value]) => (
-          <div
-            key={label}
-            className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr] sm:gap-4 sm:px-5"
-          >
-            <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:pt-0.5">
-              {label}
-            </dt>
-            <dd className="whitespace-pre-wrap text-sm">
-              {value ? value : <span className="text-muted-foreground">Not set</span>}
-            </dd>
-          </div>
-        ))}
+        {rows.map(([label, value]) => {
+          const isExpiry = label === "NIRA expire date" || label === "Driver license expire date";
+          const overdue = isExpiry ? identificationExpiryLabel(value) : null;
+          return (
+            <div
+              key={label}
+              className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr] sm:gap-4 sm:px-5"
+            >
+              <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:pt-0.5">
+                {label}
+              </dt>
+              <dd className="whitespace-pre-wrap text-sm">
+                {value ? (
+                  <>
+                    <span className={overdue ? "font-semibold text-destructive" : undefined}>{value}</span>
+                    {overdue && <span className="ml-2 font-semibold text-destructive">· {overdue}</span>}
+                  </>
+                ) : (
+                  <span className="text-muted-foreground">Not set</span>
+                )}
+              </dd>
+            </div>
+          );
+        })}
       </dl>
 
       {[
