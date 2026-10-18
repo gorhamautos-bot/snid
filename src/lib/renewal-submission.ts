@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { expiryStatus } from "./expiry-status";
+import type { RenewalReceiptData } from "./renewal-receipt";
 
 const identityFields = {
   documentType: z.enum(["license", "state_id"]),
@@ -55,3 +56,4 @@ export function renewalTotalCents(items: RenewalItem[]): number {
 }
 
 export type SubmissionUnavailable = { status: "unavailable"; message: string };
+export type RenewalCompletionResult = SubmissionUnavailable | { status: "completed"; receipt: RenewalReceiptData };
