@@ -4,6 +4,8 @@ import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { wantedLevelSchema } from "@/lib/wanted";
 import { relationshipInputSchema } from "@/lib/relationship-input";
+import { vehicleFieldsSchema } from "@/lib/vehicle-input";
+export { vehicleFieldsSchema } from "@/lib/vehicle-input";
 
 import { getSupabase, requireRecordDeletion } from "@/lib/supabase-user.server";
 
@@ -342,17 +344,6 @@ export type CriminalRecordRow = {
   created_at: string;
 };
 
-export const vehicleFieldsSchema = z.object({
-  make: optionalText(120),
-  model: optionalText(120),
-  year: optionalText(10),
-  color: optionalText(60),
-  plate_number: optionalText(40),
-  insurance: optionalText(200),
-  jurisdiction: optionalText(200),
-  case_number: optionalText(40),
-});
-
 export const addVehicle = createServerFn({ method: "POST" })
   .inputValidator((data) =>
     z
@@ -401,6 +392,8 @@ export type VehicleRow = {
   color: string | null;
   plate_number: string | null;
   insurance: string | null;
+  plate_renew_date: string | null;
+  plate_expiry_date: string | null;
   jurisdiction: string | null;
   case_number: string | null;
   created_at: string;

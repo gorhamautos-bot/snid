@@ -527,7 +527,8 @@ function PersonDetailPage() {
                     {[
                       v.case_number && `Case ${v.case_number}`,
                       v.plate_number && `Plate ${v.plate_number}`,
-                      v.insurance && `Insurance: ${v.insurance}`,
+                      v.plate_renew_date && `Plate Renew Date: ${v.plate_renew_date}`,
+                      v.plate_expiry_date && `Expiring Date: ${v.plate_expiry_date}`,
                       v.jurisdiction,
                     ]
                       .filter(Boolean)

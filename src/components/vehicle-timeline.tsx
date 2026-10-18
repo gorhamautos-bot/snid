@@ -10,7 +10,7 @@ import { Button } from "@/components/ui-bits";
 import { VehicleEditForm } from "@/components/record-edit-form";
 import { SavedRecordEditButton } from "@/components/record-actions";
 
-const fieldLabels: Record<string, string> = { jurisdiction: "Court Names", case_number: "Case number", plate_number: "License plate", status: "Status" };
+const fieldLabels: Record<string, string> = { jurisdiction: "Court Names", case_number: "Case number", plate_number: "License plate", status: "Status", plate_renew_date: "Plate Renew Date", plate_expiry_date: "Expiring Date" };
 
 type Props = {
   personId: string; caseId: string;
@@ -59,6 +59,7 @@ export function VehicleTimeline({ personId, caseId, history }: Props) {
                 {data.vehicles.some((v) => v.id === entry.vehicle.id) && <SavedRecordEditButton personId={personId} recordId={entry.vehicle.id} kind="vehicle" />}
               </div>
               <p className="mt-1 break-words text-sm text-muted-foreground">Court Names: {entry.court || "Not entered"}</p>
+              <p className="break-words text-sm text-muted-foreground">Plate Renew Date: {entry.vehicle.plate_renew_date || "Not entered"} · Expiring Date: {entry.vehicle.plate_expiry_date || "Not entered"}</p>
               <p className="break-words text-sm text-muted-foreground">Case number: {entry.caseId ? <Link to="/cases/$id" params={{ id: entry.caseId }} className="font-medium text-primary hover:underline">{entry.caseNumber}</Link> : entry.caseNumber || "Not linked"}</p>
               <p className="mt-1 text-xs text-muted-foreground">Last vehicle update: {new Date(entry.lastUpdated).toLocaleString()}</p>
               {entry.fields.length > 0 && <dl className="mt-2 space-y-1 text-sm">{entry.fields.map((field) => <div key={field.field} className="grid gap-1 sm:grid-cols-[160px_1fr]">
