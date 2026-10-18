@@ -31,9 +31,9 @@ describe("vehicle plate dates", () => {
 describe("omitUndefined", () => {
   it("drops keys the caller never sent so partial updates cannot erase saved columns", () => {
     const parsed = vehicleFieldsSchema.parse({ make: "Toyota" });
-    // the schema transforms omitted fields to null...
-    expect(parsed.jurisdiction).toBeNull();
-    expect(parsed.case_number).toBeNull();
+    // the schema keeps omitted fields undefined...
+    expect(parsed.jurisdiction).toBeUndefined();
+    expect(parsed.case_number).toBeUndefined();
     // ...but a partial update payload must not contain them at all
     const payload = omitUndefined({ make: "Toyota", jurisdiction: undefined, case_number: undefined });
     expect(payload).toEqual({ make: "Toyota" });

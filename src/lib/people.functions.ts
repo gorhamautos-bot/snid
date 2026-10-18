@@ -10,8 +10,10 @@ export { vehicleFieldsSchema } from "@/lib/vehicle-input";
 
 import { getSupabase, requireRecordDeletion } from "@/lib/supabase-user.server";
 
+// Omitted (undefined) values must stay undefined so partial updates can drop
+// them via omitUndefined; only present-but-empty values become null.
 const optionalText = (max: number) =>
-  z.string().trim().max(max).optional().transform((v) => (v ? v : null));
+  z.string().trim().max(max).optional().transform((v) => (v === undefined ? undefined : v ? v : null));
 
 export const personInputSchema = z.object({
   ...identificationFieldsSchema.shape,
