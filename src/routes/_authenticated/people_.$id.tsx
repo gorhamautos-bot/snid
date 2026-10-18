@@ -30,7 +30,7 @@ import { caseStatusBadgeClass } from "@/lib/utils";
 import { listCourts } from "@/lib/courts.functions";
 import { listRecordChanges } from "@/lib/record-access.functions";
 import { searchCriminalRecords, searchVehicles, type VehicleOwnership } from "@/lib/record-search";
-import { isPlateExpired } from "@/lib/plate-status";
+import { daysSincePlateExpired, isPlateExpired } from "@/lib/plate-status";
 import { collectDeletedVehicles } from "@/lib/vehicle-timeline";
 import { generateProfileSummary } from "@/lib/ai.functions";
 
@@ -510,6 +510,7 @@ function PersonDetailPage() {
           <ul className="divide-y divide-border">
             {shownVehicles.map((v) => {
               const plateExpired = isPlateExpired(v.plate_expiry_date);
+              const expiredDays = daysSincePlateExpired(v.plate_expiry_date);
               return (
               <li key={v.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1 text-sm">
@@ -527,7 +528,7 @@ function PersonDetailPage() {
                     ) : null}
                     {plateExpired ? (
                       <span className="ml-2 rounded-md bg-destructive px-2 py-0.5 text-xs font-medium text-destructive-foreground">
-                        Plate expired
+                        Plate expired · {expiredDays} day{expiredDays === 1 ? "" : "s"} since
                       </span>
                     ) : null}
                   </p>
