@@ -8,9 +8,9 @@ describe("single identification uploads", () => {
       expect(() => validateIdentificationUploads([], [image])).not.toThrow();
       expect(() => validateIdentificationUploads([], [image, image])).toThrow();
     });
-    it(`blocks additional ${type} uploads for existing profiles`, () => {
-      expect(() => validateIdentificationUploads([{ document_type: type }], [image])).toThrow();
-      expect(() => validateIdentificationUploads([{ document_type: type }, { document_type: type }], [image])).toThrow();
+    it(`allows one replacement ${type} image for existing profiles`, () => {
+      expect(() => validateIdentificationUploads([{ document_type: type }], [image])).not.toThrow();
+      expect(() => validateIdentificationUploads([{ document_type: type }, { document_type: type }], [image])).not.toThrow();
     });
     it(`rejects non-image ${type} files`, () => {
       expect(() => validateIdentificationUploads([], [{ ...image, mime_type: "application/pdf" }])).toThrow();

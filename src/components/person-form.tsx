@@ -636,7 +636,7 @@ export function PersonForm({
                     </div>
                     <div className="sm:col-span-2">
                       <label className="field-label" htmlFor="pf-id-upload">{idKeys.uploadLabel}</label>
-                      <input key={idType} id="pf-id-upload" type="file" accept="image/*" disabled={savedFiles.length > 0 || busy} className="field-input" onChange={(e) => {
+                      <input key={idType} id="pf-id-upload" type="file" accept="image/*" disabled={busy} className="field-input" onChange={(e) => {
                         const files = Array.from(e.target.files ?? []);
                         try {
                           validateIdentificationUploads(savedFiles, files.map((file) => ({ document_type: isNira ? "National ID card" : "Driver's license", mime_type: file.type })));
@@ -647,7 +647,6 @@ export function PersonForm({
                         }
                         e.target.value = "";
                       }} />
-                      {savedFiles.length > 0 && <p className="mt-2 text-sm text-muted-foreground">An image is already saved.</p>}
                       <IdentificationPictures files={selectedFiles} savedFiles={savedFiles} />
                     </div>
                   </>
