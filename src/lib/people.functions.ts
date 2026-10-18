@@ -6,6 +6,7 @@ import { wantedLevelSchema } from "@/lib/wanted";
 import { relationshipInputSchema } from "@/lib/relationship-input";
 import { omitUndefined, vehicleFieldsSchema } from "@/lib/vehicle-input";
 import { identificationFieldsSchema } from "@/lib/identification";
+import { approvalReasonSchema } from "@/lib/approval-input";
 export { vehicleFieldsSchema } from "@/lib/vehicle-input";
 
 import { getSupabase, requireRecordDeletion } from "@/lib/supabase-user.server";
@@ -136,14 +137,14 @@ export const createPerson = createServerFn({ method: "POST" })
 
 export const updatePerson = createServerFn({ method: "POST" })
   .inputValidator((data) =>
-    z.object({ id: z.string().uuid() }).extend(personInputSchema.shape).parse(data),
+    z.object({ id: z.string().uuid(), reason: approvalReasonSchema, photo_path: z.string().max(600).optional() }).extend(personInputSchema.shape).parse(data),
   )
   .handler(async ({ data }) => {
     const supabase = getSupabase();
-    const { id, ...values } = data;
-    const { error } = await supabase.from("people").update(withFullName(values)).eq("id", id);
+    const { id, reason, photo_path, ...values } = data;
+    const { data: requestId, error } = await supabase.rpc("submit_profile_change", { _record_id: id, _target_table: "people", _values: { ...withFullName(values), ...(photo_path ? { photo_path } : {}) }, _reason: reason });
     if (error) throw error;
-    return { ok: true };
+    return { ok: true, requestId };
   });
 
 export const deletePerson = createServerFn({ method: "POST" })
@@ -261,14 +262,11 @@ export type PersonFileRow = {
 
 export const setPersonPhoto = createServerFn({ method: "POST" })
   .inputValidator((data) =>
-    z.object({ id: z.string().uuid(), photo_path: z.string().min(1).max(600) }).parse(data),
+    z.object({ id: z.string().uuid(), photo_path: z.string().min(1).max(600), reason: approvalReasonSchema }).parse(data),
   )
   .handler(async ({ data }) => {
     const supabase = getSupabase();
-    const { error } = await supabase
-      .from("people")
-      .update({ photo_path: data.photo_path })
-      .eq("id", data.id);
+    const { error } = await supabase.rpc("submit_profile_change", { _record_id: data.id, _target_table: "people", _values: { photo_path: data.photo_path }, _reason: data.reason });
     if (error) throw error;
     return { ok: true };
   });
