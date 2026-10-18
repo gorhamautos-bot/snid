@@ -134,6 +134,13 @@
       "when": 1792296714260,
       "tag": "0018_automatic_annual_plate_expiry",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1792297763537,
+      "tag": "0019_identification_dates_and_driver_license",
+      "breakpoints": true
     }
   ]
 }
