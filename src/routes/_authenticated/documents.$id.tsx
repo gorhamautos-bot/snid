@@ -8,6 +8,8 @@ import { getDocument, updateDocument } from "@/lib/cases.functions";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 import { caseStatusSelectClass } from "@/lib/utils";
+import { IdentificationExpiry } from "@/components/identification-expiry";
+import { identificationExpiryLabel } from "@/lib/identification";
 import { DOCUMENT_TYPES } from "@/components/person-form";
 
 export const Route = createFileRoute("/_authenticated/documents/$id")({
@@ -145,7 +147,8 @@ function DocumentPage() {
             </div>
             <div>
               <label className="field-label" htmlFor="doc-expiry">Expiry date</label>
-              <input id="doc-expiry" type="date" className="field-input" value={form.expiry_date} onChange={(e) => setForm({ ...form, expiry_date: e.target.value })} />
+              <input id="doc-expiry" type="date" className={`field-input ${identificationExpiryLabel(form.expiry_date) ? "text-destructive border-destructive" : ""}`} value={form.expiry_date} onChange={(e) => setForm({ ...form, expiry_date: e.target.value })} />
+              <IdentificationExpiry date={form.expiry_date} />
             </div>
             <div>
               <label className="field-label" htmlFor="doc-status">Case</label>

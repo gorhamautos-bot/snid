@@ -31,6 +31,8 @@ import { Modal, Button } from "@/components/ui-bits";
 import { caseStatusSelectClass } from "@/lib/utils";
 import { useRecordPermissions } from "@/hooks/use-record-permissions";
 import { wantedClass } from "@/lib/wanted";
+import { IdentificationExpiry } from "@/components/identification-expiry";
+import { identificationFieldsSchema, identificationExpiryLabel } from "@/lib/identification";
 import { plateExpiryFromRenewal } from "@/lib/vehicle-input";
 
 const emptyValues = {
@@ -41,6 +43,11 @@ const emptyValues = {
   date_of_death: "",
   gender: "",
   national_id: "",
+  national_id_issued_date: "",
+  national_id_expiry_date: "",
+  driver_license_number: "",
+  driver_license_issued_date: "",
+  driver_license_expiry_date: "",
   phone: "",
   email: "",
   house_number: "",
@@ -73,6 +80,16 @@ const sections: Section[] = [
     title: "Somali National Identification Number",
     fields: [
       { key: "national_id", label: "ID Number (NIRA)" },
+      { key: "national_id_issued_date", label: "Issued date:", type: "date" },
+      { key: "national_id_expiry_date", label: "Expire date:", type: "date" },
+    ],
+  },
+  {
+    title: "Driver’s license",
+    fields: [
+      { key: "driver_license_number", label: "Driver license number" },
+      { key: "driver_license_issued_date", label: "Issued date:", type: "date" },
+      { key: "driver_license_expiry_date", label: "Expire date:", type: "date" },
     ],
   },
   {
@@ -212,6 +229,9 @@ export function PersonForm({
   const [busy, setBusy] = useState(false);
   const [family, setFamily] = useState<FamilyEntry[]>([]);
   const [docs, setDocs] = useState<DocEntry[]>([]);
+  const [idFile, setIdFile] = useState<File | null>(null);
+  const [licenseFile, setLicenseFile] = useState<File | null>(null);
+  const [savedIdentificationFiles, setSavedIdentificationFiles] = useState<{ id: string; file_name: string; document_type: string | null }[]>([]);
   const [peopleOptions, setPeopleOptions] = useState<{ id: string; full_name: string; date_of_birth: string | null }[]>([]);
   const loadFamily = useServerFn(getFamily);
   const addRelFn = useServerFn(addRelationship);
@@ -244,7 +264,11 @@ export function PersonForm({
   }
 
   async function saveDocs(personId: string) {
-    for (const d of docs) {
+    const identificationDocs: DocEntry[] = [
+      { key: "id-card", type: "National ID card", date: values.national_id_issued_date, expiry: values.national_id_expiry_date, caseStatus: "", file: idFile },
+      { key: "driver-license", type: "Driver's license", date: values.driver_license_issued_date, expiry: values.driver_license_expiry_date, caseStatus: "", file: licenseFile },
+    ];
+    for (const d of [...docs, ...identificationDocs]) {
       if (!d.file) continue;
       const path = `${personId}/${crypto.randomUUID()}-${d.file.name.replace(/[/\\]/g, "_")}`;
       const { error } = await supabase.storage.from("person-files").upload(path, d.file);
@@ -293,6 +317,9 @@ export function PersonForm({
     setVehicles([]);
     setFamily([]);
     setDocs([]);
+    setIdFile(null);
+    setLicenseFile(null);
+    setSavedIdentificationFiles([]);
     loadOptions().then(setPeopleOptions).catch(() => {});
     if (person?.id) {
       loadFamily({ data: { id: person.id } })
@@ -312,6 +339,15 @@ export function PersonForm({
         .catch(() => {});
       loadPerson({ data: { id: person.id } })
         .then((res) => {
+          setValues((current) => {
+            const loaded = { ...current };
+            for (const k of Object.keys(emptyValues) as FieldName[]) {
+              const value = res.person[k];
+              loaded[k] = typeof value === "string" ? value : "";
+            }
+            return loaded;
+          });
+          setSavedIdentificationFiles(res.files.filter((file) => ["National ID card", "Driver's license"].includes(file.document_type ?? "")));
           setRecords(
             (res.records as CriminalRecordRow[]).map((r) => ({
               key: nextRecordKey(),
@@ -450,6 +486,7 @@ export function PersonForm({
     e.preventDefault();
     setBusy(true);
     try {
+      identificationFieldsSchema.parse(values);
       if (person?.id) {
         await saveExisting({ data: { id: person.id, ...values, wanted_level: wantedLevel } });
         await uploadPhoto(person.id);
@@ -542,14 +579,24 @@ export function PersonForm({
                     <input
                       id={`pf-${f.key}`}
                       type={f.type ?? "text"}
-                      className="field-input"
+                      className={`field-input ${f.key.endsWith("expiry_date") && identificationExpiryLabel(values[f.key]) ? "text-destructive border-destructive" : ""}`}
                       required={f.key === "first_name"}
                       value={values[f.key]}
                       onChange={(e) => set(f.key, e.target.value)}
                     />
                   )}
+                  {f.key.endsWith("expiry_date") && <IdentificationExpiry date={values[f.key]} />}
                 </div>
               ))}
+              {(section.title === "Somali National Identification Number" || section.title === "Driver’s license") && (
+                <div className="sm:col-span-2">
+                  <label className="field-label" htmlFor={section.title === "Somali National Identification Number" ? "pf-id-upload" : "pf-license-upload"}>
+                    {section.title === "Somali National Identification Number" ? "Upload ID card" : "Upload driver’s license"}
+                  </label>
+                  <input id={section.title === "Somali National Identification Number" ? "pf-id-upload" : "pf-license-upload"} type="file" accept="image/*,application/pdf" className="field-input" onChange={(e) => section.title === "Somali National Identification Number" ? setIdFile(e.target.files?.[0] ?? null) : setLicenseFile(e.target.files?.[0] ?? null)} />
+                  {savedIdentificationFiles.filter((file) => file.document_type === (section.title === "Somali National Identification Number" ? "National ID card" : "Driver's license")).map((file) => <p key={file.id} className="mt-1 break-all text-xs text-muted-foreground">{file.file_name}</p>)}
+                </div>
+              )}
             </div>
           </fieldset>
         ))}

@@ -5,6 +5,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { wantedLevelSchema } from "@/lib/wanted";
 import { relationshipInputSchema } from "@/lib/relationship-input";
 import { vehicleFieldsSchema } from "@/lib/vehicle-input";
+import { identificationFieldsSchema } from "@/lib/identification";
 export { vehicleFieldsSchema } from "@/lib/vehicle-input";
 
 import { getSupabase, requireRecordDeletion } from "@/lib/supabase-user.server";
@@ -13,6 +14,7 @@ const optionalText = (max: number) =>
   z.string().trim().max(max).optional().transform((v) => (v ? v : null));
 
 export const personInputSchema = z.object({
+  ...identificationFieldsSchema.shape,
   wanted_level: wantedLevelSchema,
   first_name: z.string().trim().min(1, "First name is required").max(100),
   middle_name: optionalText(100),
@@ -36,7 +38,8 @@ export const personInputSchema = z.object({
 function withFullName(v: PersonInput) {
   const { wanted_level, ...fields } = v;
   return {
-    ...fields,
+    ...Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)),
+    first_name: v.first_name,
     ...(wanted_level !== undefined ? { wanted_level } : {}),
     full_name: [v.first_name, v.middle_name, v.last_name].filter(Boolean).join(" "),
   };
@@ -228,6 +231,11 @@ export type PersonRow = {
   gender: string | null;
   date_of_birth: string | null;
   national_id: string | null;
+  national_id_issued_date: string | null;
+  national_id_expiry_date: string | null;
+  driver_license_number: string | null;
+  driver_license_issued_date: string | null;
+  driver_license_expiry_date: string | null;
   photo_path: string | null;
   wanted_level: number | null;
   created_at: string;
