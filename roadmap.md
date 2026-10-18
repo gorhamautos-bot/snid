@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Move Vehicle information directly below Driver License / Identification in shared profile details and entry forms; verify saved and new profiles.
+- [x] Move Vehicle information directly below Driver License / Identification in shared profile details and entry forms; signed-in saved profile and new-person form order verified, screenshots checked, no runtime errors and build OK.
 
 - [x] Hide old identification images until a matching type or number search; separate NIRA/license results and scope each history to its profile on forms and document lists. Saved profile, edit form and global type/number search checked; 26 related tests passed.
 - [x] Add per-person NIRA and driver license renewal alerts starting 30 days before expiry. Both 15-day form countdowns verified without saving changes; registry alert column checked; 30 related tests passed. Saved current dates are not within the warning window.
