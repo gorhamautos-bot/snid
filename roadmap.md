@@ -48,3 +48,4 @@
 - [x] Expiry alerts on Cases page (court documents expiring within 30 days or expired)
 
 - [ ] Undo staff-login step: waiting on the user to revert from History
+- [x] Identification type dropdown (NIRA / Driver License) with automatic expiry (NIRA 10 years, license 3 years), red expired-days warnings and per-type uploads; verified live and test data cleaned up.
