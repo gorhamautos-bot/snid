@@ -6,6 +6,9 @@ import { getPerson } from "@/lib/people.functions";
 import { buildVehicleTimeline } from "@/lib/vehicle-timeline";
 import { caseStatusBadgeClass } from "@/lib/utils";
 import { listRecordChanges } from "@/lib/record-access.functions";
+import { Button } from "@/components/ui-bits";
+import { VehicleEditForm } from "@/components/record-edit-form";
+import { SavedRecordEditButton } from "@/components/record-actions";
 
 const fieldLabels: Record<string, string> = { jurisdiction: "Court Names", case_number: "Case number", plate_number: "License plate", status: "Status" };
 
@@ -20,13 +23,15 @@ export function VehicleTimeline({ personId, caseId, history }: Props) {
   const { data } = useSuspenseQuery({ queryKey: ["person", personId], queryFn: () => fetchPerson({ data: { id: personId } }) });
   const { data: changes } = useSuspenseQuery({ queryKey: ["record-changes", personId, undefined], queryFn: () => fetchChanges({ data: { personId } }) });
   const [ownership, setOwnership] = useState<"" | "current" | "previous">("");
+  const [addOpen, setAddOpen] = useState(false);
   const entries = buildVehicleTimeline(personId, data.vehicles, data.records, caseId, history, changes)
     .filter((entry) => (ownership === "current" ? !entry.deleted : ownership === "previous" ? entry.deleted : true));
   return (
     <section className="mt-10" aria-labelledby="vehicle-timeline-heading">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="vehicle-timeline-heading" className="text-lg font-semibold">Vehicle timeline</h2>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Button onClick={() => setAddOpen(true)}>+ Add vehicle</Button>
           <label htmlFor="vehicle-timeline-ownership" className="text-sm text-muted-foreground">Show</label>
           <select
             id="vehicle-timeline-ownership"
@@ -51,6 +56,7 @@ export function VehicleTimeline({ personId, caseId, history }: Props) {
                 <h3 className="font-semibold">{[entry.vehicle.make, entry.vehicle.model].filter(Boolean).join(" ") || "Vehicle"}{entry.vehicle.plate_number ? ` · ${entry.vehicle.plate_number}` : ""}</h3>
                 {entry.status && <span className={caseStatusBadgeClass(entry.status)}>{entry.status}</span>}
                 {entry.deleted && <span className="text-xs font-medium text-destructive">Deleted vehicle</span>}
+                {data.vehicles.some((v) => v.id === entry.vehicle.id) && <SavedRecordEditButton personId={personId} recordId={entry.vehicle.id} kind="vehicle" />}
               </div>
               <p className="mt-1 break-words text-sm text-muted-foreground">Court Names: {entry.court || "Not entered"}</p>
               <p className="break-words text-sm text-muted-foreground">Case number: {entry.caseId ? <Link to="/cases/$id" params={{ id: entry.caseId }} className="font-medium text-primary hover:underline">{entry.caseNumber}</Link> : entry.caseNumber || "Not linked"}</p>
@@ -63,6 +69,7 @@ export function VehicleTimeline({ personId, caseId, history }: Props) {
           ))}
         </ol>
       )}
+      <VehicleEditForm personId={personId} open={addOpen} onClose={() => setAddOpen(false)} />
     </section>
   );
 }

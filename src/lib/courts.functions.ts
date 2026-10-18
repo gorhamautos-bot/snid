@@ -38,3 +38,12 @@ export const deleteCourt = createServerFn({ method: "POST" })
     if (error) throw error;
     return { ok: true };
   });
+
+export const updateCourt = createServerFn({ method: "POST" })
+  .inputValidator((input) => z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(200), jurisdiction: z.string().trim().min(1).max(200), case_prefix: z.string().trim().min(1).max(40) }).parse(input))
+  .handler(async ({ data }) => {
+    const { id, ...values } = data;
+    const { error } = await getSupabase().from("courts").update(values).eq("id", id).select("id").single();
+    if (error) throw error;
+    return { ok: true };
+  });

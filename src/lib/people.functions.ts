@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { wantedLevelSchema } from "@/lib/wanted";
+import { relationshipInputSchema } from "@/lib/relationship-input";
 
 import { getSupabase, requireRecordDeletion } from "@/lib/supabase-user.server";
 
@@ -439,13 +440,15 @@ const spouseLike: Relation[] = ["spouse", "wife", "husband"];
 export type FamilyLink = {
   id: string;
   relationship: Relation;
+  marriage_date: string | null;
+  divorce_date: string | null;
   person: { id: string; full_name: string; photo_path: string | null; wanted_level: number | null; date_of_birth: string | null; gender: string | null };
 };
 
 async function loadFamily(supabase: SupabaseClient<Database>, personId: string): Promise<FamilyLink[]> {
   const { data, error } = await supabase
     .from("family_relationships")
-    .select("id, person_id, related_person_id, relationship")
+    .select("id, person_id, related_person_id, relationship, marriage_date, divorce_date")
     .or(`person_id.eq.${personId},related_person_id.eq.${personId}`);
   if (error) throw error;
   const rows = data ?? [];
@@ -463,7 +466,7 @@ async function loadFamily(supabase: SupabaseClient<Database>, personId: string):
     const other = byId.get(mine ? r.related_person_id : r.person_id);
     if (!other) continue;
     const rel = r.relationship as Relation;
-    links.push({ id: r.id, relationship: mine ? rel : inverseOf(rel, other.gender), person: other });
+    links.push({ id: r.id, relationship: mine ? rel : inverseOf(rel, other.gender), marriage_date: r.marriage_date, divorce_date: r.divorce_date, person: other });
   }
   return links;
 }
@@ -541,6 +544,31 @@ export const deleteRelationship = createServerFn({ method: "POST" })
     await requireRecordDeletion(supabase);
     const { error } = await supabase.from("family_relationships").delete().eq("id", data.id);
     if (error) throw error;
+    return { ok: true };
+  });
+
+export const updateRelationship = createServerFn({ method: "POST" })
+  .inputValidator((input) => z.object({ id: z.string().uuid(), values: relationshipInputSchema }).parse(input))
+  .handler(async ({ data }) => {
+    const sb = getSupabase();
+    const { data: row, error } = await sb.from("family_relationships").select("person_id, related_person_id").eq("id", data.id).single();
+    if (error) throw error;
+    const v = data.values;
+    if (row.person_id !== v.person_id && row.related_person_id !== v.person_id) throw new Error("Relationship not found for this person");
+    const reversed = row.person_id !== v.person_id;
+    const { data: duplicates, error: duplicateError } = await sb.from("family_relationships").select("id").neq("id", data.id)
+      .or(`and(person_id.eq.${v.person_id},related_person_id.eq.${v.related_person_id}),and(person_id.eq.${v.related_person_id},related_person_id.eq.${v.person_id})`);
+    if (duplicateError) throw duplicateError;
+    if (duplicates?.length) throw new Error("These people are already linked");
+    const { data: other, error: personError } = await sb.from("people").select("gender").eq("id", v.related_person_id).single();
+    if (personError) throw personError;
+    const { error: updateError } = await sb.from("family_relationships").update({
+      person_id: reversed ? v.related_person_id : v.person_id,
+      related_person_id: reversed ? v.person_id : v.related_person_id,
+      relationship: reversed ? inverseOf(v.relationship, other.gender) : v.relationship,
+      marriage_date: v.marriage_date, divorce_date: v.divorce_date,
+    }).eq("id", data.id).select("id").single();
+    if (updateError) throw updateError;
     return { ok: true };
   });
 

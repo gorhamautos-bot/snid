@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Enable court add/edit, direct criminal-record and vehicle editing from search/case lists, and saved marriage editing; retain admin/manager deletion. Saved court, vehicle, case and marriage edits verified after reload; 59 tests passed and temporary changes removed/restored.
+
 - [x] Include vehicle audit history in case timelines: additions, edits, deletions, changed values, actor and last-updated dates; saved edits and deleted vehicles verified in the case page, 16 timeline/history tests passed.
 
 - [x] Show each person's vehicles chronologically on the case page with linked case status, court, case number and profile link; saved vehicle display and profile navigation verified, five timeline tests passed.

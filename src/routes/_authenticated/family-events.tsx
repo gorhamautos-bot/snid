@@ -3,6 +3,14 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listFamilyEvents } from "@/lib/cases.functions";
 import { AppHeader } from "@/components/app-header";
+import { Button } from "@/components/ui-bits";
+import { PersonForm } from "@/components/person-form";
+import { useState } from "react";
+import { getPerson, type PersonRow } from "@/lib/people.functions";
+import { toast } from "sonner";
+import { Modal } from "@/components/ui-bits";
+import { listPeopleOptions } from "@/lib/people.functions";
+import { useQuery } from "@tanstack/react-query";
 
 type Search = { type?: string | undefined };
 
@@ -35,6 +43,13 @@ function FamilyEventsPage() {
   const { type = "" } = Route.useSearch();
   const navigate = useNavigate({ from: "/family-events" });
   const fetchEvents = useServerFn(listFamilyEvents);
+  const fetchPerson = useServerFn(getPerson);
+  const [editingPerson, setEditingPerson] = useState<PersonRow | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [personId, setPersonId] = useState("");
+  const loadPeople = useServerFn(listPeopleOptions);
+  const { data: people = [] } = useQuery({ queryKey: ["people-options"], queryFn: () => loadPeople(), enabled: adding });
+  async function edit(id: string) { try { const result = await fetchPerson({ data: { id } }); setEditingPerson(result.person); setAdding(false); } catch (err) { toast.error(err instanceof Error ? err.message : "Could not open person"); } }
   const { data: events } = useSuspenseQuery({
     queryKey: ["family-events", type],
     queryFn: () => fetchEvents({ data: { type } }),
@@ -45,6 +60,7 @@ function FamilyEventsPage() {
       <AppHeader />
       <main className="page-shell flex-1">
         <h1 className="text-2xl font-bold tracking-tight">Family events</h1>
+        <div className="mt-4"><Button onClick={() => setAdding(true)}>+ Add marriage / family relationship</Button></div>
         <p className="mt-1 text-sm text-muted-foreground">
           Births and deaths come from each person's dates; marriages come from spouse links.
         </p>
@@ -83,6 +99,7 @@ function FamilyEventsPage() {
                         </span>
                       ))}
                     </p>
+                    {e.people[0] && <Button variant="outline" onClick={() => { const first = e.people[0]; if (first) void edit(first.id); }}>Edit {e.type === "Marriage" ? "marriage" : "person"}</Button>}
                     {e.relatives.length > 0 && (
                       <p className="text-xs text-muted-foreground">
                         {e.relatives.map((r, i) => (
@@ -103,6 +120,8 @@ function FamilyEventsPage() {
           )}
         </div>
       </main>
+      <Modal open={adding} title="Select person" onClose={() => setAdding(false)}><form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (personId) void edit(personId); }}><label className="field-label" htmlFor="marriage-person">Person</label><select id="marriage-person" className="field-input" required value={personId} onChange={(e) => setPersonId(e.target.value)}><option value="">Select person</option>{people.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}</select><Button type="submit" disabled={!personId}>Continue</Button></form></Modal>
+      <PersonForm open={editingPerson !== null} person={editingPerson} onClose={() => setEditingPerson(null)} />
     </div>
   );
 }
