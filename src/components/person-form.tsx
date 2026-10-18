@@ -253,10 +253,13 @@ export function PersonForm({
   }
 
   async function saveDocs(personId: string) {
-    const idDocType = idType === "nira" ? "National ID card" : "Driver's license";
-    const identificationDocs: DocEntry[] = [
-      { key: "id-card", type: idDocType, date: idType === "nira" ? values.national_id_issued_date : values.driver_license_issued_date, expiry: idType === "nira" ? values.national_id_expiry_date : values.driver_license_expiry_date, caseStatus: "", file: idFile },
-    ];
+    const identificationDocs: DocEntry[] = [];
+    if (idFile) {
+      identificationDocs.push({ key: "id-card", type: "National ID card", date: values.national_id_issued_date, expiry: values.national_id_expiry_date, caseStatus: "", file: idFile });
+    }
+    if (licenseFile) {
+      identificationDocs.push({ key: "driver-license", type: "Driver's license", date: values.driver_license_issued_date, expiry: values.driver_license_expiry_date, caseStatus: "", file: licenseFile });
+    }
     for (const d of [...docs, ...identificationDocs]) {
       if (!d.file) continue;
       const path = `${personId}/${crypto.randomUUID()}-${d.file.name.replace(/[/\\]/g, "_")}`;
@@ -476,6 +479,10 @@ export function PersonForm({
     e.preventDefault();
     setBusy(true);
     try {
+      if (!idType) {
+        toast.error("Select ID Number (NIRA) or Driver License");
+        return;
+      }
       identificationFieldsSchema.parse(values);
       if (person?.id) {
         await saveExisting({ data: { id: person.id, ...values, wanted_level: wantedLevel } });
