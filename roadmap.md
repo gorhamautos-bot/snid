@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Add separate identity verification and existing-plate renewal forms with required ID type/number, DOB and phone, client/server validation and fail-closed submission; verify desktop/mobile.
+- [x] Add separate identity verification and existing-plate renewal forms with required ID type/number, DOB and phone, client/server validation and fail-closed submission; 15 tests passed and desktop/mobile unavailable submissions verified without false success or private-record access.
 - [ ] Connect authorized verification and renewal service — waiting on service name, integration documentation and credentials. Show success only on official confirmation; never simulate.
 - [ ] Enable combined USD plate $30/license $25/NIRA $9 payments, renewal documents and person/item-bound single-use confirmation codes — waiting on authorized service and payment eligibility/provider confirmation. Payment alone cannot approve official renewals.
 

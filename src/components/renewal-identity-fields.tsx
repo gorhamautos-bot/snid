@@ -17,10 +17,10 @@ export function RenewalIdentityFields({ prefix, errors, documentType, onDocument
     <div className="space-y-2">
       <Label htmlFor={`${prefix}-documentType`}>Identification type</Label>
       <Select value={documentType} onValueChange={onDocumentTypeChange}>
-        <SelectTrigger id={`${prefix}-documentType`} aria-invalid={Boolean(errors.documentType)}><SelectValue placeholder="Select identification type" /></SelectTrigger>
+        <SelectTrigger id={`${prefix}-documentType`} aria-invalid={Boolean(errors['documentType'])}><SelectValue placeholder="Select identification type" /></SelectTrigger>
         <SelectContent><SelectItem value="license">Driver’s License</SelectItem><SelectItem value="state_id">State ID</SelectItem></SelectContent>
       </Select>
-      {errors.documentType && <p className="text-sm text-destructive">Select Driver’s License or State ID</p>}
+      {errors['documentType'] && <p className="text-sm text-destructive">Select Driver’s License or State ID</p>}
     </div>
     {fields.map((field) => <div key={field.name} className="space-y-2">
       <Label htmlFor={`${prefix}-${field.name}`}>{field.label}</Label>

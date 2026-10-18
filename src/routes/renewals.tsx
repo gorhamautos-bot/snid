@@ -43,7 +43,7 @@ function PlateRenewalPage() {
       <p role="status" className="mt-6 max-w-2xl border-l-2 border-renewal bg-secondary p-4 text-sm text-muted-foreground">Authorized renewal service not connected. Renewals and payments are currently unavailable.</p>
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(240px,0.6fr)]">
         <form onSubmit={onSubmit} noValidate className="max-w-lg space-y-6">
-          <div className="space-y-2"><Label htmlFor="renewal-plateNumber">Existing license plate number</Label><Input id="renewal-plateNumber" name="plateNumber" maxLength={30} required autoComplete="off" aria-invalid={Boolean(errors.plateNumber)} aria-describedby={errors.plateNumber ? "plate-error" : undefined} />{errors.plateNumber && <p id="plate-error" className="text-sm text-destructive">{errors.plateNumber}</p>}</div>
+          <div className="space-y-2"><Label htmlFor="renewal-plateNumber">Existing license plate number</Label><Input id="renewal-plateNumber" name="plateNumber" maxLength={30} required autoComplete="off" aria-invalid={Boolean(errors['plateNumber'])} aria-describedby={errors['plateNumber'] ? "plate-error" : undefined} />{errors['plateNumber'] && <p id="plate-error" className="text-sm text-destructive">{errors['plateNumber']}</p>}</div>
           <RenewalIdentityFields prefix="renewal" errors={errors} documentType={documentType} onDocumentTypeChange={setDocumentType} />
           <Button type="submit" disabled={pending} className="w-full sm:w-auto"><CarFront />{pending ? "Checking availability…" : "Submit plate renewal"}</Button>
           {message && <p role="alert" className="border-l-2 border-destructive p-4 text-sm text-destructive">{message}</p>}
