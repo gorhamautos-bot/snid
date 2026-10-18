@@ -387,6 +387,98 @@ function PersonDetailPage() {
       ))}
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold tracking-tight">Vehicle information</h2>
+        <Button onClick={() => { setEditingVehicle(null); setVehicleOpen(true); }}>+ Add vehicle</Button>
+      </div>
+      {allVehicles.length > 0 && (
+        <RecordSearchControls
+          courts={courtNames}
+          court={vehicleSearchCourt}
+          onCourtChange={(c) => {
+            setVehicleSearchCourt(c);
+            setVehicleSearchQ("");
+            setVehicleOwnership("");
+            setVehicleSubmitted({ court: c, q: "", ownership: "" });
+          }}
+          query={vehicleSearchQ}
+          onQueryChange={setVehicleSearchQ}
+          ownership={vehicleOwnership}
+          onOwnershipChange={(o) => {
+            setVehicleOwnership(o);
+            setVehicleSearchQ("");
+            setVehicleSubmitted({ court: "", q: "", ownership: o });
+          }}
+          onSubmit={() => setVehicleSubmitted({ court: vehicleSearchCourt, q: vehicleSearchQ, ownership: vehicleOwnership })}
+          queryLabel="Case number or plate"
+          queryPlaceholder="Search case number or plate…"
+          idPrefix="vehicle"
+        />
+      )}
+      {vehicleSearched && (
+        <p role="status" className="mt-3 text-sm text-muted-foreground">
+          {shownVehicles.length > 0
+            ? `${shownVehicles.length} of ${allVehicles.length} vehicle${allVehicles.length === 1 ? "" : "s"} shown for “${vehicleSubmitted.q.trim() || vehicleSubmitted.court || (vehicleSubmitted.ownership === "current" ? "Current Vehicle" : "Previous Vehicle")}”.`
+            : `No vehicles found for “${vehicleSubmitted.q.trim() || vehicleSubmitted.court || (vehicleSubmitted.ownership === "current" ? "Current Vehicle" : "Previous Vehicle")}”.`}
+        </p>
+      )}
+      <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
+        {shownVehicles.length === 0 ? (
+          <p className="p-8 text-center text-sm text-muted-foreground">
+            {vehicleSearched ? "No vehicles match this search." : "No vehicles added."}
+          </p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {shownVehicles.map((v) => {
+              const plateExpired = isPlateExpired(v.plate_expiry_date);
+              const expiredDays = daysSincePlateExpired(v.plate_expiry_date);
+              return (
+              <li key={v.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
+                <div className="min-w-0 flex-1 text-sm">
+                  <p className="font-semibold">
+                    {[v.year, v.make, v.model].filter(Boolean).join(" ") || "Vehicle"}
+                    {v.color ? (
+                      <span className="ml-2 rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+                        {v.color}
+                      </span>
+                    ) : null}
+                    {v.deleted ? (
+                      <span className="ml-2 rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                        Previous vehicle
+                      </span>
+                    ) : null}
+                    {plateExpired ? (
+                      <span className="ml-2 rounded-md bg-destructive px-2 py-0.5 text-xs font-medium text-destructive-foreground">
+                        Plate expired · {expiredDays} day{expiredDays === 1 ? "" : "s"} since
+                      </span>
+                    ) : null}
+                  </p>
+                  <p className={plateExpired ? "text-xs font-medium text-destructive" : "text-xs text-muted-foreground"}>
+                    {[
+                      v.case_number && `Case ${v.case_number}`,
+                      v.plate_number && `Plate ${v.plate_number}`,
+                      v.plate_renew_date && `Plate Renew Date: ${v.plate_renew_date}`,
+                      v.plate_expiry_date && `Expiring Date: ${v.plate_expiry_date}`,
+                      v.jurisdiction,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
+                {!v.deleted && (
+                  <>
+                    <Button variant="outline" onClick={() => { setEditingVehicle(v); setVehicleOpen(true); }}>Edit</Button>
+                    {canDelete && <Button variant="destructive" onClick={() => handleDeleteVehicle(v)}>Remove</Button>}
+                  </>
+                )}
+              </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+
+
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold tracking-tight">Family</h2>
         <div className="flex gap-2">
           <Link
@@ -488,96 +580,6 @@ function PersonDetailPage() {
         )}
       </div>
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold tracking-tight">Vehicle information</h2>
-        <Button onClick={() => { setEditingVehicle(null); setVehicleOpen(true); }}>+ Add vehicle</Button>
-      </div>
-      {allVehicles.length > 0 && (
-        <RecordSearchControls
-          courts={courtNames}
-          court={vehicleSearchCourt}
-          onCourtChange={(c) => {
-            setVehicleSearchCourt(c);
-            setVehicleSearchQ("");
-            setVehicleOwnership("");
-            setVehicleSubmitted({ court: c, q: "", ownership: "" });
-          }}
-          query={vehicleSearchQ}
-          onQueryChange={setVehicleSearchQ}
-          ownership={vehicleOwnership}
-          onOwnershipChange={(o) => {
-            setVehicleOwnership(o);
-            setVehicleSearchQ("");
-            setVehicleSubmitted({ court: "", q: "", ownership: o });
-          }}
-          onSubmit={() => setVehicleSubmitted({ court: vehicleSearchCourt, q: vehicleSearchQ, ownership: vehicleOwnership })}
-          queryLabel="Case number or plate"
-          queryPlaceholder="Search case number or plate…"
-          idPrefix="vehicle"
-        />
-      )}
-      {vehicleSearched && (
-        <p role="status" className="mt-3 text-sm text-muted-foreground">
-          {shownVehicles.length > 0
-            ? `${shownVehicles.length} of ${allVehicles.length} vehicle${allVehicles.length === 1 ? "" : "s"} shown for “${vehicleSubmitted.q.trim() || vehicleSubmitted.court || (vehicleSubmitted.ownership === "current" ? "Current Vehicle" : "Previous Vehicle")}”.`
-            : `No vehicles found for “${vehicleSubmitted.q.trim() || vehicleSubmitted.court || (vehicleSubmitted.ownership === "current" ? "Current Vehicle" : "Previous Vehicle")}”.`}
-        </p>
-      )}
-      <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
-        {shownVehicles.length === 0 ? (
-          <p className="p-8 text-center text-sm text-muted-foreground">
-            {vehicleSearched ? "No vehicles match this search." : "No vehicles added."}
-          </p>
-        ) : (
-          <ul className="divide-y divide-border">
-            {shownVehicles.map((v) => {
-              const plateExpired = isPlateExpired(v.plate_expiry_date);
-              const expiredDays = daysSincePlateExpired(v.plate_expiry_date);
-              return (
-              <li key={v.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
-                <div className="min-w-0 flex-1 text-sm">
-                  <p className="font-semibold">
-                    {[v.year, v.make, v.model].filter(Boolean).join(" ") || "Vehicle"}
-                    {v.color ? (
-                      <span className="ml-2 rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
-                        {v.color}
-                      </span>
-                    ) : null}
-                    {v.deleted ? (
-                      <span className="ml-2 rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                        Previous vehicle
-                      </span>
-                    ) : null}
-                    {plateExpired ? (
-                      <span className="ml-2 rounded-md bg-destructive px-2 py-0.5 text-xs font-medium text-destructive-foreground">
-                        Plate expired · {expiredDays} day{expiredDays === 1 ? "" : "s"} since
-                      </span>
-                    ) : null}
-                  </p>
-                  <p className={plateExpired ? "text-xs font-medium text-destructive" : "text-xs text-muted-foreground"}>
-                    {[
-                      v.case_number && `Case ${v.case_number}`,
-                      v.plate_number && `Plate ${v.plate_number}`,
-                      v.plate_renew_date && `Plate Renew Date: ${v.plate_renew_date}`,
-                      v.plate_expiry_date && `Expiring Date: ${v.plate_expiry_date}`,
-                      v.jurisdiction,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
-                </div>
-                {!v.deleted && (
-                  <>
-                    <Button variant="outline" onClick={() => { setEditingVehicle(v); setVehicleOpen(true); }}>Edit</Button>
-                    {canDelete && <Button variant="destructive" onClick={() => handleDeleteVehicle(v)}>Remove</Button>}
-                  </>
-                )}
-              </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
 
       <div className="mt-8 rounded-xl border border-border bg-card p-5">
         <h2 className="text-lg font-semibold tracking-tight">AI profile summary</h2>
