@@ -177,7 +177,7 @@ export const addPersonFile = createServerFn({ method: "POST" })
     const supabase = getSupabase();
     const { data: file, error } = await supabase
       .from("person_files")
-      .insert({
+      .insert(omitUndefined({
         person_id: data.person_id,
         file_name: data.file_name,
         file_path: data.file_path,
@@ -188,7 +188,7 @@ export const addPersonFile = createServerFn({ method: "POST" })
         expiry_date: data.expiry_date,
         case_status: data.case_status,
         criminal_record_id: data.criminal_record_id ?? null,
-      })
+      }))
       .select("*")
       .single();
     if (error) throw error;
