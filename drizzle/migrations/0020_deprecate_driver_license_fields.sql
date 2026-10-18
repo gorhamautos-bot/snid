@@ -1,0 +1,3 @@
+COMMENT ON COLUMN public.people.driver_license_number IS 'DEPRECATED: driver license section removed from the app; data retained';
+COMMENT ON COLUMN public.people.driver_license_issued_date IS 'DEPRECATED: driver license section removed from the app; data retained';
+COMMENT ON COLUMN public.people.driver_license_expiry_date IS 'DEPRECATED: driver license section removed from the app; data retained';
