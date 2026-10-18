@@ -16,6 +16,7 @@
 - Validate vehicle plate dates in a browser-safe shared schema and persist nullable date columns; retain deprecated insurance data rather than converting free text into dates.
 - Keep identification dates in a shared browser-safe validation schema and expiry display; derive expiry from the issued date with a shared browser-safe helper (NIRA +10 years, driver license +3 years) and a database trigger for every saved write; reuse staff-only person-files uploads with explicit document types so ID card and license files stay protected.
 - Render identification picture previews in a shared browser component using temporary object URLs for pending pictures and signed storage URLs for saved pictures; keep separate upload queues per identification type to avoid mixing documents.
+- Use the shared signed-file viewer and removal-request controls for uploaded files; database functions atomically review requests and retain decisions, with reviewer role checks both server-side and in the database.
 - Derive vehicle expiry with a shared browser-safe calendar-year helper for read-only form previews and a database trigger for every saved write; this keeps direct writes consistent with forms and existing audit triggers.
 - Reuse record/vehicle action controls across search, court, case and profile surfaces; load the saved record before editing to avoid overwriting omitted fields.
 - Update family relationships in place using the viewing person's relationship direction and retain saved marriage/divorce dates, so editing never requires deletion.
