@@ -9,8 +9,10 @@ export function plateExpiryFromRenewal(renewal: string | null | undefined): stri
   return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(Math.min(day, lastDay)).padStart(2, "0")}`;
 }
 
+// Omitted (undefined) values must stay undefined so partial updates can drop
+// them via omitUndefined; only present-but-empty values become null.
 const optionalText = (max: number) =>
-  z.string().trim().max(max).optional().transform((value) => value || null);
+  z.string().trim().max(max).optional().transform((value) => (value === undefined ? undefined : value || null));
 
 export const plateDateSchema = z.union([z.literal(""), z.string().date()])
   .transform((value) => value || null).optional();
