@@ -141,6 +141,13 @@
       "when": 1792297763537,
       "tag": "0019_identification_dates_and_driver_license",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1792298688277,
+      "tag": "0020_deprecate_driver_license_fields",
+      "breakpoints": true
     }
   ]
 }

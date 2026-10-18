@@ -7,9 +7,6 @@ export const identificationDateSchema = z.union([z.literal(""), z.string().date(
 export const identificationFieldsSchema = z.object({
   national_id_issued_date: identificationDateSchema,
   national_id_expiry_date: identificationDateSchema,
-  driver_license_number: z.string().trim().max(80).transform((value) => value || null).optional(),
-  driver_license_issued_date: identificationDateSchema,
-  driver_license_expiry_date: identificationDateSchema,
 });
 
 export function identificationExpiryLabel(expiry: string | null | undefined, today: Date = new Date()): string | null {
