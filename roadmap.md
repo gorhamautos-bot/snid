@@ -1,7 +1,7 @@
 # Roadmap
 
-- [ ] Vehicle-only make/model/registration search with matching owner links and plate/NIRA/license expiry countdowns.
-- [ ] Recipient-specific 30-day renewal notices by email, SMS and approved WhatsApp templates — sender domain and messaging connections required.
+- [x] Vehicle-only make/model/registration search with matching owner links and plate/NIRA/license expiry countdowns; 39 tests passed, signed-in Toyota search returned only 4 matching vehicles, saved expired/7-day countdowns and owner navigation verified, desktop/mobile checked and build OK.
+- [ ] Recipient-specific 30-day renewal notices by email, SMS and approved WhatsApp templates — blocked: no email sender domain configured; user declined WhatsApp and Twilio connection cards. No automatic sends or schedule enabled.
 
 - [x] Move Vehicle information directly below Driver License / Identification in shared profile details and entry forms; signed-in saved profile and new-person form order verified, screenshots checked, no runtime errors and build OK.
 

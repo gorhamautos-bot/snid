@@ -37,6 +37,7 @@ import { listRecordChanges } from "@/lib/record-access.functions";
 import { searchCriminalRecords, searchVehicles, type VehicleOwnership } from "@/lib/record-search";
 import { daysSincePlateExpired, isPlateExpired } from "@/lib/plate-status";
 import { collectDeletedVehicles } from "@/lib/vehicle-timeline";
+import { ExpiryStatusNotice } from "@/components/expiry-status";
 import { generateProfileSummary } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/_authenticated/people_/$id")({
@@ -409,8 +410,8 @@ function PersonDetailPage() {
             setVehicleSubmitted({ court: "", q: "", ownership: o });
           }}
           onSubmit={() => setVehicleSubmitted({ court: vehicleSearchCourt, q: vehicleSearchQ, ownership: vehicleOwnership })}
-          queryLabel="Case number or plate"
-          queryPlaceholder="Search case number or plate…"
+          queryLabel="Make, model, registration or case number"
+          queryPlaceholder="Search make, model, registration or case…"
           idPrefix="vehicle"
           showCourtSelector={false}
         />
@@ -464,6 +465,13 @@ function PersonDetailPage() {
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
+                  <div className="mt-2 space-y-1">
+                    <ExpiryStatusNotice label="Plate" date={v.plate_expiry_date} />
+                    {!v.deleted && <>
+                      <ExpiryStatusNotice label="NIRA" date={person.national_id_expiry_date} />
+                      <ExpiryStatusNotice label="Driver License" date={person.driver_license_expiry_date} />
+                    </>}
+                  </div>
                 </div>
                 {!v.deleted && (
                   <>

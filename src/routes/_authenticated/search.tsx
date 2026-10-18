@@ -8,21 +8,23 @@ import { PersonPhoto } from "@/components/person-photo";
 import { Button } from "@/components/ui-bits";
 import { globalSearch } from "@/lib/search.functions";
 import { caseStatusBadgeClass } from "@/lib/utils";
-import { daysSincePlateExpired, isPlateExpired } from "@/lib/plate-status";
+import { ExpiryStatusNotice } from "@/components/expiry-status";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AddRecordActions, SavedRecordEditButton } from "@/components/record-actions";
 
-type SearchSearch = { q?: string | undefined };
+type SearchSearch = { q?: string | undefined; scope?: "all" | "vehicles" | undefined };
 
 export const Route = createFileRoute("/_authenticated/search")({
   validateSearch: (search: Record<string, unknown>): SearchSearch => {
     const q = typeof search["q"] === "string" && search["q"] !== "" ? search["q"] : undefined;
-    return q !== undefined ? { q } : {};
+    const scope = search["scope"] === "vehicles" ? "vehicles" : "all";
+    return { q, scope };
   },
-  loaderDeps: ({ search }) => ({ q: search.q ?? "" }),
+  loaderDeps: ({ search }) => ({ q: search.q ?? "", scope: search.scope ?? "all" }),
   loader: async ({ context, deps }) => {
     await context.queryClient.ensureQueryData({
-      queryKey: ["global-search", deps.q],
-      queryFn: () => globalSearch({ data: { q: deps.q } }),
+      queryKey: ["global-search", deps.q, deps.scope],
+      queryFn: () => globalSearch({ data: { q: deps.q, scope: deps.scope } }),
     });
   },
   errorComponent: () => (
@@ -35,9 +37,9 @@ export const Route = createFileRoute("/_authenticated/search")({
   head: () => ({
     meta: [
       { title: "Search — People Registry" },
-      { name: "description", content: "Search every person, criminal case and document in the registry at once." },
+      { name: "description", content: "Search SNID vehicles by make, model or registration and check plate, NIRA and driver license expiry." },
       { property: "og:title", content: "Search — People Registry" },
-      { property: "og:description", content: "Search every person, criminal case and document in the registry at once." },
+      { property: "og:description", content: "Search SNID vehicles by make, model or registration and check plate, NIRA and driver license expiry." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -46,13 +48,14 @@ export const Route = createFileRoute("/_authenticated/search")({
 });
 
 function SearchPage() {
-  const { q = "" } = Route.useSearch();
+  const { q = "", scope = "all" } = Route.useSearch();
   const fetchSearch = useServerFn(globalSearch);
   const [input, setInput] = useState(q);
+  const [selectedScope, setSelectedScope] = useState<"all" | "vehicles">(scope);
 
   const { data } = useSuspenseQuery({
-    queryKey: ["global-search", q],
-    queryFn: () => fetchSearch({ data: { q } }),
+    queryKey: ["global-search", q, scope],
+    queryFn: () => fetchSearch({ data: { q, scope } }),
   });
 
   const total = data.people.length + data.cases.length + data.vehicles.length + data.documents.length;
@@ -72,13 +75,18 @@ function SearchPage() {
             onSubmit={(e) => {
               e.preventDefault();
               const term = input.trim();
-              window.location.assign(term ? `/search?q=${encodeURIComponent(term)}` : "/search");
+              window.location.assign(`/search?scope=${selectedScope}${term ? `&q=${encodeURIComponent(term)}` : ""}`);
             }}
             className="mt-6 flex flex-wrap gap-2"
           >
+            <Select value={selectedScope} onValueChange={(value) => setSelectedScope(value === "vehicles" ? "vehicles" : "all")}>
+              <SelectTrigger className="w-44" aria-label="Search category"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="all">All records</SelectItem><SelectItem value="vehicles">Vehicles only</SelectItem></SelectContent>
+            </Select>
             <input
               className="field-input max-w-md"
-              placeholder="Search a name, ID number, license plate, case number, offense or document…"
+              aria-label={selectedScope === "vehicles" ? "Vehicle make, model or registration number" : "Search registry"}
+              placeholder={selectedScope === "vehicles" ? "Make, model or registration number…" : "Name, ID, plate, case or document…"}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               autoFocus
@@ -90,7 +98,7 @@ function SearchPage() {
                 type="button"
                 onClick={() => {
                   setInput("");
-                  window.location.assign("/search");
+                  window.location.assign(`/search?scope=${selectedScope}`);
                 }}
               >
                 Clear
@@ -153,26 +161,28 @@ function SearchPage() {
 
               <ResultSection title="Vehicles" count={data.vehicles.length}>
                 {data.vehicles.map((v) => {
-                  const plateExpired = isPlateExpired(v.plate_expiry_date);
-                  const expiredDays = daysSincePlateExpired(v.plate_expiry_date);
                   return (
                   <div key={v.id} className="flex items-center gap-2">
                   <Link
                     key={v.id}
                     to="/people/$id"
                     params={{ id: v.person_id }}
-                    className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                    className="flex min-w-0 flex-1 flex-wrap items-start gap-3 rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/40"
                   >
                     <PersonPhoto path={v.photo_path} name={v.person_name} size="sm" wantedLevel={v.wanted_level} />
-                    <span className="min-w-0 flex-1">
-                      <span className={plateExpired ? "block truncate font-medium text-destructive" : "block truncate font-medium"}>
+                    <div className="min-w-0 flex-1">
+                      <span className="block break-words font-medium">
                         {v.plate_number ?? "No plate number"}
-                        {plateExpired ? ` · Plate expired · ${expiredDays} day${expiredDays === 1 ? "" : "s"} since` : ""}
                       </span>
                       <span className="block truncate text-xs text-muted-foreground">
                         {[v.make, v.model, v.year, v.color].filter(Boolean).join(" ")} · {v.person_name}
                       </span>
-                    </span>
+                      <div className="mt-2 space-y-1">
+                        <ExpiryStatusNotice label="Plate" date={v.plate_expiry_date} />
+                        <ExpiryStatusNotice label="NIRA" date={v.national_id_expiry_date} />
+                        <ExpiryStatusNotice label="Driver License" date={v.driver_license_expiry_date} />
+                      </div>
+                    </div>
                     <span className="shrink-0 text-xs text-muted-foreground">Owner →</span>
                   </Link>
                   <SavedRecordEditButton personId={v.person_id} recordId={v.id} kind="vehicle" />
