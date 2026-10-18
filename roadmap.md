@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Show both NIRA and Driver License numbers, issued dates and expiry dates on every staff profile, including missing-value sections.
+- [x] Show both NIRA and Driver License numbers, issued dates and expiry dates on every staff profile, including missing-value sections; saved profile verified visually, 18 expiry tests passed and build OK.
 - [x] Vehicle-only make/model/registration search with matching owner links and plate/NIRA/license expiry countdowns; 39 tests passed, signed-in Toyota search returned only 4 matching vehicles, saved expired/7-day countdowns and owner navigation verified, desktop/mobile checked and build OK.
 - [ ] Recipient-specific 30-day renewal notices by email, SMS and approved WhatsApp templates — blocked: no email sender domain configured; user declined WhatsApp and Twilio connection cards. No automatic sends or schedule enabled.
 
