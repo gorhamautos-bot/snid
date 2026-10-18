@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getSupabase } from "@/lib/supabase-user.server";
 import { omitUndefined } from "@/lib/vehicle-input";
+import { approvalReasonSchema } from "@/lib/approval-input";
 
 // Omitted (undefined) values must stay undefined so partial updates can drop
 // them via omitUndefined; only present-but-empty values become null.
@@ -119,6 +120,7 @@ export const updateDocument = createServerFn({ method: "POST" })
     z
       .object({
         id: z.string().uuid(),
+        reason: approvalReasonSchema,
         person_id: z.string().uuid(),
         document_type: opt(120),
         document_date: opt(10),
@@ -130,7 +132,7 @@ export const updateDocument = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const sb = getSupabase();
-    const { id, ...values } = data;
+    const { id, reason, ...values } = data;
     // A case link must belong to the same person.
     if (values.criminal_record_id) {
       const { data: rec } = await sb
@@ -140,7 +142,10 @@ export const updateDocument = createServerFn({ method: "POST" })
         .maybeSingle();
       if (rec?.person_id !== values.person_id) values.criminal_record_id = null;
     }
-    const { error } = await sb.from("person_files").update(omitUndefined(values)).eq("id", id);
+    const { data: saved } = await sb.from("person_files").select("person_id").eq("id", id).single();
+    if (saved?.person_id !== values.person_id) throw new Error("Changing the linked person is not available in this review");
+    const { person_id, ...fields } = values;
+    const { error } = await sb.rpc("submit_profile_change", { _record_id: id, _target_table: "person_files", _values: omitUndefined(fields), _reason: reason });
     if (error) throw error;
     return { ok: true };
   });
