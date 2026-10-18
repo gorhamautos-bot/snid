@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ExploreRouteImport } from './routes/explore'
+import { Route as IdentityVerificationRouteImport } from './routes/identity-verification'
+import { Route as RenewalsRouteImport } from './routes/renewals'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AuthenticatedCasesRouteImport } from './routes/_authenticated/cases'
 import { Route as AuthenticatedCourtDashboardRouteImport } from './routes/_authenticated/court-dashboard'
@@ -45,6 +47,16 @@ const AuthRoute = AuthRouteImport.update({
 const ExploreRoute = ExploreRouteImport.update({
   id: '/explore',
   path: '/explore',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdentityVerificationRoute = IdentityVerificationRouteImport.update({
+  id: '/identity-verification',
+  path: '/identity-verification',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RenewalsRoute = RenewalsRouteImport.update({
+  id: '/renewals',
+  path: '/renewals',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -128,6 +140,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/explore': typeof ExploreRoute
+  '/identity-verification': typeof IdentityVerificationRoute
+  '/renewals': typeof RenewalsRoute
   '/welcome': typeof WelcomeRoute
   '/cases': typeof AuthenticatedCasesRoute
   '/court-dashboard': typeof AuthenticatedCourtDashboardRoute
@@ -147,6 +161,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/explore': typeof ExploreRoute
+  '/identity-verification': typeof IdentityVerificationRoute
+  '/renewals': typeof RenewalsRoute
   '/welcome': typeof WelcomeRoute
   '/cases': typeof AuthenticatedCasesRoute
   '/court-dashboard': typeof AuthenticatedCourtDashboardRoute
@@ -168,6 +184,8 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/explore': typeof ExploreRoute
+  '/identity-verification': typeof IdentityVerificationRoute
+  '/renewals': typeof RenewalsRoute
   '/welcome': typeof WelcomeRoute
   '/_authenticated/cases': typeof AuthenticatedCasesRoute
   '/_authenticated/court-dashboard': typeof AuthenticatedCourtDashboardRoute
@@ -189,6 +207,8 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/explore'
+    | '/identity-verification'
+    | '/renewals'
     | '/welcome'
     | '/cases'
     | '/court-dashboard'
@@ -208,6 +228,8 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/explore'
+    | '/identity-verification'
+    | '/renewals'
     | '/welcome'
     | '/cases'
     | '/court-dashboard'
@@ -228,6 +250,8 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/explore'
+    | '/identity-verification'
+    | '/renewals'
     | '/welcome'
     | '/_authenticated/cases'
     | '/_authenticated/court-dashboard'
@@ -249,6 +273,8 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ExploreRoute: typeof ExploreRoute
+  IdentityVerificationRoute: typeof IdentityVerificationRoute
+  RenewalsRoute: typeof RenewalsRoute
   WelcomeRoute: typeof WelcomeRoute
   ExploreIdRoute: typeof ExploreIdRoute
 }
@@ -281,6 +307,20 @@ declare module '@tanstack/react-router' {
       path: '/explore'
       fullPath: '/explore'
       preLoaderRoute: typeof ExploreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/identity-verification': {
+      id: '/identity-verification'
+      path: '/identity-verification'
+      fullPath: '/identity-verification'
+      preLoaderRoute: typeof IdentityVerificationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/renewals': {
+      id: '/renewals'
+      path: '/renewals'
+      fullPath: '/renewals'
+      preLoaderRoute: typeof RenewalsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/welcome': {
@@ -422,6 +462,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ExploreRoute: ExploreRoute,
+  IdentityVerificationRoute: IdentityVerificationRoute,
+  RenewalsRoute: RenewalsRoute,
   WelcomeRoute: WelcomeRoute,
   ExploreIdRoute: ExploreIdRoute,
 }
