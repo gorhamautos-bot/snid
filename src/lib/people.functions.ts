@@ -6,6 +6,7 @@ import { wantedLevelSchema } from "@/lib/wanted";
 import { relationshipInputSchema } from "@/lib/relationship-input";
 import { omitUndefined, vehicleFieldsSchema } from "@/lib/vehicle-input";
 import { identificationFieldsSchema } from "@/lib/identification";
+import { isSingleIdentificationType, validateIdentificationUploads } from "@/lib/identification-upload";
 export { vehicleFieldsSchema } from "@/lib/vehicle-input";
 
 import { getSupabase, requireRecordDeletion } from "@/lib/supabase-user.server";
@@ -175,6 +176,12 @@ export const addPersonFile = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const supabase = getSupabase();
+    if (isSingleIdentificationType(data.document_type)) {
+      const { data: existing, error: loadError } = await supabase.from("person_files")
+        .select("document_type").eq("person_id", data.person_id).eq("document_type", data.document_type ?? "");
+      if (loadError) throw loadError;
+      validateIdentificationUploads(existing ?? [], [{ document_type: data.document_type ?? null, mime_type: data.mime_type ?? "" }]);
+    }
     const { data: file, error } = await supabase
       .from("person_files")
       .insert(omitUndefined({

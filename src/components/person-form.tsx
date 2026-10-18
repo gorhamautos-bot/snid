@@ -35,6 +35,7 @@ import { IdentificationExpiry } from "@/components/identification-expiry";
 import { identificationFieldsSchema, identificationExpiryLabel, identificationExpiryFromIssued, type IdentificationType } from "@/lib/identification";
 import { plateExpiryFromRenewal } from "@/lib/vehicle-input";
 import { IdentificationPictures, type SavedIdentificationPicture } from "@/components/identification-pictures";
+import { validateIdentificationUploads } from "@/lib/identification-upload";
 
 const emptyValues = {
   first_name: "",
@@ -257,7 +258,9 @@ export function PersonForm({
     const identificationDocs: DocEntry[] = [];
     idFiles.forEach((file, index) => identificationDocs.push({ key: `id-card-${index}`, type: "National ID card", date: values.national_id_issued_date, expiry: values.national_id_expiry_date, caseStatus: "", file }));
     licenseFiles.forEach((file, index) => identificationDocs.push({ key: `driver-license-${index}`, type: "Driver's license", date: values.driver_license_issued_date, expiry: values.driver_license_expiry_date, caseStatus: "", file }));
-    for (const d of [...docs, ...identificationDocs]) {
+    const uploads = [...docs, ...identificationDocs];
+    validateIdentificationUploads(savedIdentificationFiles, uploads.filter((d) => d.file).map((d) => ({ document_type: d.type, mime_type: d.file?.type ?? "" })));
+    for (const d of uploads) {
       if (!d.file) continue;
       const path = `${personId}/${crypto.randomUUID()}-${d.file.name.replace(/[/\\]/g, "_")}`;
       const { error } = await supabase.storage.from("person-files").upload(path, d.file);
@@ -481,6 +484,11 @@ export function PersonForm({
         return;
       }
       identificationFieldsSchema.parse(values);
+      validateIdentificationUploads(savedIdentificationFiles, [
+        ...idFiles.map((file) => ({ document_type: "National ID card", mime_type: file.type })),
+        ...licenseFiles.map((file) => ({ document_type: "Driver's license", mime_type: file.type })),
+        ...docs.filter((d) => d.file).map((d) => ({ document_type: d.type, mime_type: d.file?.type ?? "" })),
+      ]);
       if (person?.id) {
         let photoPath: string | undefined;
         if (photo) {
@@ -628,12 +636,18 @@ export function PersonForm({
                     </div>
                     <div className="sm:col-span-2">
                       <label className="field-label" htmlFor="pf-id-upload">{idKeys.uploadLabel}</label>
-                      <input key={idType} id="pf-id-upload" type="file" multiple accept="image/*,application/pdf" className="field-input" onChange={(e) => {
+                      <input key={idType} id="pf-id-upload" type="file" accept="image/*" disabled={savedFiles.length > 0 || busy} className="field-input" onChange={(e) => {
                         const files = Array.from(e.target.files ?? []);
-                        if (isNira) setIdFiles((current) => [...current, ...files]);
-                        else setLicenseFiles((current) => [...current, ...files]);
+                        try {
+                          validateIdentificationUploads(savedFiles, files.map((file) => ({ document_type: isNira ? "National ID card" : "Driver's license", mime_type: file.type })));
+                          if (isNira) setIdFiles(files);
+                          else setLicenseFiles(files);
+                        } catch (err) {
+                          toast.error(err instanceof Error ? err.message : "Choose one image only");
+                        }
                         e.target.value = "";
                       }} />
+                      {savedFiles.length > 0 && <p className="mt-2 text-sm text-muted-foreground">An image is already saved.</p>}
                       <IdentificationPictures files={selectedFiles} savedFiles={savedFiles} />
                     </div>
                   </>
