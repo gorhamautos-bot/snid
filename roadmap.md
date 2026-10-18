@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Calculate one-year plate expiry automatically in all vehicle forms and saved records, backfill existing renewal dates, and verify saved results.
+
 - [x] Replace vehicle Insurance inputs with Plate Renew Date and Expiring Date; dates saved and displayed after reload, temporary values restored, legacy insurance retained; 38 targeted tests passed.
 
 - [x] Enable court add/edit, direct criminal-record and vehicle editing from search/case lists, and saved marriage editing; retain admin/manager deletion. Saved court, vehicle, case and marriage edits verified after reload; 59 tests passed and temporary changes removed/restored.
