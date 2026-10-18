@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button, Modal } from "@/components/ui-bits";
 
 export function FileViewer({ path, name, mimeType, file, onClose }: {
-  path?: string; name: string; mimeType?: string | null; file?: File; onClose: () => void;
+  path?: string | undefined; name: string; mimeType?: string | null | undefined; file?: File | undefined; onClose: () => void;
 }) {
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState(false);
