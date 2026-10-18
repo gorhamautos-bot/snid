@@ -16,7 +16,7 @@ function vehicleSnapshot(value: Json | null, id: string, personId: string, date:
   return { id, person_id: text("person_id") ?? personId, make: text("make"), model: text("model"), plate_number: text("plate_number"), jurisdiction: text("jurisdiction"), case_number: text("case_number"), created_at: text("created_at") ?? date, plate_renew_date: text("plate_renew_date"), plate_expiry_date: text("plate_expiry_date") };
 }
 
-export type DeletedVehicle = TimelineVehicle & { year: string | null; color: string | null; insurance: string | null };
+export type DeletedVehicle = TimelineVehicle & { year: string | null; color: string | null; insurance: string | null; plate_renew_date: string | null; plate_expiry_date: string | null };
 
 /**
  * Reconstruct previous (deleted) vehicles from audit history: the last
@@ -38,7 +38,7 @@ export function collectDeletedVehicles(personId: string, vehicles: readonly Time
     const value = change.before_values ?? change.after_values;
     const extra = value && typeof value === "object" && !Array.isArray(value) ? value : {};
     const text = (key: string) => typeof extra[key] === "string" ? extra[key] as string : null;
-    deleted.push({ ...snapshot, year: text("year"), color: text("color"), insurance: text("insurance") });
+    deleted.push({ ...snapshot, year: text("year"), color: text("color"), insurance: text("insurance"), plate_renew_date: text("plate_renew_date"), plate_expiry_date: text("plate_expiry_date") });
   }
   return deleted.sort((a, b) => a.created_at.localeCompare(b.created_at));
 }

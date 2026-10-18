@@ -353,7 +353,8 @@ export const addVehicle = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const supabase = getSupabase();
-    const { error } = await supabase.from("vehicles").insert(data);
+    const { plate_renew_date, plate_expiry_date, ...fields } = data;
+    const { error } = await supabase.from("vehicles").insert({ ...fields, plate_renew_date: plate_renew_date ?? null, plate_expiry_date: plate_expiry_date ?? null });
     if (error) throw error;
     return { ok: true };
   });
@@ -366,9 +367,12 @@ export const updateVehicle = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data }) => {
-    const { id, ...values } = data;
+    const { id, plate_renew_date, plate_expiry_date, ...values } = data;
     const supabase = getSupabase();
-    const { error } = await supabase.from("vehicles").update(values).eq("id", id);
+    const { error } = await supabase.from("vehicles").update({ ...values,
+      ...(plate_renew_date !== undefined ? { plate_renew_date } : {}),
+      ...(plate_expiry_date !== undefined ? { plate_expiry_date } : {}),
+    }).eq("id", id);
     if (error) throw error;
     return { ok: true };
   });
