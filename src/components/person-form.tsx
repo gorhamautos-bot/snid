@@ -647,7 +647,7 @@ export function PersonForm({
                         }
                         e.target.value = "";
                       }} />
-                      <IdentificationPictures files={selectedFiles} savedFiles={savedFiles} documentType={isNira ? "National ID card" : "Driver's license"} />
+                      <IdentificationPictures key={`${person?.id ?? "new"}-${idType}`} files={selectedFiles} savedFiles={savedFiles} documentType={isNira ? "National ID card" : "Driver's license"} profile={{ id: person?.id, national_id: values.national_id, driver_license_number: values.driver_license_number }} />
                     </div>
                   </>
                 );

@@ -25,6 +25,7 @@ import { identificationExpiryLabel } from "@/lib/identification";
 import { PersonForm } from "@/components/person-form";
 import { PersonPhoto } from "@/components/person-photo";
 import { IdentificationPictures } from "@/components/identification-pictures";
+import { searchIdentificationDocuments } from "@/lib/identification-search";
 import { FileViewer } from "@/components/file-viewer";
 import { FileRemovalControls } from "@/components/file-removal-controls";
 import { wantedClass, wantedLabel } from "@/lib/wanted";
@@ -150,12 +151,7 @@ function PersonDetailPage() {
   const [viewingFile, setViewingFile] = useState<PersonFileRow | null>(null);
   const [viewingPhoto, setViewingPhoto] = useState(false);
   const [docSearch, setDocSearch] = useState("");
-  const docNeedle = docSearch.trim().toLowerCase();
-  const shownFiles = docNeedle
-    ? files.filter((f) =>
-      [f.file_name, f.document_type ?? "", f.case_status ?? ""].some((t) => t.toLowerCase().includes(docNeedle)),
-      )
-    : files;
+  const shownFiles = searchIdentificationDocuments(files, docSearch, person);
 
   // AI summary state: selected record/vehicle ids, generation status, output.
   const [selectedRecordIds, setSelectedRecordIds] = useState<Set<string>>(new Set());
@@ -385,7 +381,7 @@ function PersonDetailPage() {
             <div><dt className="field-label">Issued date:</dt><dd className="text-sm">{identification.issued || "Not set"}</dd></div>
             <div><dt className="field-label">Expire date:</dt><dd className={identificationExpiryLabel(identification.expiry) ? "text-sm font-semibold text-destructive" : "text-sm"}>{identification.expiry || "Not set"}</dd><IdentificationExpiry date={identification.expiry} /></div>
           </dl>
-          <IdentificationPictures files={[]} savedFiles={files.filter((file) => file.document_type === identification.type)} documentType={identification.type} />
+          <IdentificationPictures key={`${id}-${identification.type}`} files={[]} savedFiles={files.filter((file) => file.document_type === identification.type)} documentType={identification.type} profile={person} />
         </section>
       ))}
 
@@ -690,7 +686,7 @@ function PersonDetailPage() {
       {files.length > 0 && (
         <input
           className="field-input mt-4 max-w-sm"
-          placeholder="Search documents by name or type…"
+          placeholder="Search type, identification number or file…"
           aria-label="Search documents"
           value={docSearch}
           onChange={(e) => setDocSearch(e.target.value)}
