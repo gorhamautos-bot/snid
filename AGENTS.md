@@ -9,9 +9,9 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Keep court-case filtering in a tested browser-safe pure helper so court selection and result scoping stay consistent.
+- Use tested browser-safe court filtering for consistent selection and scoping.
 - Enforce saved-record deletion through database restrictions and server-side role checks; shared permission controls hide unavailable actions so direct calls cannot bypass the UI.
-- Capture record changes with database triggers into immutable history, including actor and before/after values, so every write path is audited without relying on the browser.
+- Audit every write through immutable database history triggers with actor and before/after values.
 - Use shared record and vehicle dialogs for both additions and edits on detail pages so each section writes and refreshes the same saved records.
 - Validate vehicle plate dates in a browser-safe shared schema and persist nullable date columns; retain deprecated insurance data rather than converting free text into dates.
 - Keep identification dates in a shared browser-safe validation schema and expiry display; derive expiry from the issued date with a shared browser-safe helper (NIRA +10 years, driver license +3 years) and a database trigger for every saved write; reuse staff-only person-files uploads with explicit document types so ID card and license files stay protected.
@@ -33,3 +33,4 @@
 - Stage existing personal-profile, photo and document-metadata edits in approval requests; database guards prohibit direct writes, reviewer RPCs apply changes atomically with stale-value checks, and the role-checked approvals page combines edits/removals with retained reasons and decisions.
 
 - Derive current plate/ID countdowns with shared browser-safe expiry helpers; archived images show overdue days, not renewal prompts.
+- Separate identity and plate-renewal schemas/server functions; fail closed without authorized-service confirmation, never treating payment as approval.
