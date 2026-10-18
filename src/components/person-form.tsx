@@ -217,6 +217,7 @@ export function PersonForm({
   const [family, setFamily] = useState<FamilyEntry[]>([]);
   const [docs, setDocs] = useState<DocEntry[]>([]);
   const [idFile, setIdFile] = useState<File | null>(null);
+  const [idType, setIdType] = useState<IdentificationType>("nira");
   const [savedIdentificationFiles, setSavedIdentificationFiles] = useState<{ id: string; file_name: string; document_type: string | null }[]>([]);
   const [peopleOptions, setPeopleOptions] = useState<{ id: string; full_name: string; date_of_birth: string | null }[]>([]);
   const loadFamily = useServerFn(getFamily);
@@ -250,8 +251,9 @@ export function PersonForm({
   }
 
   async function saveDocs(personId: string) {
+    const idDocType = idType === "nira" ? "National ID card" : "Driver's license";
     const identificationDocs: DocEntry[] = [
-      { key: "id-card", type: "National ID card", date: values.national_id_issued_date, expiry: values.national_id_expiry_date, caseStatus: "", file: idFile },
+      { key: "id-card", type: idDocType, date: idType === "nira" ? values.national_id_issued_date : values.driver_license_issued_date, expiry: idType === "nira" ? values.national_id_expiry_date : values.driver_license_expiry_date, caseStatus: "", file: idFile },
     ];
     for (const d of [...docs, ...identificationDocs]) {
       if (!d.file) continue;
