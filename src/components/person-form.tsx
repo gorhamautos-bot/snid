@@ -45,9 +45,6 @@ const emptyValues = {
   national_id: "",
   national_id_issued_date: "",
   national_id_expiry_date: "",
-  driver_license_number: "",
-  driver_license_issued_date: "",
-  driver_license_expiry_date: "",
   phone: "",
   email: "",
   house_number: "",
@@ -82,14 +79,6 @@ const sections: Section[] = [
       { key: "national_id", label: "ID Number (NIRA)" },
       { key: "national_id_issued_date", label: "Issued date:", type: "date" },
       { key: "national_id_expiry_date", label: "Expire date:", type: "date" },
-    ],
-  },
-  {
-    title: "Driver’s license",
-    fields: [
-      { key: "driver_license_number", label: "Driver license number" },
-      { key: "driver_license_issued_date", label: "Issued date:", type: "date" },
-      { key: "driver_license_expiry_date", label: "Expire date:", type: "date" },
     ],
   },
   {
