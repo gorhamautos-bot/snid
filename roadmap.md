@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Add privacy-limited renewal confirmation and optional printing, available only after authoritative payment and renewal success.
+- [ ] Send successful renewal SMS/email to the verified person's saved contacts — waiting on email sender-domain setup and authoritative completion service; check Twilio sender availability.
+
 - [x] Add selection review and explicit confirmation between Next and payment-code entry; 28 tests passed, four-step page and unverified locks checked in browser, build OK. Full verified-profile completion remains blocked by external verification, payment-code and renewal services.
 
 - [x] Limit renewal eligibility to the inclusive 60-day upcoming-expiry window using a shared tested helper; show the requested up-to-date message only after verified dates establish nothing is due. 25 tests passed and public unavailable flow checked; real verified-profile outcomes remain blocked by the missing verification service.
