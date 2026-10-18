@@ -4,6 +4,7 @@ import { changedFields } from "./record-history";
 export type TimelineVehicle = {
   id: string; person_id: string; make: string | null; model: string | null;
   plate_number: string | null; jurisdiction: string | null; case_number: string | null; created_at: string;
+  plate_renew_date?: string | null; plate_expiry_date?: string | null;
 };
 type VehicleCase = { id: string; case_number: string | null; jurisdiction: string | null; status: string | null };
 type StatusEvent = { id: string; status: string | null; status_date: string | null; created_at: string; entry_type: string };
@@ -12,10 +13,10 @@ type VehicleChange = Database["public"]["Tables"]["record_change_history"]["Row"
 function vehicleSnapshot(value: Json | null, id: string, personId: string, date: string): TimelineVehicle | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const text = (key: string) => typeof value[key] === "string" ? value[key] : null;
-  return { id, person_id: text("person_id") ?? personId, make: text("make"), model: text("model"), plate_number: text("plate_number"), jurisdiction: text("jurisdiction"), case_number: text("case_number"), created_at: text("created_at") ?? date };
+  return { id, person_id: text("person_id") ?? personId, make: text("make"), model: text("model"), plate_number: text("plate_number"), jurisdiction: text("jurisdiction"), case_number: text("case_number"), created_at: text("created_at") ?? date, plate_renew_date: text("plate_renew_date"), plate_expiry_date: text("plate_expiry_date") };
 }
 
-export type DeletedVehicle = TimelineVehicle & { year: string | null; color: string | null; insurance: string | null };
+export type DeletedVehicle = TimelineVehicle & { year: string | null; color: string | null; insurance: string | null; plate_renew_date: string | null; plate_expiry_date: string | null };
 
 /**
  * Reconstruct previous (deleted) vehicles from audit history: the last
@@ -37,7 +38,7 @@ export function collectDeletedVehicles(personId: string, vehicles: readonly Time
     const value = change.before_values ?? change.after_values;
     const extra = value && typeof value === "object" && !Array.isArray(value) ? value : {};
     const text = (key: string) => typeof extra[key] === "string" ? extra[key] as string : null;
-    deleted.push({ ...snapshot, year: text("year"), color: text("color"), insurance: text("insurance") });
+    deleted.push({ ...snapshot, year: text("year"), color: text("color"), insurance: text("insurance"), plate_renew_date: text("plate_renew_date"), plate_expiry_date: text("plate_expiry_date") });
   }
   return deleted.sort((a, b) => a.created_at.localeCompare(b.created_at));
 }

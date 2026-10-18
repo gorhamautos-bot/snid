@@ -4,6 +4,8 @@ import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { wantedLevelSchema } from "@/lib/wanted";
 import { relationshipInputSchema } from "@/lib/relationship-input";
+import { vehicleFieldsSchema } from "@/lib/vehicle-input";
+export { vehicleFieldsSchema } from "@/lib/vehicle-input";
 
 import { getSupabase, requireRecordDeletion } from "@/lib/supabase-user.server";
 
@@ -342,17 +344,6 @@ export type CriminalRecordRow = {
   created_at: string;
 };
 
-export const vehicleFieldsSchema = z.object({
-  make: optionalText(120),
-  model: optionalText(120),
-  year: optionalText(10),
-  color: optionalText(60),
-  plate_number: optionalText(40),
-  insurance: optionalText(200),
-  jurisdiction: optionalText(200),
-  case_number: optionalText(40),
-});
-
 export const addVehicle = createServerFn({ method: "POST" })
   .inputValidator((data) =>
     z
@@ -362,7 +353,8 @@ export const addVehicle = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const supabase = getSupabase();
-    const { error } = await supabase.from("vehicles").insert(data);
+    const { plate_renew_date, plate_expiry_date, ...fields } = data;
+    const { error } = await supabase.from("vehicles").insert({ ...fields, plate_renew_date: plate_renew_date ?? null, plate_expiry_date: plate_expiry_date ?? null });
     if (error) throw error;
     return { ok: true };
   });
@@ -375,9 +367,12 @@ export const updateVehicle = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data }) => {
-    const { id, ...values } = data;
+    const { id, plate_renew_date, plate_expiry_date, ...values } = data;
     const supabase = getSupabase();
-    const { error } = await supabase.from("vehicles").update(values).eq("id", id);
+    const { error } = await supabase.from("vehicles").update({ ...values,
+      ...(plate_renew_date !== undefined ? { plate_renew_date } : {}),
+      ...(plate_expiry_date !== undefined ? { plate_expiry_date } : {}),
+    }).eq("id", id);
     if (error) throw error;
     return { ok: true };
   });
@@ -401,6 +396,8 @@ export type VehicleRow = {
   color: string | null;
   plate_number: string | null;
   insurance: string | null;
+  plate_renew_date: string | null;
+  plate_expiry_date: string | null;
   jurisdiction: string | null;
   case_number: string | null;
   created_at: string;

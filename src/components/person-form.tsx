@@ -130,7 +130,8 @@ const emptyVehicle = {
   year: "",
   color: "",
   plate_number: "",
-  insurance: "",
+  plate_renew_date: "",
+  plate_expiry_date: "",
 };
 type VehicleFields = typeof emptyVehicle;
 type VehicleEntry = VehicleFields & { key: string; id?: string };
@@ -141,7 +142,8 @@ const vehicleFields: { key: keyof VehicleFields; label: string; type?: string; w
   { key: "year", label: "Year" },
   { key: "color", label: "Color" },
   { key: "plate_number", label: "Plate number" },
-  { key: "insurance", label: "Insurance" },
+  { key: "plate_renew_date", label: "Plate Renew Date:", type: "date" },
+  { key: "plate_expiry_date", label: "Expiring Date:", type: "date" },
 ];
 
 let vehicleKeyCounter = 0;
@@ -332,7 +334,8 @@ export function PersonForm({
               year: v.year ?? "",
               color: v.color ?? "",
               plate_number: v.plate_number ?? "",
-              insurance: v.insurance ?? "",
+              plate_renew_date: v.plate_renew_date ?? "",
+              plate_expiry_date: v.plate_expiry_date ?? "",
             })),
           );
         })
@@ -431,7 +434,8 @@ export function PersonForm({
         year: v.year,
         color: v.color,
         plate_number: v.plate_number,
-        insurance: v.insurance,
+        plate_renew_date: v.plate_renew_date,
+        plate_expiry_date: v.plate_expiry_date,
       };
       if (v.id) {
         await updateVehicleFn({ data: { id: v.id, ...payload } });

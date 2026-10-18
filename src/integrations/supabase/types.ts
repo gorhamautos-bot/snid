@@ -479,7 +479,9 @@ export type Database = {
           make: string | null
           model: string | null
           person_id: string
+          plate_expiry_date: string | null
           plate_number: string | null
+          plate_renew_date: string | null
           year: string | null
         }
         Insert: {
@@ -492,7 +494,9 @@ export type Database = {
           make?: string | null
           model?: string | null
           person_id: string
+          plate_expiry_date?: string | null
           plate_number?: string | null
+          plate_renew_date?: string | null
           year?: string | null
         }
         Update: {
@@ -505,7 +509,9 @@ export type Database = {
           make?: string | null
           model?: string | null
           person_id?: string
+          plate_expiry_date?: string | null
           plate_number?: string | null
+          plate_renew_date?: string | null
           year?: string | null
         }
         Relationships: [
