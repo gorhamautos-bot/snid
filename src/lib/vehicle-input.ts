@@ -29,9 +29,11 @@ export const vehicleFieldsSchema = z.object({
   case_number: optionalText(40),
 });
 
-// The field schemas above transform omitted (undefined) values to null, so an
-// update payload built from parsed data must drop keys the caller never sent,
-// otherwise a partial update would erase saved columns (e.g. court/case number).
-export function omitUndefined<T extends Record<string, unknown>>(obj: T): Partial<T> {
-  return Object.fromEntries(Object.entries(obj).filter(([, value]) => value !== undefined)) as Partial<T>;
+// The field schemas above keep omitted values as undefined, so a payload built
+// from parsed data must drop keys the caller never sent — otherwise a partial
+// update would erase saved columns (e.g. court/case number). The mapped return
+// type removes undefined from every value so payloads satisfy the database types.
+export type WithoutUndefined<T> = { [K in keyof T]: Exclude<T[K], undefined> };
+export function omitUndefined<T>(obj: T): WithoutUndefined<T> {
+  return Object.fromEntries(Object.entries(obj as Record<string, unknown>).filter(([, value]) => value !== undefined)) as WithoutUndefined<T>;
 }

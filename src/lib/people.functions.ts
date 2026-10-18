@@ -305,9 +305,9 @@ export const addCriminalRecord = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const supabase = getSupabase();
-    const { data: rec, error } = await supabase.from("criminal_records").insert(data).select("id").single();
+    const { data: rec, error } = await supabase.from("criminal_records").insert(omitUndefined(data)).select("id").single();
     if (error) throw error;
-    await supabase.from("case_status_history").insert({
+    await supabase.from("case_status_history").insert(omitUndefined({
       criminal_record_id: rec.id,
       status: data.status,
       status_date: data.offense_date,
