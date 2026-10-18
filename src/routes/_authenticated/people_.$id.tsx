@@ -30,6 +30,7 @@ import { caseStatusBadgeClass } from "@/lib/utils";
 import { listCourts } from "@/lib/courts.functions";
 import { listRecordChanges } from "@/lib/record-access.functions";
 import { searchCriminalRecords, searchVehicles, type VehicleOwnership } from "@/lib/record-search";
+import { isPlateExpired } from "@/lib/plate-status";
 import { collectDeletedVehicles } from "@/lib/vehicle-timeline";
 import { generateProfileSummary } from "@/lib/ai.functions";
 
@@ -549,7 +550,8 @@ function PersonDetailPage() {
                   </>
                 )}
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
       </div>
