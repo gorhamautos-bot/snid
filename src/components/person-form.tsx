@@ -218,7 +218,8 @@ export function PersonForm({
   const [family, setFamily] = useState<FamilyEntry[]>([]);
   const [docs, setDocs] = useState<DocEntry[]>([]);
   const [idFile, setIdFile] = useState<File | null>(null);
-  const [idType, setIdType] = useState<IdentificationType>("nira");
+  const [licenseFile, setLicenseFile] = useState<File | null>(null);
+  const [idType, setIdType] = useState<IdentificationType | "">("");
   const [savedIdentificationFiles, setSavedIdentificationFiles] = useState<{ id: string; file_name: string; document_type: string | null }[]>([]);
   const [peopleOptions, setPeopleOptions] = useState<{ id: string; full_name: string; date_of_birth: string | null }[]>([]);
   const loadFamily = useServerFn(getFamily);
@@ -252,10 +253,13 @@ export function PersonForm({
   }
 
   async function saveDocs(personId: string) {
-    const idDocType = idType === "nira" ? "National ID card" : "Driver's license";
-    const identificationDocs: DocEntry[] = [
-      { key: "id-card", type: idDocType, date: idType === "nira" ? values.national_id_issued_date : values.driver_license_issued_date, expiry: idType === "nira" ? values.national_id_expiry_date : values.driver_license_expiry_date, caseStatus: "", file: idFile },
-    ];
+    const identificationDocs: DocEntry[] = [];
+    if (idFile) {
+      identificationDocs.push({ key: "id-card", type: "National ID card", date: values.national_id_issued_date, expiry: values.national_id_expiry_date, caseStatus: "", file: idFile });
+    }
+    if (licenseFile) {
+      identificationDocs.push({ key: "driver-license", type: "Driver's license", date: values.driver_license_issued_date, expiry: values.driver_license_expiry_date, caseStatus: "", file: licenseFile });
+    }
     for (const d of [...docs, ...identificationDocs]) {
       if (!d.file) continue;
       const path = `${personId}/${crypto.randomUUID()}-${d.file.name.replace(/[/\\]/g, "_")}`;
@@ -306,7 +310,8 @@ export function PersonForm({
     setFamily([]);
     setDocs([]);
     setIdFile(null);
-    setIdType(typeof src["driver_license_number"] === "string" && src["driver_license_number"] && !next.national_id ? "license" : "nira");
+    setLicenseFile(null);
+    setIdType(typeof src["driver_license_number"] === "string" && src["driver_license_number"] && !next.national_id ? "license" : next.national_id ? "nira" : "");
     setSavedIdentificationFiles([]);
     loadOptions().then(setPeopleOptions).catch(() => {});
     if (person?.id) {
@@ -474,6 +479,10 @@ export function PersonForm({
     e.preventDefault();
     setBusy(true);
     try {
+      if (!idType) {
+        toast.error("Select ID Number (NIRA) or Driver License");
+        return;
+      }
       identificationFieldsSchema.parse(values);
       if (person?.id) {
         await saveExisting({ data: { id: person.id, ...values, wanted_level: wantedLevel } });
@@ -577,15 +586,32 @@ export function PersonForm({
                 </div>
               ))}
               {section.title === "Identification" && (() => {
-                const idKeys = idType === "nira"
+                if (idType === "") {
+                  return (
+                    <div className="sm:col-span-2">
+                      <label className="field-label" htmlFor="pf-id-type">Identification type</label>
+                      <select id="pf-id-type" className="field-input" required value={idType} onChange={(e) => setIdType(e.target.value as IdentificationType | "")}>
+                        <option value="">— Select type —</option>
+                        <option value="nira">ID Number (NIRA)</option>
+                        <option value="license">Driver License</option>
+                      </select>
+                      <p className="mt-2 text-sm text-muted-foreground">Select ID Number (NIRA) or Driver License to enter its number, dates and upload.</p>
+                    </div>
+                  );
+                }
+                const isNira = idType === "nira";
+                const idKeys = isNira
                   ? { number: "national_id" as FieldName, issued: "national_id_issued_date" as FieldName, expiry: "national_id_expiry_date" as FieldName, numberLabel: "ID Number (NIRA)", uploadLabel: "Upload ID card" }
                   : { number: "driver_license_number" as FieldName, issued: "driver_license_issued_date" as FieldName, expiry: "driver_license_expiry_date" as FieldName, numberLabel: "Driver License Number", uploadLabel: "Upload driver's license" };
+                const selectedFile = isNira ? idFile : licenseFile;
+                const savedFiles = savedIdentificationFiles.filter((file) => (isNira ? file.document_type === "National ID card" : file.document_type === "Driver's license"));
                 const derivedExpiry = identificationExpiryFromIssued(values[idKeys.issued], idType) ?? "";
                 return (
                   <>
                     <div>
                       <label className="field-label" htmlFor="pf-id-type">Identification type</label>
-                      <select id="pf-id-type" className="field-input" value={idType} onChange={(e) => setIdType(e.target.value as IdentificationType)}>
+                      <select id="pf-id-type" className="field-input" required value={idType} onChange={(e) => setIdType(e.target.value as IdentificationType | "")}>
+                        <option value="">— Select type —</option>
                         <option value="nira">ID Number (NIRA)</option>
                         <option value="license">Driver License</option>
                       </select>
@@ -599,14 +625,15 @@ export function PersonForm({
                       <input id="pf-id-issued" type="date" className="field-input" value={values[idKeys.issued]} onChange={(e) => { set(idKeys.issued, e.target.value); set(idKeys.expiry, identificationExpiryFromIssued(e.target.value, idType) ?? ""); }} />
                     </div>
                     <div>
-                      <label className="field-label" htmlFor="pf-id-expiry">Expire date: {idType === "nira" ? "(10 years from issued)" : "(3 years from issued)"}</label>
+                      <label className="field-label" htmlFor="pf-id-expiry">Expire date: {isNira ? "(10 years from issued)" : "(3 years from issued)"}</label>
                       <input id="pf-id-expiry" type="date" readOnly className={`field-input ${identificationExpiryLabel(derivedExpiry) ? "text-destructive border-destructive" : ""}`} value={derivedExpiry} onChange={() => {}} />
                       <IdentificationExpiry date={derivedExpiry} />
                     </div>
                     <div className="sm:col-span-2">
                       <label className="field-label" htmlFor="pf-id-upload">{idKeys.uploadLabel}</label>
-                      <input id="pf-id-upload" type="file" accept="image/*,application/pdf" className="field-input" onChange={(e) => setIdFile(e.target.files?.[0] ?? null)} />
-                      {savedIdentificationFiles.map((file) => <p key={file.id} className="mt-1 break-all text-xs text-muted-foreground">{file.file_name}</p>)}
+                      <input id="pf-id-upload" type="file" accept="image/*,application/pdf" className="field-input" onChange={(e) => (isNira ? setIdFile(e.target.files?.[0] ?? null) : setLicenseFile(e.target.files?.[0] ?? null))} />
+                      {selectedFile && <p className="mt-1 text-xs text-muted-foreground">Selected: {selectedFile.name}</p>}
+                      {savedFiles.map((file) => <p key={file.id} className="mt-1 break-all text-xs text-muted-foreground">{file.file_name}</p>)}
                     </div>
                   </>
                 );
