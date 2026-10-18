@@ -48,6 +48,9 @@ export function AppHeader() {
           >
             Public page
           </Link>
+          <Link to="/renewals" className="text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground">
+            Renewals
+          </Link>
         </nav>
       </div>
     </header>

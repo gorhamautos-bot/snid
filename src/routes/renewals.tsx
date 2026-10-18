@@ -1,0 +1,59 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useState, type FormEvent } from "react";
+import { CarFront, ShieldCheck } from "lucide-react";
+import { AppHeader } from "@/components/app-header";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RenewalIdentityFields } from "@/components/renewal-identity-fields";
+import { plateRenewalSchema, RENEWAL_FEES_CENTS } from "@/lib/renewal-submission";
+import { submitPlateRenewal } from "@/lib/renewal-submission.functions";
+
+export const Route = createFileRoute("/renewals")({
+  head: () => ({ meta: [
+    { title: "Renew Existing Plate — SNID Registry" },
+    { name: "description", content: "Submit an existing license plate and identification details for authorized renewal processing." },
+    { property: "og:title", content: "Renew Existing Plate — SNID Registry" },
+    { property: "og:description", content: "Official plate renewal requests with identity verification and clear USD renewal fees." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
+  component: PlateRenewalPage,
+});
+function PlateRenewalPage() {
+  const submit = useServerFn(submitPlateRenewal);
+  const [documentType, setDocumentType] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [message, setMessage] = useState("");
+  const [pending, setPending] = useState(false);
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setMessage("");
+    const parsed = plateRenewalSchema.safeParse({ ...Object.fromEntries(new FormData(event.currentTarget)), documentType });
+    if (!parsed.success) { setErrors(Object.fromEntries(parsed.error.issues.map((issue) => [String(issue.path[0]), issue.message]))); return; }
+    setErrors({}); setPending(true);
+    try { const result = await submit({ data: parsed.data }); setMessage(result.message); }
+    catch { setMessage("Renewal could not be completed. Your plate has not been renewed and no payment was taken. Please try again later."); }
+    finally { setPending(false); }
+  }
+  return <div className="min-h-screen bg-background"><AppHeader />
+    <main className="page-shell py-10 sm:py-14">
+      <CarFront className="h-9 w-9 text-primary" aria-hidden="true" />
+      <h1 className="mt-4 text-3xl font-bold">Renew Existing Plate</h1>
+      <nav aria-label="Public services" className="mt-5 flex flex-wrap gap-3"><Button asChild variant="outline"><Link to="/identity-verification"><ShieldCheck />Identity Verification</Link></Button><Button asChild variant="secondary"><Link to="/renewals">Renew Existing Plate</Link></Button></nav>
+      <p role="status" className="mt-6 max-w-2xl border-l-2 border-renewal bg-secondary p-4 text-sm text-muted-foreground">Authorized renewal service not connected. Renewals and payments are currently unavailable.</p>
+      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(240px,0.6fr)]">
+        <form onSubmit={onSubmit} noValidate className="max-w-lg space-y-6">
+          <div className="space-y-2"><Label htmlFor="renewal-plateNumber">Existing license plate number</Label><Input id="renewal-plateNumber" name="plateNumber" maxLength={30} required autoComplete="off" aria-invalid={Boolean(errors['plateNumber'])} aria-describedby={errors['plateNumber'] ? "plate-error" : undefined} />{errors['plateNumber'] && <p id="plate-error" className="text-sm text-destructive">{errors['plateNumber']}</p>}</div>
+          <RenewalIdentityFields prefix="renewal" errors={errors} documentType={documentType} onDocumentTypeChange={setDocumentType} />
+          <Button type="submit" disabled={pending} className="w-full sm:w-auto"><CarFront />{pending ? "Checking availability…" : "Submit plate renewal"}</Button>
+          {message && <p role="alert" className="border-l-2 border-destructive p-4 text-sm text-destructive">{message}</p>}
+        </form>
+        <aside className="border-t border-border pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0" aria-label="Renewal fees">
+          <h2 className="text-lg font-semibold">Renewal fees</h2><p className="mt-1 text-sm text-muted-foreground">USD</p>
+          <dl className="mt-4 divide-y divide-border">{([['plate', 'Plate number'], ['license', 'Driver’s License'], ['nira', 'ID number (NIRA)']] as const).map(([item, label]) => <div key={item} className="flex justify-between gap-3 py-3 text-sm"><dt>{label}</dt><dd className="font-semibold">${RENEWAL_FEES_CENTS[item] / 100}</dd></div>)}</dl>
+          <p className="mt-6 text-sm text-muted-foreground">No payment is due while the renewal service is unavailable.</p>
+        </aside>
+      </div>
+    </main>
+  </div>;
+}

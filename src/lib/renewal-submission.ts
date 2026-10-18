@@ -1,0 +1,24 @@
+import { z } from "zod";
+
+const identityFields = {
+  documentType: z.enum(["license", "state_id"]),
+  idNumber: z.string().trim().min(1, "Enter your identification number").max(80).regex(/^[A-Za-z0-9 -]+$/, "Use letters, numbers, spaces or hyphens"),
+  dateOfBirth: z.string().date("Enter a valid date of birth").refine((value) => value <= new Date().toISOString().slice(0, 10), "Date of birth cannot be in the future"),
+  phone: z.string().trim().min(7, "Enter your phone number").max(25).regex(/^\+?[0-9 ()-]+$/, "Enter a valid phone number"),
+};
+
+export const identityVerificationSchema = z.object(identityFields).strict();
+export const plateRenewalSchema = z.object({
+  ...identityFields,
+  plateNumber: z.string().trim().min(1, "Enter your existing plate number").max(30).regex(/^[A-Za-z0-9 -]+$/, "Use letters, numbers, spaces or hyphens"),
+}).strict();
+
+export type IdentityVerificationInput = z.infer<typeof identityVerificationSchema>;
+export type PlateRenewalInput = z.infer<typeof plateRenewalSchema>;
+export const RENEWAL_FEES_CENTS = { plate: 3000, license: 2500, nira: 900 } as const;
+export type RenewalItem = keyof typeof RENEWAL_FEES_CENTS;
+export function renewalTotalCents(items: RenewalItem[]): number {
+  return [...new Set(items)].reduce((total, item) => total + RENEWAL_FEES_CENTS[item], 0);
+}
+
+export type SubmissionUnavailable = { status: "unavailable"; message: string };
