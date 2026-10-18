@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { getSupabase } from "@/lib/supabase-user.server";
+import { searchIdentificationDocuments } from "@/lib/identification-search";
 
 export type SearchPerson = {
   id: string;
@@ -61,7 +62,13 @@ export const globalSearch = createServerFn({ method: "GET" })
     const supabase = getSupabase();
     const like = `%${escapeLike(term)}%`;
 
-    const [peopleRes, casesRes, vehiclesRes, docsRes] = await Promise.all([
+    const typeTerm = term.toLowerCase().replace(/['’()]/g, "").replace(/\s+/g, " ").trim();
+    const documentTerm = ["nira", "id number", "id number nira", "id card", "national id card"].includes(typeTerm)
+      ? "National ID card"
+      : ["driver license", "drivers license", "driver license number", "drivers license number", "driving license"].includes(typeTerm) ? "Driver's license" : term;
+    const documentLike = `%${escapeLike(documentTerm)}%`;
+    const documentSelect = "id, person_id, file_name, document_type, replaced_at, people(full_name, national_id, driver_license_number)" as const;
+    const [peopleRes, casesRes, vehiclesRes, docsRes, numberOwnersRes] = await Promise.all([
       supabase
         .from("people")
         .select("id, full_name, city, national_id, wanted_level, photo_path")
@@ -84,16 +91,24 @@ export const globalSearch = createServerFn({ method: "GET" })
         .limit(25),
       supabase
         .from("person_files")
-        .select("id, person_id, file_name, document_type, people(full_name)")
-        .or(`file_name.ilike.${like},document_type.ilike.${like}`)
+        .select(documentSelect)
+        .or(`file_name.ilike.${like},document_type.ilike.${documentLike}`)
         .order("created_at", { ascending: false })
         .limit(25),
+      supabase.from("people").select("id").or(`national_id.ilike.${like},driver_license_number.ilike.${like}`).limit(25),
     ]);
 
     if (peopleRes.error) throw peopleRes.error;
     if (casesRes.error) throw casesRes.error;
     if (vehiclesRes.error) throw vehiclesRes.error;
     if (docsRes.error) throw docsRes.error;
+    if (numberOwnersRes.error) throw numberOwnersRes.error;
+    const ownerIds = (numberOwnersRes.data ?? []).map((owner) => owner.id);
+    const numberDocsRes = ownerIds.length
+      ? await supabase.from("person_files").select(documentSelect).in("person_id", ownerIds)
+        .in("document_type", ["National ID card", "Driver's license"]).order("created_at", { ascending: false }).limit(25)
+      : { data: [], error: null };
+    if (numberDocsRes.error) throw numberDocsRes.error;
 
     const cases: SearchCase[] = (casesRes.data ?? []).map((r) => ({
       id: r.id,
@@ -121,7 +136,11 @@ export const globalSearch = createServerFn({ method: "GET" })
       };
     });
 
-    const documents: SearchDocument[] = (docsRes.data ?? []).map((d) => ({
+    const documentRows = [...new Map([...(docsRes.data ?? []), ...(numberDocsRes.data ?? [])].map((d) => [d.id, d])).values()];
+    const documents: SearchDocument[] = documentRows.filter((d) => {
+      const owner = d.people;
+      return searchIdentificationDocuments([d], term, { id: d.person_id ?? "", national_id: owner?.national_id, driver_license_number: owner?.driver_license_number }).length > 0;
+    }).map((d) => ({
       id: d.id,
       file_name: d.file_name,
       document_type: d.document_type,
