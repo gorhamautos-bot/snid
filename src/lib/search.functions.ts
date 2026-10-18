@@ -33,6 +33,7 @@ export type SearchVehicle = {
   id: string;
   person_id: string;
   plate_number: string | null;
+  plate_expiry_date: string | null;
   make: string | null;
   model: string | null;
   year: string | null;
@@ -77,7 +78,7 @@ export const globalSearch = createServerFn({ method: "GET" })
         .limit(25),
       supabase
         .from("vehicles")
-        .select("id, person_id, plate_number, make, model, year, color, people(full_name, photo_path, wanted_level)")
+        .select("id, person_id, plate_number, plate_expiry_date, make, model, year, color, people(full_name, photo_path, wanted_level)")
         .or(`plate_number.ilike.${like},make.ilike.${like},model.ilike.${like},color.ilike.${like}`)
         .order("created_at", { ascending: false })
         .limit(25),
@@ -109,6 +110,7 @@ export const globalSearch = createServerFn({ method: "GET" })
         id: v.id,
         person_id: v.person_id,
         plate_number: v.plate_number,
+        plate_expiry_date: v.plate_expiry_date,
         make: v.make,
         model: v.model,
         year: v.year,
