@@ -176,6 +176,13 @@
       "when": 1792308059035,
       "tag": "0024_remove_approval_workflow",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1792309141466,
+      "tag": "0025_single_identification_upload",
+      "breakpoints": true
     }
   ]
 }
