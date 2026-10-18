@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { addCourt, updateCourt, type Court } from "@/lib/courts.functions";
 import { Button, Modal } from "@/components/ui-bits";
 
-export function CourtEditForm({ open, court, onClose }: { open: boolean; court?: Court; onClose: () => void }) {
+export function CourtEditForm({ open, court, onClose }: { open: boolean; court?: Court | undefined; onClose: () => void }) {
   const [values, setValues] = useState({ name: "", jurisdiction: "", case_prefix: "" });
   const [busy, setBusy] = useState(false);
   const add = useServerFn(addCourt); const update = useServerFn(updateCourt); const qc = useQueryClient();
