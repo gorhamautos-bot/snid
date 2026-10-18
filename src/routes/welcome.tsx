@@ -144,7 +144,13 @@ function WelcomePage() {
         </section>
       </main>
       <footer className="border-t border-border bg-card">
-        <div className="page-shell py-6 text-sm text-muted-foreground">People Registry</div>
+        <div className="page-shell py-6 text-sm text-muted-foreground">
+          This website is for government use only. Public access is available; please visit the{" "}
+          <Link to="/explore" className="font-semibold text-primary hover:underline">
+            Public Page
+          </Link>{" "}
+          for information.
+        </div>
       </footer>
     </div>
   );
