@@ -3,7 +3,7 @@ import { identificationExpiryLabel, identificationFieldsSchema } from "./identif
 
 describe("identification dates", () => {
   it("accepts and retains ID and license issued and expiry dates", () => {
-    const input = { national_id_issued_date: "2025-10-18", national_id_expiry_date: "2026-10-13", driver_license_number: "DL-123", driver_license_issued_date: "2024-02-29", driver_license_expiry_date: "2027-02-28" };
+    const input = { national_id_issued_date: "2025-10-18", national_id_expiry_date: "2026-10-13" };
     expect(identificationFieldsSchema.parse(input)).toEqual(input);
   });
   it("allows blank dates on existing and future records", () => {
@@ -11,7 +11,7 @@ describe("identification dates", () => {
     expect(identificationFieldsSchema.parse({})).toEqual({});
   });
   it("rejects invalid identification dates", () => {
-    expect(identificationFieldsSchema.safeParse({ driver_license_issued_date: "2026-02-30" }).success).toBe(false);
+    expect(identificationFieldsSchema.safeParse({ national_id_issued_date: "2026-02-30" }).success).toBe(false);
   });
   it("shows the exact number of expired days", () => {
     expect(identificationExpiryLabel("2026-10-13", new Date("2026-10-18T04:28:00Z"))).toBe("Expired 5 days ago");

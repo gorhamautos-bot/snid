@@ -165,7 +165,6 @@ export const DOCUMENT_TYPES = [
   "Birth certificate",
   "Death certificate",
   "Marriage certificate",
-  "Driver's license",
   "Court document",
   "Police report",
   "Other",
