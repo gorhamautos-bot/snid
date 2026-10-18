@@ -50,11 +50,11 @@ function RenewalPage() {
   }
   async function onVerifyCode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setCodeMessage("");
-    if (!canContinue || step !== "confirmation") return;
+    if (!canContinue || step !== "confirmation" || !verification) return;
     const parsed = renewalConfirmationSchema.safeParse(Object.fromEntries(new FormData(event.currentTarget)));
     if (!parsed.success) { setCodeError(parsed.error.issues[0]?.message ?? "Enter your payment confirmation code"); return; }
     setCodeError(""); setPending(true);
-    try { const result = await verifyCode({ data: parsed.data }); setCodeMessage(result.message); }
+    try { const result = await verifyCode({ data: { ...parsed.data, verificationToken: verification.token, items } }); setCodeMessage(result.message); }
     catch { setCodeMessage("Your confirmation code could not be verified. No renewal has been completed."); }
     finally { setPending(false); }
   }

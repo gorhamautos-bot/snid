@@ -21,6 +21,10 @@ export type PlateRenewalInput = z.infer<typeof plateRenewalSchema>;
 export const RENEWAL_FEES_CENTS = { plate: 3000, license: 2500, nira: 900 } as const;
 export type RenewalItem = keyof typeof RENEWAL_FEES_CENTS;
 export const renewalSelectionSchema = z.array(z.enum(["plate", "license", "nira"])).min(1, "Select at least one renewal");
+export const verifiedRenewalConfirmationSchema = renewalConfirmationSchema.extend({
+  verificationToken: z.string().trim().min(1).max(2048),
+  items: renewalSelectionSchema,
+}).strict();
 export type RenewalVerificationResult = SubmissionUnavailable | { status: "verified"; verificationToken: string; eligibleItems: RenewalItem[] };
 export function canContinueRenewal(verified: boolean, items: RenewalItem[], eligibleItems: RenewalItem[]): boolean {
   return verified && renewalSelectionSchema.safeParse(items).success && items.every((item) => eligibleItems.includes(item));

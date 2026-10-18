@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { canContinueRenewal, identityVerificationSchema, plateRenewalSchema, renewalConfirmationSchema, renewalTotalCents } from "./renewal-submission";
+import { canContinueRenewal, identityVerificationSchema, plateRenewalSchema, renewalConfirmationSchema, renewalTotalCents, verifiedRenewalConfirmationSchema } from "./renewal-submission";
 
 describe("renewal step order", () => {
+  it("requires verification evidence and selected items with the code", () => {
+    expect(verifiedRenewalConfirmationSchema.safeParse({ confirmationCode: "CODE-123" }).success).toBe(false);
+    expect(verifiedRenewalConfirmationSchema.safeParse({ confirmationCode: "CODE-123", verificationToken: "token", items: [] }).success).toBe(false);
+    expect(verifiedRenewalConfirmationSchema.safeParse({ confirmationCode: "CODE-123", verificationToken: "token", items: ["license"] }).success).toBe(true);
+  });
   it("requires person verification before selections can continue", () => expect(canContinueRenewal(false, ["plate"], ["plate"])).toBe(false));
   it("requires a renewal selection before Next", () => expect(canContinueRenewal(true, [], ["plate"])).toBe(false));
   it("allows multiple eligible renewals after verification", () => expect(canContinueRenewal(true, ["plate", "license", "nira"], ["plate", "license", "nira"])).toBe(true));
