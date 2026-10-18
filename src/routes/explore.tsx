@@ -239,8 +239,9 @@ function PublicRecordsPage() {
                 {filteredPeople.map((p) => (
                   <li
                     key={p.id}
-                    className="flex items-center gap-4 rounded-xl border border-border bg-card p-4"
+                    className="rounded-xl border border-border bg-card transition-colors hover:border-primary/40"
                   >
+                    <Link to="/explore/$id" params={{ id: p.id }} className="flex items-center gap-4 p-4" aria-label={`View ${p.full_name}`}>
                     <PersonPhoto path={p.photo_path} name={p.full_name} size="md" wantedLevel={p.wanted_level} />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">{p.full_name}</p>
@@ -252,6 +253,7 @@ function PublicRecordsPage() {
                         {wantedLabel(p.wanted_level)}
                       </span>
                     </div>
+                    </Link>
                   </li>
                 ))}
               </ul>
