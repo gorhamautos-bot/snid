@@ -507,7 +507,9 @@ function PersonDetailPage() {
           </p>
         ) : (
           <ul className="divide-y divide-border">
-            {shownVehicles.map((v) => (
+            {shownVehicles.map((v) => {
+              const plateExpired = isPlateExpired(v.plate_expiry_date);
+              return (
               <li key={v.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1 text-sm">
                   <p className="font-semibold">
@@ -522,8 +524,13 @@ function PersonDetailPage() {
                         Previous vehicle
                       </span>
                     ) : null}
+                    {plateExpired ? (
+                      <span className="ml-2 rounded-md bg-destructive px-2 py-0.5 text-xs font-medium text-destructive-foreground">
+                        Plate expired
+                      </span>
+                    ) : null}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className={plateExpired ? "text-xs font-medium text-destructive" : "text-xs text-muted-foreground"}>
                     {[
                       v.case_number && `Case ${v.case_number}`,
                       v.plate_number && `Plate ${v.plate_number}`,
