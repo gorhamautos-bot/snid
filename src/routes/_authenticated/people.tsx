@@ -154,7 +154,7 @@ function PeoplePage() {
         )}
       </form>
 
-      <div className="mt-5 overflow-hidden rounded-xl border border-border bg-card">
+      <div className="mt-5 overflow-x-auto rounded-xl border border-border bg-card">
         {data.rows.length === 0 ? (
           <p className="p-8 text-center text-sm text-muted-foreground">
             {q
