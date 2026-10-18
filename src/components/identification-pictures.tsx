@@ -36,11 +36,11 @@ function Picture({ file, saved }: { file?: File; saved?: SavedIdentificationPict
   </div>;
 }
 
-export function IdentificationPictures({ files, savedFiles }: { files: File[]; savedFiles: SavedIdentificationPicture[] }) {
+export function IdentificationPictures({ files, savedFiles, documentType }: { files: File[]; savedFiles: SavedIdentificationPicture[]; documentType?: string }) {
   const [search, setSearch] = useState("");
   const current = savedFiles.filter((file) => !file.replaced_at);
   const old = savedFiles.filter((file) => file.replaced_at);
-  const label = savedFiles[0]?.document_type === "Driver's license" ? "Driver License" : "NIRA";
+  const label = (documentType ?? savedFiles[0]?.document_type) === "Driver's license" ? "Driver License" : "NIRA";
   const shown = old.filter((file) => [file.file_name, file.document_date, file.expiry_date, file.replaced_at].some((value) => value?.toLowerCase().includes(search.trim().toLowerCase())));
   return <div className="mt-3 space-y-4">
     <div>

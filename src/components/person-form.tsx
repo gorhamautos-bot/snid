@@ -647,7 +647,7 @@ export function PersonForm({
                         }
                         e.target.value = "";
                       }} />
-                      <IdentificationPictures files={selectedFiles} savedFiles={savedFiles} />
+                      <IdentificationPictures files={selectedFiles} savedFiles={savedFiles} documentType={isNira ? "National ID card" : "Driver's license"} />
                     </div>
                   </>
                 );

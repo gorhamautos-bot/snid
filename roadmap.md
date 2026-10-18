@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Replace current identification images on new upload; retain separate searchable NIRA/license histories with expiry dates and days overdue, including older profiles; verify saved replacement and history.
+- [x] Replace current identification images on new upload; retain separate searchable NIRA/license histories with saved expiry dates and days overdue, including older profiles. Signed-in upload/replacement/reload/history search/old preview verified; temporary files removed; database retention/read-only history checks and 18 unit tests passed.
 
 - [x] Limit each profile to one NIRA image and one driver license image across all upload/edit paths; legacy files preserved, signed-in profile controls checked, 18 unit tests and rollback-only database duplicate/reclassification checks passed.
 
