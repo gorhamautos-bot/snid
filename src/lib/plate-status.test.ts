@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPlateExpired } from "./plate-status";
+import { daysSincePlateExpired, isPlateExpired } from "./plate-status";
 
 describe("isPlateExpired", () => {
   it("returns true when the expiry date is in the past", () => {
