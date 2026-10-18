@@ -717,6 +717,7 @@ function PersonDetailPage() {
                         {file.document_type}
                       </span>
                     )}
+                    {file.replaced_at && <span className="mr-2 text-xs text-muted-foreground">Old image</span>}
                     {file.case_status && (
                       <span className={`mr-2 ${caseStatusBadgeClass(file.case_status)}`}>
                         {file.case_status}
