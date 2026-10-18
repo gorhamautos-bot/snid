@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Limit renewal eligibility to the inclusive 60-day upcoming-expiry window using a shared tested helper; show the requested up-to-date message only after verified dates establish nothing is due. 25 tests passed and public unavailable flow checked; real verified-profile outcomes remain blocked by the missing verification service.
+
 - [x] Add separate identity verification and existing-plate renewal forms with required ID type/number, DOB and phone, client/server validation and fail-closed submission; 15 tests passed and desktop/mobile unavailable submissions verified without false success or private-record access.
 - [ ] Connect authorized verification and renewal service — waiting on service name, integration documentation and credentials. Show success only on official confirmation; never simulate.
 - [x] Reorder renewal steps: verify person, select eligible renewals, Next, confirmation code; 19 tests passed and desktop/mobile identity submission verified to leave selections locked without official verification. Successful verification and renewal remain unverified pending external services.

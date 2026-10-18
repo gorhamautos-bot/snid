@@ -1,5 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { canContinueRenewal, identityVerificationSchema, plateRenewalSchema, renewalConfirmationSchema, renewalTotalCents, verifiedRenewalConfirmationSchema } from "./renewal-submission";
+import { assessRenewalEligibility, canContinueRenewal, identityVerificationSchema, plateRenewalSchema, renewalConfirmationSchema, renewalTotalCents, verifiedRenewalConfirmationSchema } from "./renewal-submission";
+
+describe("60-day renewal eligibility for every profile", () => {
+  const today = new Date("2026-10-18T23:59:00Z");
+  it("includes plate, NIRA and license expiring in exactly 60 days", () => {
+    expect(assessRenewalEligibility([{ item: "plate", expiresOn: "2026-12-17" }, { item: "license", expiresOn: "2026-12-17" }, { item: "nira", expiresOn: "2026-12-17" }], today).eligibleItems).toEqual(["plate", "license", "nira"]);
+  });
+  it("excludes items expiring in 61 days and marks them up to date", () => {
+    expect(assessRenewalEligibility([{ item: "nira", expiresOn: "2026-12-18" }], today)).toMatchObject({ eligibleItems: [], allUpToDate: true });
+  });
+  it("includes expiration today", () => expect(assessRenewalEligibility([{ item: "license", expiresOn: "2026-10-18" }], today).eligibleItems).toEqual(["license"]));
+  it("does not mark already expired information up to date or eligible", () => expect(assessRenewalEligibility([{ item: "plate", expiresOn: "2026-10-17" }], today)).toMatchObject({ eligibleItems: [], allUpToDate: false, hasExpired: true }));
+  it("does not mark unknown dates up to date", () => {
+    for (const expiresOn of [null, "invalid", "2026-02-30"]) expect(assessRenewalEligibility([{ item: "nira", expiresOn }], today)).toMatchObject({ eligibleItems: [], allUpToDate: false, hasUnknown: true });
+    expect(assessRenewalEligibility([], today).allUpToDate).toBe(false);
+  });
+  it("allows only the due item when the person has mixed expiry dates", () => {
+    const result = assessRenewalEligibility([{ item: "license", expiresOn: "2026-11-01" }, { item: "nira", expiresOn: "2030-10-18" }], today);
+    expect(canContinueRenewal(true, ["nira"], result.eligibleItems)).toBe(false);
+    expect(canContinueRenewal(true, ["license"], result.eligibleItems)).toBe(true);
+  });
+});
 
 describe("renewal step order", () => {
   it("requires verification evidence and selected items with the code", () => {

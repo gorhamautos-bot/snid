@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RenewalIdentityFields } from "@/components/renewal-identity-fields";
-import { canContinueRenewal, identityVerificationSchema, renewalConfirmationSchema, renewalTotalCents, RENEWAL_FEES_CENTS, type RenewalItem } from "@/lib/renewal-submission";
+import { assessRenewalEligibility, canContinueRenewal, identityVerificationSchema, renewalConfirmationSchema, renewalTotalCents, RENEWAL_FEES_CENTS, RENEWALS_UP_TO_DATE_MESSAGE, type RenewalItem, type RenewalExpiry } from "@/lib/renewal-submission";
 import { verifyRenewalPerson, verifyRenewalConfirmation } from "@/lib/renewal-submission.functions";
 
 export const Route = createFileRoute("/renewals")({
@@ -28,12 +28,14 @@ function RenewalPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
-  const [verification, setVerification] = useState<{ token: string; eligibleItems: RenewalItem[] } | null>(null);
+  const [verification, setVerification] = useState<{ token: string; eligibleItems: RenewalItem[]; expiries: RenewalExpiry[] } | null>(null);
   const [items, setItems] = useState<RenewalItem[]>([]);
   const [step, setStep] = useState<"identity" | "selection" | "confirmation">("identity");
   const [codeError, setCodeError] = useState("");
   const [codeMessage, setCodeMessage] = useState("");
-  const canContinue = canContinueRenewal(Boolean(verification), items, verification?.eligibleItems ?? []);
+  const assessment = verification ? assessRenewalEligibility(verification.expiries) : null;
+  const eligibleItems = (assessment?.eligibleItems ?? []).filter((item) => verification?.eligibleItems.includes(item));
+  const canContinue = canContinueRenewal(Boolean(verification), items, eligibleItems);
   async function onVerifyPerson(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setMessage(""); setVerification(null); setItems([]); setStep("identity");
     const parsed = identityVerificationSchema.safeParse({ ...Object.fromEntries(new FormData(event.currentTarget)), documentType });
@@ -42,7 +44,7 @@ function RenewalPage() {
     try {
       const result = await verifyPerson({ data: parsed.data });
       if (result.status === "verified" && result.verificationToken) {
-        setVerification({ token: result.verificationToken, eligibleItems: result.eligibleItems }); setStep("selection");
+        setVerification({ token: result.verificationToken, eligibleItems: result.eligibleItems, expiries: result.expiries }); setStep("selection");
       } else if (result.status === "unavailable") { setMessage(result.message); }
       else { setMessage("Identity verification could not be completed. Renewal selection remains locked."); }
     } catch { setMessage("Identity verification could not be completed. Renewal selection remains locked."); }
@@ -71,9 +73,12 @@ function RenewalPage() {
         <Button type="submit" disabled={pending}><ShieldCheck />{pending ? "Verifying…" : "Verify person"}</Button>
         {message && <p role="alert" className="border-l-2 border-destructive p-4 text-sm text-destructive">{message}</p>}
       </form></section>}
-      {step !== "confirmation" && <section aria-labelledby="selection-title"><h2 id="selection-title" className="mb-4 text-lg font-semibold">Select renewals</h2>
+      {assessment?.allUpToDate && <p role="status" className="border-l-2 border-primary bg-secondary p-4 text-sm">{RENEWALS_UP_TO_DATE_MESSAGE}</p>}
+      {assessment?.hasExpired && <p role="status" className="border-l-2 border-destructive p-4 text-sm text-destructive">Some information has already expired. Please contact the renewal office for assistance.</p>}
+      {assessment?.hasUnknown && <p role="status" className="border-l-2 border-renewal p-4 text-sm">Some expiry dates could not be confirmed. Please contact the renewal office before continuing.</p>}
+      {step !== "confirmation" && !assessment?.allUpToDate && <section aria-labelledby="selection-title"><h2 id="selection-title" className="mb-4 text-lg font-semibold">Select renewals</h2>
         <fieldset disabled={!verification} className="space-y-4" aria-label="Renewal options">
-          {options.map(([item, label]) => <div key={item} className="flex items-center gap-3 border-b border-border py-3"><Checkbox id={`renewal-${item}`} checked={items.includes(item)} disabled={!verification?.eligibleItems.includes(item)} onCheckedChange={(checked) => { setItems((current) => checked === true ? [...new Set([...current, item])] : current.filter((value) => value !== item)); }} /><Label htmlFor={`renewal-${item}`} className="flex-1">{label}</Label><span className="text-sm font-semibold">${RENEWAL_FEES_CENTS[item] / 100}</span></div>)}
+          {options.filter(([item]) => !verification || eligibleItems.includes(item)).map(([item, label]) => <div key={item} className="flex items-center gap-3 border-b border-border py-3"><Checkbox id={`renewal-${item}`} checked={items.includes(item)} disabled={!eligibleItems.includes(item)} onCheckedChange={(checked) => { setItems((current) => checked === true ? [...new Set([...current, item])] : current.filter((value) => value !== item)); }} /><Label htmlFor={`renewal-${item}`} className="flex-1">{label}</Label><span className="text-sm font-semibold">${RENEWAL_FEES_CENTS[item] / 100}</span></div>)}
         </fieldset>
         <div className="mt-5 flex justify-between gap-4 text-sm font-semibold"><span>Total (USD)</span><span>${renewalTotalCents(items) / 100}</span></div>
         <Button className="mt-5" disabled={!canContinue} onClick={() => { if (canContinue) setStep("confirmation"); }}>Next<ArrowRight /></Button>

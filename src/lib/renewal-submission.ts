@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { expiryStatus } from "./expiry-status";
 
 const identityFields = {
   documentType: z.enum(["license", "state_id"]),
@@ -25,7 +26,20 @@ export const verifiedRenewalConfirmationSchema = renewalConfirmationSchema.exten
   verificationToken: z.string().trim().min(1).max(2048),
   items: renewalSelectionSchema,
 }).strict();
-export type RenewalVerificationResult = SubmissionUnavailable | { status: "verified"; verificationToken: string; eligibleItems: RenewalItem[] };
+export const RENEWAL_ELIGIBILITY_DAYS = 60;
+export const RENEWALS_UP_TO_DATE_MESSAGE = "Everything is good. All your information is up-to-date, and there is nothing else to do. Please check back again later.";
+export type RenewalExpiry = { item: RenewalItem; expiresOn: string | null };
+export function assessRenewalEligibility(expiries: RenewalExpiry[], today = new Date()) {
+  const statuses = expiries.map((entry) => ({ ...entry, ...expiryStatus(entry.expiresOn, today) }));
+  const eligibleItems = [...new Set(statuses.filter((entry) => entry.days !== null && entry.days >= 0 && entry.days <= RENEWAL_ELIGIBILITY_DAYS).map((entry) => entry.item))];
+  return {
+    eligibleItems,
+    allUpToDate: statuses.length > 0 && statuses.every((entry) => entry.days !== null && entry.days > RENEWAL_ELIGIBILITY_DAYS),
+    hasExpired: statuses.some((entry) => entry.state === "expired"),
+    hasUnknown: statuses.length === 0 || statuses.some((entry) => entry.state === "unknown"),
+  };
+}
+export type RenewalVerificationResult = SubmissionUnavailable | { status: "verified"; verificationToken: string; eligibleItems: RenewalItem[]; expiries: RenewalExpiry[] };
 export function canContinueRenewal(verified: boolean, items: RenewalItem[], eligibleItems: RenewalItem[]): boolean {
   return verified && renewalSelectionSchema.safeParse(items).success && items.every((item) => eligibleItems.includes(item));
 }
