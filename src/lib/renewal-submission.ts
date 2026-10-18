@@ -43,6 +43,13 @@ export type RenewalVerificationResult = SubmissionUnavailable | { status: "verif
 export function canContinueRenewal(verified: boolean, items: RenewalItem[], eligibleItems: RenewalItem[]): boolean {
   return verified && renewalSelectionSchema.safeParse(items).success && items.every((item) => eligibleItems.includes(item));
 }
+export type RenewalStep = "identity" | "selection" | "review" | "confirmation";
+export function nextRenewalStep(step: RenewalStep, verified: boolean, items: RenewalItem[], eligibleItems: RenewalItem[]): RenewalStep {
+  if (!canContinueRenewal(verified, items, eligibleItems)) return step;
+  if (step === "selection") return "review";
+  if (step === "review") return "confirmation";
+  return step;
+}
 export function renewalTotalCents(items: RenewalItem[]): number {
   return [...new Set(items)].reduce((total, item) => total + RENEWAL_FEES_CENTS[item], 0);
 }

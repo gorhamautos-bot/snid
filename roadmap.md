@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add selection review and explicit confirmation between Next and payment-code entry; 28 tests passed, four-step page and unverified locks checked in browser, build OK. Full verified-profile completion remains blocked by external verification, payment-code and renewal services.
+
 - [x] Limit renewal eligibility to the inclusive 60-day upcoming-expiry window using a shared tested helper; show the requested up-to-date message only after verified dates establish nothing is due. 25 tests passed and public unavailable flow checked; real verified-profile outcomes remain blocked by the missing verification service.
 
 - [x] Add separate identity verification and existing-plate renewal forms with required ID type/number, DOB and phone, client/server validation and fail-closed submission; 15 tests passed and desktop/mobile unavailable submissions verified without false success or private-record access.
