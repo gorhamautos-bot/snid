@@ -8,6 +8,7 @@ import { PersonPhoto } from "@/components/person-photo";
 import { Button } from "@/components/ui-bits";
 import { globalSearch } from "@/lib/search.functions";
 import { caseStatusBadgeClass } from "@/lib/utils";
+import { AddRecordActions, SavedRecordEditButton } from "@/components/record-actions";
 
 type SearchSearch = { q?: string | undefined };
 
@@ -61,6 +62,7 @@ function SearchPage() {
       <main className="flex-1">
         <div className="page-shell">
           <h1 className="text-2xl font-bold tracking-tight">Search</h1>
+          <div className="mt-4"><AddRecordActions /></div>
           <p className="mt-0.5 text-sm text-muted-foreground">
             Find a person, a criminal case, a vehicle or a document across the whole registry.
           </p>
@@ -127,11 +129,12 @@ function SearchPage() {
 
               <ResultSection title="Cases" count={data.cases.length}>
                 {data.cases.map((c) => (
+                  <div key={c.id} className="flex items-center gap-2">
                   <Link
                     key={c.id}
                     to="/cases/$id"
                     params={{ id: c.id }}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                    className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
                   >
                     <span className="min-w-0">
                       <span className="block truncate font-medium">{c.offense}</span>
@@ -142,16 +145,19 @@ function SearchPage() {
                     </span>
                     {c.status && <span className={caseStatusBadgeClass(c.status)}>{c.status}</span>}
                   </Link>
+                  <SavedRecordEditButton personId={c.person_id} recordId={c.id} kind="case" />
+                  </div>
                 ))}
               </ResultSection>
 
               <ResultSection title="Vehicles" count={data.vehicles.length}>
                 {data.vehicles.map((v) => (
+                  <div key={v.id} className="flex items-center gap-2">
                   <Link
                     key={v.id}
                     to="/people/$id"
                     params={{ id: v.person_id }}
-                    className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
                   >
                     <PersonPhoto path={v.photo_path} name={v.person_name} size="sm" wantedLevel={v.wanted_level} />
                     <span className="min-w-0 flex-1">
@@ -164,6 +170,8 @@ function SearchPage() {
                     </span>
                     <span className="shrink-0 text-xs text-muted-foreground">Owner →</span>
                   </Link>
+                  <SavedRecordEditButton personId={v.person_id} recordId={v.id} kind="vehicle" />
+                  </div>
                 ))}
               </ResultSection>
 

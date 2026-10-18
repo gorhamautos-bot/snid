@@ -7,6 +7,7 @@ import { listExpiringCourtDocs } from "@/lib/cases.functions";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 import { caseStatusBadgeClass } from "@/lib/utils";
+import { AddRecordActions, SavedRecordEditButton } from "@/components/record-actions";
 
 type CasesSearch = {
   q?: string | undefined;
@@ -45,6 +46,7 @@ function CasesPage() {
       <AppHeader />
       <main className="page-shell flex-1">
         <h1 className="text-2xl font-bold tracking-tight">Cases</h1>
+        <div className="mt-4"><AddRecordActions /></div>
         <p className="mt-1 text-sm text-muted-foreground">Track every criminal case in one place.</p>
         <CasesSection />
       </main>
@@ -188,6 +190,7 @@ function CasesSection() {
                     )}
                   </td>
                   <td className="px-4 py-3">
+                    <SavedRecordEditButton personId={r.person_id} recordId={r.id} kind="case" />
                     <Link to="/cases/$id" params={{ id: r.id }} className="font-medium text-primary hover:underline">
                       Open case
                     </Link>

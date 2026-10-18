@@ -27,6 +27,7 @@ export function RecordEditForm({ personId, record, open, onClose }: { personId: 
       if (record) await update({ data: { id: record.id, ...values } });
       else await add({ data: { person_id: personId, ...values } });
       await Promise.all([qc.invalidateQueries({ queryKey: ["person", personId] }), qc.invalidateQueries({ queryKey: ["case"] }), qc.invalidateQueries({ queryKey: ["cases"] }), qc.invalidateQueries({ queryKey: ["court-dashboard"] }), qc.invalidateQueries({ queryKey: ["record-changes"] })]);
+      await qc.invalidateQueries({ queryKey: ["global-search"] });
       toast.success(record ? "Record updated" : "Record added"); onClose();
     } catch (err) { toast.error(err instanceof Error ? err.message : "Could not save record"); }
     finally { setBusy(false); }
@@ -57,6 +58,7 @@ export function VehicleEditForm({ personId, vehicle, open, onClose }: { personId
       if (vehicle) await update({ data: { id: vehicle.id, ...values } });
       else await add({ data: { person_id: personId, ...values } });
       await Promise.all([qc.invalidateQueries({ queryKey: ["person", personId] }), qc.invalidateQueries({ queryKey: ["record-changes"] })]);
+      await qc.invalidateQueries({ queryKey: ["global-search"] });
       toast.success(vehicle ? "Vehicle updated" : "Vehicle added"); onClose();
     } catch (err) { toast.error(err instanceof Error ? err.message : "Could not save vehicle"); }
     finally { setBusy(false); }

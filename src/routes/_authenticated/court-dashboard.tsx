@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, ChevronsUpDown } from "lucide-react";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { queryOptions, useSuspenseQuery, useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { listCourts } from "@/lib/courts.functions";
+import { CourtEditForm } from "@/components/court-edit-form";
+import { AddRecordActions } from "@/components/record-actions";
 import { getCourtDashboard } from "@/lib/cases.functions";
 import { AppHeader } from "@/components/app-header";
 import { Input } from "@/components/ui/input";
@@ -37,13 +41,18 @@ function CourtDashboardPage() {
   const [hasSearched, setHasSearched] = useState(false);
   const [court, setCourt] = useState("");
   const [selectorOpen, setSelectorOpen] = useState(false);
-  const courts = [...new Set(data.map((group) => group.court))].sort((a, b) => a.localeCompare(b));
+  const [courtForm, setCourtForm] = useState<"add" | "edit" | null>(null);
+  const loadCourts = useServerFn(listCourts);
+  const { data: savedCourts = [] } = useQuery({ queryKey: ["courts"], queryFn: () => loadCourts() });
+  const selectedCourt = savedCourts.find((c) => c.name === court);
+  const courts = [...new Set([...data.map((group) => group.court), ...savedCourts.map((c) => c.name)])].sort((a, b) => a.localeCompare(b));
   const results = searchCourtCases(data, court, submittedQ);
   return (
     <div className="min-h-screen bg-background">
       <AppHeader />
       <main className="page-shell py-8">
         <h1 className="text-2xl font-bold tracking-tight">Courts dashboard</h1>
+        <div className="mt-4 flex flex-wrap gap-2"><Button onClick={() => setCourtForm("add")}>+ Add court</Button>{selectedCourt && <Button variant="outline" onClick={() => setCourtForm("edit")}>Edit court</Button>}<AddRecordActions /></div>
         <div className="mt-6 grid max-w-3xl gap-4 sm:grid-cols-2">
           <div className="min-w-0 space-y-2">
             <Label htmlFor="court-selector">Court Names</Label>
@@ -126,6 +135,7 @@ function CourtDashboardPage() {
           </div>
         )}
       </main>
+      <CourtEditForm open={courtForm !== null} court={courtForm === "edit" ? selectedCourt : undefined} onClose={() => setCourtForm(null)} />
     </div>
   );
 }

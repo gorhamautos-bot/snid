@@ -392,6 +392,9 @@ function PersonDetailPage() {
                 {f.person.date_of_birth && (
                   <span className="text-xs text-muted-foreground">b. {f.person.date_of_birth}</span>
                 )}
+                {f.marriage_date && <span className="text-xs text-muted-foreground">Married {f.marriage_date}</span>}
+                {f.divorce_date && <span className="text-xs text-muted-foreground">Divorced {f.divorce_date}</span>}
+                <Button variant="outline" onClick={() => setEditOpen(true)}>Edit relationship</Button>
               </li>
             ))}
           </ul>
