@@ -137,14 +137,14 @@ export const createPerson = createServerFn({ method: "POST" })
 
 export const updatePerson = createServerFn({ method: "POST" })
   .inputValidator((data) =>
-    z.object({ id: z.string().uuid(), reason: approvalReasonSchema, photo_path: z.string().max(600).optional() }).extend(personInputSchema.shape).parse(data),
+    z.object({ id: z.string().uuid(), photo_path: z.string().max(600).optional() }).extend(personInputSchema.shape).parse(data),
   )
   .handler(async ({ data }) => {
     const supabase = getSupabase();
-    const { id, reason, photo_path, ...values } = data;
-    const { data: requestId, error } = await supabase.rpc("submit_profile_change", { _record_id: id, _target_table: "people", _values: { ...withFullName(values), ...(photo_path ? { photo_path } : {}) }, _reason: reason });
+    const { id, photo_path, ...values } = data;
+    const { error } = await supabase.from("people").update({ ...withFullName(values), ...(photo_path ? { photo_path } : {}) }).eq("id", id);
     if (error) throw error;
-    return { ok: true, requestId };
+    return { ok: true };
   });
 
 export const deletePerson = createServerFn({ method: "POST" })
@@ -262,11 +262,11 @@ export type PersonFileRow = {
 
 export const setPersonPhoto = createServerFn({ method: "POST" })
   .inputValidator((data) =>
-    z.object({ id: z.string().uuid(), photo_path: z.string().min(1).max(600), reason: approvalReasonSchema }).parse(data),
+    z.object({ id: z.string().uuid(), photo_path: z.string().min(1).max(600) }).parse(data),
   )
   .handler(async ({ data }) => {
     const supabase = getSupabase();
-    const { error } = await supabase.rpc("submit_profile_change", { _record_id: data.id, _target_table: "people", _values: { photo_path: data.photo_path }, _reason: data.reason });
+    const { error } = await supabase.from("people").update({ photo_path: data.photo_path }).eq("id", data.id);
     if (error) throw error;
     return { ok: true };
   });
