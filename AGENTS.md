@@ -9,7 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Keep court-case search filtering in a browser-safe pure helper with tests so court selection and result scoping stay consistent.
+- Keep court-case filtering in a tested browser-safe pure helper so court selection and result scoping stay consistent.
 - Enforce saved-record deletion through database restrictions and server-side role checks; shared permission controls hide unavailable actions so direct calls cannot bypass the UI.
 - Capture record changes with database triggers into immutable history, including actor and before/after values, so every write path is audited without relying on the browser.
 - Use shared record and vehicle dialogs for both additions and edits on detail pages so each section writes and refreshes the same saved records.
