@@ -325,7 +325,7 @@ export const updateCriminalRecord = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { id, ...values } = data;
     const supabase = getSupabase();
-    const { error } = await supabase.from("criminal_records").update(values).eq("id", id);
+    const { error } = await supabase.from("criminal_records").update(omitUndefined(values)).eq("id", id);
     if (error) throw error;
     return { ok: true };
   });
