@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Hide old identification images until a matching type or number search; separate NIRA/license results and scope each history to its profile on forms and document lists. Saved profile, edit form and global type/number search checked; 26 related tests passed.
+- [x] Add per-person NIRA and driver license renewal alerts starting 30 days before expiry. Both 15-day form countdowns verified without saving changes; registry alert column checked; 30 related tests passed. Saved current dates are not within the warning window.
+- [ ] Upload the user's new NIRA and driver-license images and verify replacement plus retained dates — waiting on the two images from the user.
+
 - [x] Replace current identification images on new upload; retain separate searchable NIRA/license histories with saved expiry dates and days overdue, including older profiles. Signed-in upload/replacement/reload/history search/old preview verified; temporary files removed; database retention/read-only history checks and 18 unit tests passed.
 
 - [x] Limit each profile to one NIRA image and one driver license image across all upload/edit paths; legacy files preserved, signed-in profile controls checked, 18 unit tests and rollback-only database duplicate/reclassification checks passed.

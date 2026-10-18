@@ -12,6 +12,15 @@ export const identificationFieldsSchema = z.object({
 });
 
 export type IdentificationType = "nira" | "license";
+export const IDENTIFICATION_RENEWAL_WARNING_DAYS = 30;
+
+export function identificationDaysUntilRenewal(expiry: string | null | undefined, today: Date = new Date()): number | null {
+  if (!expiry || !z.string().date().safeParse(expiry).success) return null;
+  const expiryDay = Date.parse(`${expiry}T00:00:00Z`);
+  const todayDay = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  const days = Math.round((expiryDay - todayDay) / 86_400_000);
+  return days >= 0 && days <= IDENTIFICATION_RENEWAL_WARNING_DAYS ? days : null;
+}
 
 export const IDENTIFICATION_VALIDITY_YEARS: Record<IdentificationType, number> = {
   nira: 10,

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { listPeople, deletePerson, type PersonRow } from "@/lib/people.functions";
 import { useRecordPermissions } from "@/hooks/use-record-permissions";
 import { PersonForm } from "@/components/person-form";
+import { PersonIdentificationAlerts } from "@/components/identification-expiry";
 import { PersonPhoto } from "@/components/person-photo";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
@@ -153,7 +154,7 @@ function PeoplePage() {
         )}
       </form>
 
-      <div className="mt-5 overflow-hidden rounded-xl border border-border bg-card">
+      <div className="mt-5 overflow-x-auto rounded-xl border border-border bg-card">
         {data.rows.length === 0 ? (
           <p className="p-8 text-center text-sm text-muted-foreground">
             {q
@@ -171,6 +172,7 @@ function PeoplePage() {
                 <th className="hidden px-4 py-3 md:table-cell">Date of birth</th>
                 <th className="hidden px-4 py-3 sm:table-cell">Phone</th>
                 <th className="hidden px-4 py-3 lg:table-cell">ID Number (NIRA)</th>
+                <th className="px-4 py-3">Renewal alerts</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
@@ -207,6 +209,7 @@ function PeoplePage() {
                   <td className="hidden px-4 py-3 text-muted-foreground lg:table-cell">
                     {row.national_id ?? "—"}
                   </td>
+                  <td className="min-w-44 px-4 py-3"><PersonIdentificationAlerts person={row} /></td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-2">
                       <Button

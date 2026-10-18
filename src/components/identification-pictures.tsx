@@ -4,6 +4,7 @@ import { Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui-bits";
 import { FileViewer } from "@/components/file-viewer";
 import { IdentificationExpiry } from "@/components/identification-expiry";
+import { searchIdentificationDocuments, type IdentificationSearchProfile } from "@/lib/identification-search";
 
 export type SavedIdentificationPicture = {
   id: string;
@@ -14,6 +15,7 @@ export type SavedIdentificationPicture = {
   replaced_at?: string | null;
   expiry_date?: string | null;
   document_date?: string | null;
+  person_id?: string | null;
 };
 
 function Picture({ file, saved }: { file?: File; saved?: SavedIdentificationPicture }) {
@@ -29,19 +31,20 @@ function Picture({ file, saved }: { file?: File; saved?: SavedIdentificationPict
     {saved && <div className="mt-1 space-y-1 text-xs text-muted-foreground">
       <p>Issued: {saved.document_date || "Not recorded"}</p>
       <p>Expiry: {saved.expiry_date || "Not recorded"}</p>
-      <IdentificationExpiry date={saved.expiry_date} />
+      <IdentificationExpiry date={saved.expiry_date} upcoming={!saved.replaced_at} />
       {saved.replaced_at && <p>Replaced: {new Date(saved.replaced_at).toLocaleDateString()}</p>}
     </div>}
     {open && <FileViewer path={saved?.file_path} name={name} mimeType={saved?.mime_type} file={file} onClose={() => setOpen(false)} />}
   </div>;
 }
 
-export function IdentificationPictures({ files, savedFiles, documentType }: { files: File[]; savedFiles: SavedIdentificationPicture[]; documentType?: string }) {
+export function IdentificationPictures({ files, savedFiles, documentType, profile }: { files: File[]; savedFiles: SavedIdentificationPicture[]; documentType: string; profile: IdentificationSearchProfile }) {
   const [search, setSearch] = useState("");
-  const current = savedFiles.filter((file) => !file.replaced_at);
-  const old = savedFiles.filter((file) => file.replaced_at);
+  const scopedFiles = savedFiles.filter((file) => file.document_type === documentType && (!file.person_id || file.person_id === profile.id));
+  const current = scopedFiles.filter((file) => !file.replaced_at);
+  const old = scopedFiles.filter((file) => file.replaced_at);
   const label = (documentType ?? savedFiles[0]?.document_type) === "Driver's license" ? "Driver License" : "NIRA";
-  const shown = old.filter((file) => [file.file_name, file.document_date, file.expiry_date, file.replaced_at].some((value) => value?.toLowerCase().includes(search.trim().toLowerCase())));
+  const shown = searchIdentificationDocuments(old, search, profile, { historyOnly: true, documentType });
   return <div className="mt-3 space-y-4">
     <div>
       <h3 className="text-sm font-semibold">Current image</h3>
@@ -50,11 +53,11 @@ export function IdentificationPictures({ files, savedFiles, documentType }: { fi
         {files.map((file, index) => <Picture key={`${file.name}-${index}`} file={file} />)}
       </div>
     </div>
-    <details className="border-t border-border pt-3">
-      <summary className="cursor-pointer text-sm font-semibold">Old {label} images ({old.length})</summary>
-      <input aria-label={`Search old ${label} images`} placeholder="Search old images or dates…" className="field-input mt-3" value={search} onChange={(e) => setSearch(e.target.value)} />
+    <section className="border-t border-border pt-3">
+      <h3 className="text-sm font-semibold">Old {label} images ({old.length})</h3>
+      <input type="search" aria-label={`Search old ${label} images`} placeholder={`${label === "NIRA" ? "ID Number (NIRA)" : "Driver License"}, number, file or date…`} className="field-input mt-3" value={search} onChange={(e) => setSearch(e.target.value)} />
       <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">{shown.map((saved) => <Picture key={saved.id} saved={saved} />)}</div>
-      {shown.length === 0 && <p className="mt-2 text-sm text-muted-foreground">{old.length ? "No matching old images." : "No old images."}</p>}
-    </details>
+      {search.trim() && shown.length === 0 && <p className="mt-2 text-sm text-muted-foreground">No matching old images.</p>}
+    </section>
   </div>;
 }
