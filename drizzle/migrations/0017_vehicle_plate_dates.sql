@@ -1,0 +1,2 @@
+ALTER TABLE public.vehicles ADD COLUMN plate_renew_date date, ADD COLUMN plate_expiry_date date;
+COMMENT ON COLUMN public.vehicles.insurance IS 'DEPRECATED: vehicle forms now use plate_renew_date and plate_expiry_date. Existing insurance information is retained.';
