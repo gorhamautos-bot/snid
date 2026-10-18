@@ -399,6 +399,7 @@ export type Database = {
           id: string
           mime_type: string | null
           person_id: string
+          replaced_at: string | null
         }
         Insert: {
           case_status?: string | null
@@ -414,6 +415,7 @@ export type Database = {
           id?: string
           mime_type?: string | null
           person_id: string
+          replaced_at?: string | null
         }
         Update: {
           case_status?: string | null
@@ -429,6 +431,7 @@ export type Database = {
           id?: string
           mime_type?: string | null
           person_id?: string
+          replaced_at?: string | null
         }
         Relationships: [
           {
