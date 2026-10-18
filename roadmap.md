@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add identification issued/expiry dates, red expired-day warnings and dedicated ID card/driver license uploads; verify saved records and files.
+
 - [x] Calculate one-year plate expiry automatically in all vehicle forms and saved records; existing records checked (none have renewal dates yet), saved leap-day expiry verified after reload and original dates restored; 28 tests passed.
 
 - [x] Replace vehicle Insurance inputs with Plate Renew Date and Expiring Date; dates saved and displayed after reload, temporary values restored, legacy insurance retained; 38 targeted tests passed.
