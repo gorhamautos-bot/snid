@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { addCriminalRecord, updateCriminalRecord, addVehicle, updateVehicle, type CriminalRecordRow, type VehicleRow } from "@/lib/people.functions";
 import { Button, Modal } from "@/components/ui-bits";
 import { caseStatusSelectClass } from "@/lib/utils";
+import { plateExpiryFromRenewal } from "@/lib/vehicle-input";
 
 const emptyRecord = { offense: "", offense_date: "", case_number: "", jurisdiction: "", status: "PENDING", sentence: "", notes: "" };
 const recordFields = [
@@ -64,7 +65,7 @@ export function VehicleEditForm({ personId, vehicle, open, onClose }: { personId
     finally { setBusy(false); }
   }
   return <Modal open={open} title={vehicle ? "Edit vehicle information" : "Add vehicle"} onClose={onClose}><form onSubmit={submit} className="space-y-4">
-    {vehicleFields.map(([key, label]) => <div key={key}><label className="field-label" htmlFor={`vehicle-${key}`}>{label}</label><input id={`vehicle-${key}`} type={key === "plate_renew_date" || key === "plate_expiry_date" ? "date" : "text"} className="field-input" value={values[key]} onChange={(e) => setValues({ ...values, [key]: e.target.value })} /></div>)}
+    {vehicleFields.map(([key, label]) => <div key={key}><label className="field-label" htmlFor={`vehicle-${key}`}>{label}</label><input id={`vehicle-${key}`} type={key === "plate_renew_date" || key === "plate_expiry_date" ? "date" : "text"} className="field-input" readOnly={key === "plate_expiry_date"} value={key === "plate_expiry_date" && values.plate_renew_date ? plateExpiryFromRenewal(values.plate_renew_date) ?? "" : values[key]} onChange={(e) => setValues({ ...values, [key]: e.target.value, ...(key === "plate_renew_date" ? { plate_expiry_date: plateExpiryFromRenewal(e.target.value) ?? "" } : {}) })} /></div>)}
     <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Saving…" : vehicle ? "Save changes" : "Add vehicle"}</Button></div>
   </form></Modal>;
 }
