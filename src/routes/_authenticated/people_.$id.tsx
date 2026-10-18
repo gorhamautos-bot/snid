@@ -20,7 +20,7 @@ import { RecordEditForm, VehicleEditForm } from "@/components/record-edit-form";
 import { RecordChangeHistory } from "@/components/record-change-history";
 import { RecordSearchControls } from "@/components/record-search-controls";
 import { useRecordPermissions } from "@/hooks/use-record-permissions";
-import { IdentificationExpiry } from "@/components/identification-expiry";
+import { IdentificationExpiry, PersonIdentificationAlerts } from "@/components/identification-expiry";
 import { identificationExpiryLabel } from "@/lib/identification";
 import { PersonForm } from "@/components/person-form";
 import { PersonPhoto } from "@/components/person-photo";
@@ -338,6 +338,7 @@ function PersonDetailPage() {
         </div>
       </div>
 
+      <div className="mt-4"><PersonIdentificationAlerts person={person} /></div>
       <dl className="mt-8 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
         {rows.map(([label, value]) => {
           const isExpiry = label === "NIRA expire date" || label === "Driver license expire date";

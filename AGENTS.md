@@ -31,3 +31,5 @@
 - Public exception (user-approved): the `/explore` page lets signed-out visitors browse a limited, read-only directory through the `public_directory_people`, `public_directory_cases` and `public_directory_vehicles` views (names, city, photo, wanted level, case offense/status/court/plate only — no IDs, addresses, contacts, family links, notes or documents) and read profile-photo files via the "Public read profile photos" storage policy. Keep those views narrow; never widen them to full table rows or non-photo files. All writes stay staff-only.
 
 - Stage existing personal-profile, photo and document-metadata edits in approval requests; database guards prohibit direct writes, reviewer RPCs apply changes atomically with stale-value checks, and the role-checked approvals page combines edits/removals with retained reasons and decisions.
+
+- Use shared identification expiry helpers and alerts for current records on registry, profile and forms; archived images show overdue days but never renewal prompts.

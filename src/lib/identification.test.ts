@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { identificationExpiryFromIssued, identificationExpiryLabel, identificationFieldsSchema } from "./identification";
+import { identificationDaysUntilRenewal, identificationExpiryFromIssued, identificationExpiryLabel, identificationFieldsSchema } from "./identification";
 
 describe("identification dates", () => {
   it("accepts valid issued and expiry dates", () => {
@@ -45,5 +45,25 @@ describe("identificationExpiryLabel", () => {
     expect(identificationExpiryLabel("2026-10-18", today)).toBeNull();
     expect(identificationExpiryLabel("2027-10-18", today)).toBeNull();
     expect(identificationExpiryLabel(null, today)).toBeNull();
+  });
+});
+
+
+describe("identification renewal alerts", () => {
+  const today = new Date("2026-10-18T08:08:00Z");
+  it("starts at 30 days before expiry, not 31", () => {
+    expect(identificationDaysUntilRenewal("2026-11-17", today)).toBe(30);
+    expect(identificationDaysUntilRenewal("2026-11-18", today)).toBeNull();
+  });
+  it("includes tomorrow and expiry day", () => {
+    expect(identificationDaysUntilRenewal("2026-10-19", today)).toBe(1);
+    expect(identificationDaysUntilRenewal("2026-10-18", today)).toBe(0);
+  });
+  it("leaves expired dates to the overdue alert", () => {
+    expect(identificationDaysUntilRenewal("2026-10-17", today)).toBeNull();
+  });
+  it("ignores missing and invalid dates", () => {
+    expect(identificationDaysUntilRenewal(null, today)).toBeNull();
+    expect(identificationDaysUntilRenewal("2026-02-30", today)).toBeNull();
   });
 });

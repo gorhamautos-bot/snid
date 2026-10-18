@@ -31,7 +31,7 @@ function Picture({ file, saved }: { file?: File; saved?: SavedIdentificationPict
     {saved && <div className="mt-1 space-y-1 text-xs text-muted-foreground">
       <p>Issued: {saved.document_date || "Not recorded"}</p>
       <p>Expiry: {saved.expiry_date || "Not recorded"}</p>
-      <IdentificationExpiry date={saved.expiry_date} />
+      <IdentificationExpiry date={saved.expiry_date} upcoming={!saved.replaced_at} />
       {saved.replaced_at && <p>Replaced: {new Date(saved.replaced_at).toLocaleDateString()}</p>}
     </div>}
     {open && <FileViewer path={saved?.file_path} name={name} mimeType={saved?.mime_type} file={file} onClose={() => setOpen(false)} />}
