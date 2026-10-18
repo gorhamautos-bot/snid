@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Add selection review and explicit confirmation between Next and payment-code entry; verify step guards and the available public flow. Full verified-profile completion remains blocked by external services.
+- [x] Add selection review and explicit confirmation between Next and payment-code entry; 28 tests passed, four-step page and unverified locks checked in browser, build OK. Full verified-profile completion remains blocked by external verification, payment-code and renewal services.
 
 - [x] Limit renewal eligibility to the inclusive 60-day upcoming-expiry window using a shared tested helper; show the requested up-to-date message only after verified dates establish nothing is due. 25 tests passed and public unavailable flow checked; real verified-profile outcomes remain blocked by the missing verification service.
 
