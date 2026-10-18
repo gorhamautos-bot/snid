@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Limit each profile to one NIRA file and one driver license file across every upload/edit path; preserve older files and verify UI and database enforcement.
+
 - [x] Removed the approval workflow at user request: profile/photo/document edits apply directly, file deletion is a direct admin/manager action, Approvals page and nav link deleted, database guards dropped (request tables retained as historical log). Typecheck clean, 85 tests passed.
 
 - [x] Hide NIRA and Driver License pictures until clicked across all existing and future profiles and identification uploads; signed-in click/open/close verified and all 85 tests passed.
