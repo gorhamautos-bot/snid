@@ -42,6 +42,8 @@ export type SearchVehicle = {
   person_name: string;
   photo_path: string | null;
   wanted_level: number | null;
+  national_id_expiry_date: string | null;
+  driver_license_expiry_date: string | null;
 };
 
 export type GlobalSearchResults = {
@@ -54,13 +56,26 @@ export type GlobalSearchResults = {
 const escapeLike = (term: string) => term.replace(/[%_,()]/g, " ");
 
 export const globalSearch = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.object({ q: z.string().trim().max(120).default("") }).parse(data))
+  .inputValidator((data) => z.object({ q: z.string().trim().max(120).default(""), scope: z.enum(["all", "vehicles"]).default("all") }).parse(data))
   .handler(async ({ data }): Promise<GlobalSearchResults> => {
     const term = data.q.trim();
     if (!term) return { people: [], cases: [], vehicles: [], documents: [] };
 
     const supabase = getSupabase();
     const like = `%${escapeLike(term)}%`;
+
+    if (data.scope === "vehicles") {
+      const { data: rows, error } = await supabase.from("vehicles")
+        .select("id, person_id, plate_number, plate_expiry_date, make, model, year, color, people(full_name, photo_path, wanted_level, national_id_expiry_date, driver_license_expiry_date)")
+        .or(`plate_number.ilike.${like},make.ilike.${like},model.ilike.${like}`)
+        .order("created_at", { ascending: false }).limit(25);
+      if (error) throw error;
+      return { people: [], cases: [], documents: [], vehicles: (rows ?? []).map(({ people: owner, ...vehicle }) => ({
+        ...vehicle, person_name: owner?.full_name ?? "Unknown", photo_path: owner?.photo_path ?? null,
+        wanted_level: owner?.wanted_level ?? null, national_id_expiry_date: owner?.national_id_expiry_date ?? null,
+        driver_license_expiry_date: owner?.driver_license_expiry_date ?? null,
+      })) };
+    }
 
     const typeTerm = term.toLowerCase().replace(/['’()]/g, "").replace(/\s+/g, " ").trim();
     const documentTerm = ["nira", "id number", "id number nira", "id card", "national id card"].includes(typeTerm)
@@ -85,7 +100,7 @@ export const globalSearch = createServerFn({ method: "GET" })
         .limit(25),
       supabase
         .from("vehicles")
-        .select("id, person_id, plate_number, plate_expiry_date, make, model, year, color, people(full_name, photo_path, wanted_level)")
+        .select("id, person_id, plate_number, plate_expiry_date, make, model, year, color, people(full_name, photo_path, wanted_level, national_id_expiry_date, driver_license_expiry_date)")
         .or(`plate_number.ilike.${like},make.ilike.${like},model.ilike.${like},color.ilike.${like}`)
         .order("created_at", { ascending: false })
         .limit(25),
@@ -120,7 +135,7 @@ export const globalSearch = createServerFn({ method: "GET" })
     }));
 
     const vehicles: SearchVehicle[] = (vehiclesRes.data ?? []).map((v) => {
-      const owner = v.people as { full_name: string; photo_path: string | null; wanted_level: number | null } | null;
+      const owner = v.people;
       return {
         id: v.id,
         person_id: v.person_id,
@@ -133,6 +148,8 @@ export const globalSearch = createServerFn({ method: "GET" })
         person_name: owner?.full_name ?? "Unknown",
         photo_path: owner?.photo_path ?? null,
         wanted_level: owner?.wanted_level ?? null,
+        national_id_expiry_date: owner?.national_id_expiry_date ?? null,
+        driver_license_expiry_date: owner?.driver_license_expiry_date ?? null,
       };
     });
 
