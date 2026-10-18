@@ -18,6 +18,7 @@ import {
   addPersonFile,
   getFamily,
   addRelationship,
+  updateRelationship,
   deleteRelationship,
   listPeopleOptions,
   RELATION_VALUES,
@@ -176,7 +177,7 @@ const relationLabel: Record<Relation, string> = {
   wife: "Wife",
   husband: "Husband",
 };
-const SPOUSE_RELATIONS: Relation[] = ["wife", "husband"];
+const SPOUSE_RELATIONS: Relation[] = ["wife", "husband", "spouse"];
 
 export function PersonForm({
   open,
@@ -211,6 +212,7 @@ export function PersonForm({
   const [peopleOptions, setPeopleOptions] = useState<{ id: string; full_name: string; date_of_birth: string | null }[]>([]);
   const loadFamily = useServerFn(getFamily);
   const addRelFn = useServerFn(addRelationship);
+  const updateRelFn = useServerFn(updateRelationship);
   const deleteRelFn = useServerFn(deleteRelationship);
   const loadOptions = useServerFn(listPeopleOptions);
   const addFileFn = useServerFn(addPersonFile);
@@ -230,11 +232,12 @@ export function PersonForm({
 
   async function saveFamily(personId: string) {
     for (const f of family) {
-      if (f.id || !f.related_person_id) continue;
-      await addRelFn({
-        data: { person_id: personId, related_person_id: f.related_person_id, relationship: f.relationship, marriage_date: f.marriage_date ?? "", divorce_date: f.divorce_date ?? "" },
-      });
+      if (!f.related_person_id) continue;
+      const values = { person_id: personId, related_person_id: f.related_person_id, relationship: f.relationship, marriage_date: f.marriage_date ?? "", divorce_date: f.divorce_date ?? "" };
+      if (f.id) await updateRelFn({ data: { id: f.id, values } });
+      else await addRelFn({ data: { ...values, relationship: f.relationship as "father" | "mother" | "daughter" | "son" | "wife" | "husband" } });
     }
+    await Promise.all([queryClient.invalidateQueries({ queryKey: ["person", personId, "family"] }), queryClient.invalidateQueries({ queryKey: ["family-events"] }), queryClient.invalidateQueries({ queryKey: ["record-changes"] })]);
   }
 
   async function saveDocs(personId: string) {
@@ -298,6 +301,8 @@ export function PersonForm({
               relationship: l.relationship,
               related_person_id: l.person.id,
               name: l.person.full_name,
+              marriage_date: l.marriage_date ?? "",
+              divorce_date: l.divorce_date ?? "",
             })),
           ),
         )
@@ -673,9 +678,6 @@ export function PersonForm({
             <div key={f.key} className="grid items-end gap-3 rounded-md border border-border p-3 sm:grid-cols-[140px_1fr_auto]">
               <div>
                 <label className="field-label" htmlFor={`pf-fam-${f.key}-rel`}>Relationship</label>
-                {f.id ? (
-                  <p className="py-2 text-sm">{relationLabel[f.relationship]}</p>
-                ) : (
                   <select
                     id={`pf-fam-${f.key}-rel`}
                     className="field-input"
@@ -684,11 +686,10 @@ export function PersonForm({
                       setFamily((fs) => fs.map((x) => (x.key === f.key ? { ...x, relationship: e.target.value as Relation } : x)))
                     }
                   >
-                    {RELATION_VALUES.map((r) => (
+                    {[...new Set([...RELATION_VALUES, f.relationship])].map((r) => (
                       <option key={r} value={r}>{relationLabel[r]}</option>
                     ))}
                   </select>
-                )}
               </div>
               <div className="relative">
                 <label className="field-label" htmlFor={`pf-fam-${f.key}-person`}>Person</label>
@@ -756,7 +757,7 @@ export function PersonForm({
                   </>
                 )}
               </div>
-              {!f.id && SPOUSE_RELATIONS.includes(f.relationship) && (
+              {SPOUSE_RELATIONS.includes(f.relationship) && (
                 <>
                   <div className="sm:col-span-3">
                     <label className="field-label" htmlFor={`pf-fam-${f.key}-married`}>Marriage date</label>
