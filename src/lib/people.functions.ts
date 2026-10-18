@@ -313,7 +313,7 @@ export const addCriminalRecord = createServerFn({ method: "POST" })
       status_date: data.offense_date,
       sentence: data.sentence,
       notes: "Record created",
-    });
+    }));
     return { ok: true, id: rec.id };
   });
 
@@ -365,7 +365,7 @@ export const addVehicle = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const supabase = getSupabase();
     const { plate_renew_date, plate_expiry_date, ...fields } = data;
-    const { error } = await supabase.from("vehicles").insert({ ...fields, plate_renew_date: plate_renew_date ?? null, plate_expiry_date: plate_expiry_date ?? null });
+    const { error } = await supabase.from("vehicles").insert(omitUndefined({ ...fields, plate_renew_date: plate_renew_date ?? null, plate_expiry_date: plate_expiry_date ?? null }));
     if (error) throw error;
     return { ok: true };
   });
@@ -537,7 +537,7 @@ export const addRelationship = createServerFn({ method: "POST" })
         `and(person_id.eq.${data.person_id},related_person_id.eq.${data.related_person_id}),and(person_id.eq.${data.related_person_id},related_person_id.eq.${data.person_id})`,
       );
     if (existing && existing.length > 0) throw new Error("These people are already linked");
-    const { error } = await supabase.from("family_relationships").insert(data);
+    const { error } = await supabase.from("family_relationships").insert(omitUndefined(data));
     if (error) throw error;
     return { ok: true };
   });
