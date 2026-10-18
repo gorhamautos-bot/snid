@@ -1,8 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { useRecordPermissions } from "@/hooks/use-record-permissions";
 
 export function AppHeader() {
-  const { canDelete } = useRecordPermissions();
   return (
     <header className="border-b border-border bg-card">
       <div className="page-shell flex flex-wrap items-center gap-4 py-4">
