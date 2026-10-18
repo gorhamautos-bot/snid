@@ -385,7 +385,7 @@ function PersonDetailPage() {
             <div><dt className="field-label">Issued date:</dt><dd className="text-sm">{identification.issued || "Not set"}</dd></div>
             <div><dt className="field-label">Expire date:</dt><dd className={identificationExpiryLabel(identification.expiry) ? "text-sm font-semibold text-destructive" : "text-sm"}>{identification.expiry || "Not set"}</dd><IdentificationExpiry date={identification.expiry} /></div>
           </dl>
-          <IdentificationPictures files={[]} savedFiles={files.filter((file) => file.document_type === identification.type)} />
+          <IdentificationPictures files={[]} savedFiles={files.filter((file) => file.document_type === identification.type)} documentType={identification.type} />
         </section>
       ))}
 
@@ -717,6 +717,7 @@ function PersonDetailPage() {
                         {file.document_type}
                       </span>
                     )}
+                    {file.replaced_at && <span className="mr-2 text-xs text-muted-foreground">Old image</span>}
                     {file.case_status && (
                       <span className={`mr-2 ${caseStatusBadgeClass(file.case_status)}`}>
                         {file.case_status}

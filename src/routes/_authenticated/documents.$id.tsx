@@ -128,6 +128,8 @@ function DocumentPage() {
             )}
           </div>
           <form onSubmit={submit} className="space-y-4 rounded-xl border border-border bg-card p-5">
+            {file.replaced_at && <p className="text-sm text-muted-foreground">Old identification image · Replaced {new Date(file.replaced_at).toLocaleDateString()}</p>}
+            <fieldset disabled={Boolean(file.replaced_at)} className="space-y-4">
             <h2 className="text-lg font-semibold tracking-tight">Details</h2>
             <div>
               <label className="field-label" htmlFor="doc-person">Linked person</label>
@@ -191,6 +193,7 @@ function DocumentPage() {
               )}
             </div>
             <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save changes"}</Button>
+            </fieldset>
           </form>
         </div>
         <div className="mt-6"><FileRemovalControls personId={file.person_id} fileId={file.id} fileName={file.file_name} /></div>

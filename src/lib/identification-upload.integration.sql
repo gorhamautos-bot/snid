@@ -14,22 +14,25 @@ BEGIN
     (license, person, 'license.png', person || '/license.png', 'Driver''s license', 'image/png'),
     (other, person, 'other.png', person || '/other.png', 'Other', 'image/png');
   FOREACH kind IN ARRAY ARRAY['National ID card', 'Driver''s license'] LOOP
-    BEGIN
-      INSERT INTO public.person_files (person_id, file_name, file_path, document_type, mime_type)
-      VALUES (person, 'extra.png', person || '/extra.png', kind, 'image/png');
-      RAISE EXCEPTION 'Duplicate identification was accepted';
-    EXCEPTION WHEN check_violation THEN NULL;
-    END;
+    INSERT INTO public.person_files (person_id, file_name, file_path, document_type, mime_type, expiry_date)
+    VALUES (person, 'extra.png', person || '/extra.png', kind, 'image/png', '2029-10-18');
+    IF (SELECT count(*) FROM public.person_files WHERE person_id = person AND document_type = kind AND replaced_at IS NULL) <> 1 THEN
+      RAISE EXCEPTION 'Expected exactly one current image';
+    END IF;
+    IF (SELECT count(*) FROM public.person_files WHERE person_id = person AND document_type = kind AND replaced_at IS NOT NULL) <> 1 THEN
+      RAISE EXCEPTION 'Old image was not retained';
+    END IF;
     BEGIN
       UPDATE public.person_files SET document_type = kind WHERE id = other;
       RAISE EXCEPTION 'Reclassification bypassed identification limit';
     EXCEPTION WHEN check_violation THEN NULL;
     END;
   END LOOP;
-  UPDATE public.person_files SET document_date = '2026-10-18' WHERE id = nira;
-  IF (SELECT count(*) FROM public.person_files WHERE person_id = person AND document_type IN ('National ID card', 'Driver''s license')) <> 2 THEN
-    RAISE EXCEPTION 'Expected one file per identification type';
-  END IF;
+  BEGIN
+    UPDATE public.person_files SET expiry_date = '2035-10-18' WHERE id = nira;
+    RAISE EXCEPTION 'Archived dates were editable';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
 END;
 $$;
 ROLLBACK;
