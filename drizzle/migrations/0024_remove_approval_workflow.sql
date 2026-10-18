@@ -1,0 +1,17 @@
+DROP TRIGGER IF EXISTS approval_guard ON public.people;
+DROP TRIGGER IF EXISTS approval_guard ON public.person_files;
+DROP TRIGGER IF EXISTS approval_delete_guard ON public.person_files;
+DROP TRIGGER IF EXISTS retain_review_log ON public.profile_change_requests;
+DROP TRIGGER IF EXISTS retain_file_review_log ON public.file_deletion_requests;
+DROP FUNCTION IF EXISTS public.guard_approved_profile_update();
+DROP FUNCTION IF EXISTS public.guard_approved_file_delete();
+DROP FUNCTION IF EXISTS public.submit_profile_change(uuid,text,jsonb,text);
+DROP FUNCTION IF EXISTS public.review_profile_change(uuid,boolean,text);
+DROP FUNCTION IF EXISTS public.request_file_deletion(uuid,text);
+DROP FUNCTION IF EXISTS public.request_file_deletion(uuid);
+DROP FUNCTION IF EXISTS public.review_file_deletion(uuid,boolean,text);
+DROP FUNCTION IF EXISTS public.review_file_deletion(uuid,boolean);
+DROP POLICY IF EXISTS "Approved removal required for stored files" ON storage.objects;
+DROP POLICY IF EXISTS "No replacement of stored originals" ON storage.objects;
+COMMENT ON TABLE public.profile_change_requests IS 'DEPRECATED: approval workflow removed 2026-10-18; retained as historical decision log';
+COMMENT ON TABLE public.file_deletion_requests IS 'DEPRECATED: approval workflow removed 2026-10-18; retained as historical decision log';

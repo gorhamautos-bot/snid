@@ -169,6 +169,13 @@
       "when": 1792305583623,
       "tag": "0023_profile_review_queue_and_reasons",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1792308059035,
+      "tag": "0024_remove_approval_workflow",
+      "breakpoints": true
     }
   ]
 }

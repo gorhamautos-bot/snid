@@ -776,29 +776,7 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
-      request_file_deletion:
-        | { Args: { _file_id: string }; Returns: string }
-        | { Args: { _file_id: string; _reason: string }; Returns: string }
-      review_file_deletion:
-        | { Args: { _approve: boolean; _request_id: string }; Returns: string }
-        | {
-            Args: { _approve: boolean; _note: string; _request_id: string }
-            Returns: string
-          }
-      review_profile_change: {
-        Args: { _approve: boolean; _note?: string; _request_id: string }
-        Returns: undefined
-      }
       revoke_staff_access: { Args: { _target: string }; Returns: undefined }
-      submit_profile_change: {
-        Args: {
-          _reason: string
-          _record_id: string
-          _target_table: string
-          _values: Json
-        }
-        Returns: string
-      }
     }
     Enums: {
       app_role: "admin" | "user" | "manager"
