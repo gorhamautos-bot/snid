@@ -367,7 +367,10 @@ function PersonDetailPage() {
       </dl>
 
       {[
-        { title: "Somali National Identification Number", number: person.national_id, issued: person.national_id_issued_date, expiry: person.national_id_expiry_date, type: "National ID card" },
+        { title: "Somali National Identification Number", numberLabel: "ID Number (NIRA)", number: person.national_id, issued: person.national_id_issued_date, expiry: person.national_id_expiry_date, type: "National ID card" },
+        ...(person.driver_license_number || person.driver_license_issued_date || person.driver_license_expiry_date || files.some((file) => file.document_type === "Driver's license")
+          ? [{ title: "Driver's license", numberLabel: "Driver License Number", number: person.driver_license_number, issued: person.driver_license_issued_date, expiry: person.driver_license_expiry_date, type: "Driver's license" }]
+          : []),
       ].map((identification) => (
         <section key={identification.type} className="mt-8 border-b border-border pb-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -375,7 +378,7 @@ function PersonDetailPage() {
             <Button variant="outline" onClick={() => setEditOpen(true)}>Edit / upload</Button>
           </div>
           <dl className="mt-4 grid gap-4 sm:grid-cols-3">
-            <div><dt className="field-label">ID Number (NIRA)</dt><dd className="break-all text-sm">{identification.number || "Not set"}</dd></div>
+            <div><dt className="field-label">{identification.numberLabel}</dt><dd className="break-all text-sm">{identification.number || "Not set"}</dd></div>
             <div><dt className="field-label">Issued date:</dt><dd className="text-sm">{identification.issued || "Not set"}</dd></div>
             <div><dt className="field-label">Expire date:</dt><dd className={identificationExpiryLabel(identification.expiry) ? "text-sm font-semibold text-destructive" : "text-sm"}>{identification.expiry || "Not set"}</dd><IdentificationExpiry date={identification.expiry} /></div>
           </dl>
