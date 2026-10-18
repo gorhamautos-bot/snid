@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assessRenewalEligibility, canContinueRenewal, identityVerificationSchema, plateRenewalSchema, renewalConfirmationSchema, renewalTotalCents, verifiedRenewalConfirmationSchema } from "./renewal-submission";
+import { assessRenewalEligibility, canContinueRenewal, identityVerificationSchema, nextRenewalStep, plateRenewalSchema, renewalConfirmationSchema, renewalTotalCents, verifiedRenewalConfirmationSchema } from "./renewal-submission";
 
 describe("60-day renewal eligibility for every profile", () => {
   const today = new Date("2026-10-18T23:59:00Z");
@@ -23,6 +23,20 @@ describe("60-day renewal eligibility for every profile", () => {
 });
 
 describe("renewal step order", () => {
+  it("requires selection review before payment code entry", () => {
+    const review = nextRenewalStep("selection", true, ["plate", "license"], ["plate", "license"]);
+    expect(review).toBe("review");
+    expect(nextRenewalStep(review, true, ["plate", "license"], ["plate", "license"])).toBe("confirmation");
+  });
+  it("keeps review locked without verified eligible selections", () => {
+    expect(nextRenewalStep("review", false, ["plate"], ["plate"])).toBe("review");
+    expect(nextRenewalStep("review", true, [], ["plate"])).toBe("review");
+    expect(nextRenewalStep("review", true, ["license"], ["plate"])).toBe("review");
+  });
+  it("requires another review after returning to change the selection", () => {
+    expect(nextRenewalStep("selection", true, ["nira"], ["nira", "license"])).toBe("review");
+    expect(nextRenewalStep("identity", true, ["nira"], ["nira"])).toBe("identity");
+  });
   it("requires verification evidence and selected items with the code", () => {
     expect(verifiedRenewalConfirmationSchema.safeParse({ confirmationCode: "CODE-123" }).success).toBe(false);
     expect(verifiedRenewalConfirmationSchema.safeParse({ confirmationCode: "CODE-123", verificationToken: "token", items: [] }).success).toBe(false);
