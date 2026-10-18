@@ -28,3 +28,20 @@ describe("vehicle plate dates", () => {
     expect(vehicleFieldsSchema.safeParse({ plate_expiry_date: "not a date" }).success).toBe(false);
   });
 });
+describe("omitUndefined", () => {
+  it("drops keys the caller never sent so partial updates cannot erase saved columns", () => {
+    const parsed = vehicleFieldsSchema.parse({ make: "Toyota" });
+    // the schema transforms omitted fields to null...
+    expect(parsed.jurisdiction).toBeNull();
+    expect(parsed.case_number).toBeNull();
+    // ...but a partial update payload must not contain them at all
+    const payload = omitUndefined({ make: "Toyota", jurisdiction: undefined, case_number: undefined });
+    expect(payload).toEqual({ make: "Toyota" });
+    expect("jurisdiction" in payload).toBe(false);
+    expect("case_number" in payload).toBe(false);
+  });
+  it("keeps values that were explicitly provided, including nulls", () => {
+    expect(omitUndefined({ make: "Toyota", jurisdiction: null, case_number: "2026-03-0001" }))
+      .toEqual({ make: "Toyota", jurisdiction: null, case_number: "2026-03-0001" });
+  });
+});

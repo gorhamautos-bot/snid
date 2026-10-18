@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { wantedLevelSchema } from "@/lib/wanted";
 import { relationshipInputSchema } from "@/lib/relationship-input";
-import { vehicleFieldsSchema } from "@/lib/vehicle-input";
+import { omitUndefined, vehicleFieldsSchema } from "@/lib/vehicle-input";
 import { identificationFieldsSchema } from "@/lib/identification";
 export { vehicleFieldsSchema } from "@/lib/vehicle-input";
 
