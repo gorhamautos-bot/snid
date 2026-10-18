@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Vehicle-only make/model/registration search with matching owner links and plate/NIRA/license expiry countdowns.
+- [ ] Recipient-specific 30-day renewal notices by email, SMS and approved WhatsApp templates — sender domain and messaging connections required.
+
 - [x] Move Vehicle information directly below Driver License / Identification in shared profile details and entry forms; signed-in saved profile and new-person form order verified, screenshots checked, no runtime errors and build OK.
 
 - [x] Hide old identification images until a matching type or number search; separate NIRA/license results and scope each history to its profile on forms and document lists. Saved profile, edit form and global type/number search checked; 26 related tests passed.
