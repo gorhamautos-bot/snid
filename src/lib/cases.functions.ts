@@ -2,8 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getSupabase } from "@/lib/supabase-user.server";
 
+// Omitted (undefined) values must stay undefined so partial updates can drop
+// them via omitUndefined; only present-but-empty values become null.
 const opt = (max: number) =>
-  z.string().trim().max(max).optional().transform((v) => (v ? v : null));
+  z.string().trim().max(max).optional().transform((v) => (v === undefined ? undefined : v ? v : null));
 
 export const getCase = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
@@ -137,7 +139,7 @@ export const updateDocument = createServerFn({ method: "POST" })
         .maybeSingle();
       if (rec?.person_id !== values.person_id) values.criminal_record_id = null;
     }
-    const { error } = await sb.from("person_files").update(values).eq("id", id);
+    const { error } = await sb.from("person_files").update(omitUndefined(values)).eq("id", id);
     if (error) throw error;
     return { ok: true };
   });
