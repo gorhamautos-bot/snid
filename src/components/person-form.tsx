@@ -305,7 +305,6 @@ export function PersonForm({
     setFamily([]);
     setDocs([]);
     setIdFile(null);
-    setLicenseFile(null);
     setSavedIdentificationFiles([]);
     loadOptions().then(setPeopleOptions).catch(() => {});
     if (person?.id) {
@@ -334,7 +333,7 @@ export function PersonForm({
             }
             return loaded;
           });
-          setSavedIdentificationFiles(res.files.filter((file) => ["National ID card", "Driver's license"].includes(file.document_type ?? "")));
+          setSavedIdentificationFiles(res.files.filter((file) => file.document_type === "National ID card"));
           setRecords(
             (res.records as CriminalRecordRow[]).map((r) => ({
               key: nextRecordKey(),
@@ -575,13 +574,13 @@ export function PersonForm({
                   {f.key.endsWith("expiry_date") && <IdentificationExpiry date={values[f.key]} />}
                 </div>
               ))}
-              {(section.title === "Somali National Identification Number" || section.title === "Driver’s license") && (
+              {section.title === "Somali National Identification Number" && (
                 <div className="sm:col-span-2">
-                  <label className="field-label" htmlFor={section.title === "Somali National Identification Number" ? "pf-id-upload" : "pf-license-upload"}>
-                    {section.title === "Somali National Identification Number" ? "Upload ID card" : "Upload driver’s license"}
+                  <label className="field-label" htmlFor="pf-id-upload">
+                    Upload ID card
                   </label>
-                  <input id={section.title === "Somali National Identification Number" ? "pf-id-upload" : "pf-license-upload"} type="file" accept="image/*,application/pdf" className="field-input" onChange={(e) => section.title === "Somali National Identification Number" ? setIdFile(e.target.files?.[0] ?? null) : setLicenseFile(e.target.files?.[0] ?? null)} />
-                  {savedIdentificationFiles.filter((file) => file.document_type === (section.title === "Somali National Identification Number" ? "National ID card" : "Driver's license")).map((file) => <p key={file.id} className="mt-1 break-all text-xs text-muted-foreground">{file.file_name}</p>)}
+                  <input id="pf-id-upload" type="file" accept="image/*,application/pdf" className="field-input" onChange={(e) => setIdFile(e.target.files?.[0] ?? null)} />
+                  {savedIdentificationFiles.map((file) => <p key={file.id} className="mt-1 break-all text-xs text-muted-foreground">{file.file_name}</p>)}
                 </div>
               )}
             </div>
