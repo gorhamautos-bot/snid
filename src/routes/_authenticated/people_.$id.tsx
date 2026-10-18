@@ -7,7 +7,6 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   getPerson,
   addPersonFile,
-  deletePersonFile,
   setPersonPhoto,
   deleteCriminalRecord,
   deleteVehicle,
@@ -25,6 +24,9 @@ import { IdentificationExpiry } from "@/components/identification-expiry";
 import { identificationExpiryLabel } from "@/lib/identification";
 import { PersonForm } from "@/components/person-form";
 import { PersonPhoto } from "@/components/person-photo";
+import { IdentificationPictures } from "@/components/identification-pictures";
+import { FileViewer } from "@/components/file-viewer";
+import { FileRemovalControls } from "@/components/file-removal-controls";
 import { wantedClass, wantedLabel } from "@/lib/wanted";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
@@ -90,7 +92,6 @@ function PersonDetailPage() {
   const removeRecord = useServerFn(deleteCriminalRecord);
   const removeVeh = useServerFn(deleteVehicle);
   const recordFile = useServerFn(addPersonFile);
-  const removeFile = useServerFn(deletePersonFile);
   const summarize = useServerFn(generateProfileSummary);
 
   const fetchFamily = useServerFn(getFamily);
@@ -146,7 +147,8 @@ function PersonDetailPage() {
 
   const [editOpen, setEditOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [removingFileId, setRemovingFileId] = useState<string | null>(null);
+  const [viewingFile, setViewingFile] = useState<PersonFileRow | null>(null);
+  const [viewingPhoto, setViewingPhoto] = useState(false);
   const [docSearch, setDocSearch] = useState("");
   const docNeedle = docSearch.trim().toLowerCase();
   const shownFiles = docNeedle
@@ -234,20 +236,6 @@ function PersonDetailPage() {
     if (signed?.signedUrl) window.open(signed.signedUrl, "_blank");
   }
 
-  async function handleDeleteFile(file: PersonFileRow) {
-    if (!window.confirm(`Remove "${file.file_name}"?`)) return;
-    setRemovingFileId(file.id);
-    try {
-      await removeFile({ data: { id: file.id } });
-      await queryClient.invalidateQueries({ queryKey: ["person", id] });
-      toast.success("File removed");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not remove the file");
-    } finally {
-      setRemovingFileId(null);
-    }
-  }
-
   async function handlePhotoUpload(fileList: FileList | null) {
     const file = fileList?.[0];
     if (!file) return;
@@ -326,7 +314,9 @@ function PersonDetailPage() {
 
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-4">
-          <PersonPhoto path={person.photo_path} name={person.full_name} wantedLevel={person.wanted_level} />
+          <Button variant="ghost" className="p-0" disabled={!person.photo_path} aria-label={`View ${person.full_name} photo`} onClick={() => setViewingPhoto(true)}>
+            <PersonPhoto path={person.photo_path} name={person.full_name} wantedLevel={person.wanted_level} />
+          </Button>
           <div>
             <h1 className="text-2xl font-bold tracking-tight">{person.full_name}</h1>
             {person.wanted_level != null && <p className={`wanted-label text-sm font-semibold ${wantedClass(person.wanted_level)}`}>{wantedLabel(person.wanted_level)}</p>}
@@ -382,9 +372,7 @@ function PersonDetailPage() {
             <div><dt className="field-label">Issued date:</dt><dd className="text-sm">{identification.issued || "Not set"}</dd></div>
             <div><dt className="field-label">Expire date:</dt><dd className={identificationExpiryLabel(identification.expiry) ? "text-sm font-semibold text-destructive" : "text-sm"}>{identification.expiry || "Not set"}</dd><IdentificationExpiry date={identification.expiry} /></div>
           </dl>
-          <ul className="mt-4 space-y-2">
-            {files.filter((file) => file.document_type === identification.type).map((file) => <li key={file.id} className="flex flex-wrap items-center gap-3"><Link to="/documents/$id" params={{ id: file.id }} className="min-w-0 break-all text-sm font-medium text-primary hover:underline">{file.file_name}</Link><IdentificationExpiry date={file.expiry_date} /><Button variant="outline" onClick={() => handleDownload(file)}>Download</Button></li>)}
-          </ul>
+          <IdentificationPictures files={[]} savedFiles={files.filter((file) => file.document_type === identification.type)} />
         </section>
       ))}
 
@@ -706,9 +694,9 @@ function PersonDetailPage() {
           <ul className="divide-y divide-border">
             {shownFiles.map((file) => (
               <li key={file.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-xs font-bold text-secondary-foreground">
+                <Button variant="secondary" aria-label={`View ${file.file_name}`} className="h-9 w-9 shrink-0 p-0 text-xs font-bold" onClick={() => setViewingFile(file)}>
                   {file.file_name.split(".").pop()?.slice(0, 3).toUpperCase() || "FILE"}
-                </span>
+                </Button>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">
                     {file.document_type && (
@@ -721,9 +709,9 @@ function PersonDetailPage() {
                         {file.case_status}
                       </span>
                     )}
-                    <Link to="/documents/$id" params={{ id: file.id }} className="hover:underline">
+                    <Button variant="ghost" className="max-w-full justify-start p-0 text-left" onClick={() => setViewingFile(file)}>
                       {file.file_name}
-                    </Link>
+                    </Button>
                   </p>
                   <p className={identificationExpiryLabel(file.expiry_date) ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
                     {file.document_date ? `Dated ${file.document_date} · ` : ""}
@@ -739,13 +727,8 @@ function PersonDetailPage() {
                   <Button variant="outline" onClick={() => handleDownload(file)}>
                     Download
                   </Button>
-                  {canDelete && <Button
-                    variant="destructive"
-                    disabled={removingFileId === file.id}
-                    onClick={() => handleDeleteFile(file)}
-                  >
-                    Remove
-                  </Button>}
+                  <Link to="/documents/$id" params={{ id: file.id }} className="self-center text-sm text-primary hover:underline">Details</Link>
+                  <FileRemovalControls personId={id} fileId={file.id} fileName={file.file_name} />
                 </div>
               </li>
             ))}
@@ -754,6 +737,8 @@ function PersonDetailPage() {
       </div>
 
       <PersonForm open={editOpen} person={person} onClose={() => setEditOpen(false)} />
+      {viewingFile && <FileViewer path={viewingFile.file_path} name={viewingFile.file_name} mimeType={viewingFile.mime_type} onClose={() => setViewingFile(null)} />}
+      {viewingPhoto && person.photo_path && <FileViewer path={person.photo_path} name={`${person.full_name} photo`} mimeType="image/jpeg" onClose={() => setViewingPhoto(false)} />}
       <RecordChangeHistory personId={id} />
       <RecordEditForm personId={id} record={editingRecord} open={recordOpen} onClose={() => setRecordOpen(false)} />
       <VehicleEditForm personId={id} vehicle={editingVehicle} open={vehicleOpen} onClose={() => setVehicleOpen(false)} />

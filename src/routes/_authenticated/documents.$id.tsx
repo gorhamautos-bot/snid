@@ -11,6 +11,8 @@ import { caseStatusSelectClass } from "@/lib/utils";
 import { IdentificationExpiry } from "@/components/identification-expiry";
 import { identificationExpiryLabel } from "@/lib/identification";
 import { DOCUMENT_TYPES } from "@/components/person-form";
+import { FileViewer } from "@/components/file-viewer";
+import { FileRemovalControls } from "@/components/file-removal-controls";
 
 export const Route = createFileRoute("/_authenticated/documents/$id")({
   loader: ({ context, params }) =>
@@ -49,6 +51,7 @@ function DocumentPage() {
   });
   const [busy, setBusy] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   useEffect(() => {
     supabase.storage
@@ -113,7 +116,9 @@ function DocumentPage() {
         <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
           <div className="flex min-h-64 items-center justify-center overflow-hidden rounded-xl border border-border bg-card p-4">
             {url && isImage ? (
-              <img src={url} alt={file.file_name} className="max-h-[600px] rounded-lg object-contain" />
+              <Button variant="ghost" className="w-full p-0" aria-label={`View ${file.file_name}`} onClick={() => setPreviewOpen(true)}><img src={url} alt={file.file_name} className="max-h-[600px] w-full rounded-lg object-contain" /></Button>
+            ) : url && (file.mime_type === "application/pdf" || /\.pdf$/i.test(file.file_name)) ? (
+              <iframe src={url} title={file.file_name} className="h-[600px] w-full border-0" />
             ) : url ? (
               <a href={url} target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">
                 Open file
@@ -188,6 +193,8 @@ function DocumentPage() {
             <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</Button>
           </form>
         </div>
+        <div className="mt-6"><FileRemovalControls personId={file.person_id} fileId={file.id} fileName={file.file_name} /></div>
+        {previewOpen && <FileViewer path={file.file_path} name={file.file_name} mimeType={file.mime_type} onClose={() => setPreviewOpen(false)} />}
       </main>
     </div>
   );

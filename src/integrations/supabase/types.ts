@@ -211,6 +211,60 @@ export type Database = {
           },
         ]
       }
+      file_deletion_requests: {
+        Row: {
+          file_id: string
+          file_name: string
+          file_path: string
+          id: string
+          person_id: string
+          requested_at: string
+          requested_by: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+        }
+        Insert: {
+          file_id: string
+          file_name: string
+          file_path: string
+          id?: string
+          person_id: string
+          requested_at?: string
+          requested_by?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Update: {
+          file_id?: string
+          file_name?: string
+          file_path?: string
+          id?: string
+          person_id?: string
+          requested_at?: string
+          requested_by?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "file_deletion_requests_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "file_deletion_requests_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_directory_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       people: {
         Row: {
           address: string | null
@@ -653,6 +707,11 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      request_file_deletion: { Args: { _file_id: string }; Returns: string }
+      review_file_deletion: {
+        Args: { _approve: boolean; _request_id: string }
+        Returns: string
+      }
       revoke_staff_access: { Args: { _target: string }; Returns: undefined }
     }
     Enums: {
