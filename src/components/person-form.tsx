@@ -32,7 +32,7 @@ import { caseStatusSelectClass } from "@/lib/utils";
 import { useRecordPermissions } from "@/hooks/use-record-permissions";
 import { wantedClass } from "@/lib/wanted";
 import { IdentificationExpiry } from "@/components/identification-expiry";
-import { identificationFieldsSchema, identificationExpiryLabel } from "@/lib/identification";
+import { identificationFieldsSchema, identificationExpiryLabel, identificationExpiryFromIssued, type IdentificationType } from "@/lib/identification";
 import { plateExpiryFromRenewal } from "@/lib/vehicle-input";
 
 const emptyValues = {
@@ -45,6 +45,9 @@ const emptyValues = {
   national_id: "",
   national_id_issued_date: "",
   national_id_expiry_date: "",
+  driver_license_number: "",
+  driver_license_issued_date: "",
+  driver_license_expiry_date: "",
   phone: "",
   email: "",
   house_number: "",
@@ -74,12 +77,8 @@ const sections: Section[] = [
     ],
   },
   {
-    title: "Somali National Identification Number",
-    fields: [
-      { key: "national_id", label: "ID Number (NIRA)" },
-      { key: "national_id_issued_date", label: "Issued date:", type: "date" },
-      { key: "national_id_expiry_date", label: "Expire date:", type: "date" },
-    ],
+    title: "Identification",
+    fields: [],
   },
   {
     title: "Contact",
