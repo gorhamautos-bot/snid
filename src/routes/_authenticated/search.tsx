@@ -8,7 +8,7 @@ import { PersonPhoto } from "@/components/person-photo";
 import { Button } from "@/components/ui-bits";
 import { globalSearch } from "@/lib/search.functions";
 import { caseStatusBadgeClass } from "@/lib/utils";
-import { isPlateExpired } from "@/lib/plate-status";
+import { daysSincePlateExpired, isPlateExpired } from "@/lib/plate-status";
 import { AddRecordActions, SavedRecordEditButton } from "@/components/record-actions";
 
 type SearchSearch = { q?: string | undefined };
@@ -154,6 +154,7 @@ function SearchPage() {
               <ResultSection title="Vehicles" count={data.vehicles.length}>
                 {data.vehicles.map((v) => {
                   const plateExpired = isPlateExpired(v.plate_expiry_date);
+                  const expiredDays = daysSincePlateExpired(v.plate_expiry_date);
                   return (
                   <div key={v.id} className="flex items-center gap-2">
                   <Link

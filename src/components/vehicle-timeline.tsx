@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { getPerson } from "@/lib/people.functions";
 import { buildVehicleTimeline } from "@/lib/vehicle-timeline";
-import { isPlateExpired } from "@/lib/plate-status";
+import { daysSincePlateExpired, isPlateExpired } from "@/lib/plate-status";
 import { caseStatusBadgeClass } from "@/lib/utils";
 import { listRecordChanges } from "@/lib/record-access.functions";
 import { Button } from "@/components/ui-bits";
@@ -51,6 +51,7 @@ export function VehicleTimeline({ personId, caseId, history }: Props) {
         <ol className="relative mt-4 space-y-6 border-l border-border pl-6">
           {entries.map((entry) => {
             const plateExpired = isPlateExpired(entry.vehicle.plate_expiry_date);
+            const expiredDays = daysSincePlateExpired(entry.vehicle.plate_expiry_date);
             return (
             <li key={entry.key} className="relative">
               <span className="absolute -left-[31px] top-1 h-3 w-3 rounded-full border-2 border-card bg-primary" />
