@@ -2,7 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getSupabase } from "@/lib/supabase-user.server";
 import { omitUndefined } from "@/lib/vehicle-input";
-import { approvalReasonSchema } from "@/lib/approval-input";
 
 // Omitted (undefined) values must stay undefined so partial updates can drop
 // them via omitUndefined; only present-but-empty values become null.

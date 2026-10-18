@@ -6,7 +6,6 @@ import { wantedLevelSchema } from "@/lib/wanted";
 import { relationshipInputSchema } from "@/lib/relationship-input";
 import { omitUndefined, vehicleFieldsSchema } from "@/lib/vehicle-input";
 import { identificationFieldsSchema } from "@/lib/identification";
-import { approvalReasonSchema } from "@/lib/approval-input";
 export { vehicleFieldsSchema } from "@/lib/vehicle-input";
 
 import { getSupabase, requireRecordDeletion } from "@/lib/supabase-user.server";

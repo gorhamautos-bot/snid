@@ -239,8 +239,6 @@ function PersonDetailPage() {
   async function handlePhotoUpload(fileList: FileList | null) {
     const file = fileList?.[0];
     if (!file) return;
-    const reason = window.prompt("Why are you changing this profile photo?");
-    if (!reason?.trim()) return;
     setUploading(true);
     try {
       const path = `${id}/photo-${crypto.randomUUID()}-${file.name.replace(/[/\\]/g, "_")}`;
@@ -248,10 +246,10 @@ function PersonDetailPage() {
         .from("person-files")
         .upload(path, file);
       if (uploadError) throw uploadError;
-      await savePhoto({ data: { id, photo_path: path, reason } });
+      await savePhoto({ data: { id, photo_path: path } });
       await queryClient.invalidateQueries({ queryKey: ["person", id] });
       await queryClient.invalidateQueries({ queryKey: ["people"] });
-      toast.success("Photo change submitted for approval");
+      toast.success("Photo updated");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Upload failed");
     } finally {

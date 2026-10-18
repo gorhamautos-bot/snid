@@ -490,11 +490,10 @@ export function PersonForm({
           const { error } = await supabase.storage.from("person-files").upload(photoPath, photo);
           if (error) throw error;
         }
-        const result = await saveExisting({ data: { id: person.id, ...values, wanted_level: wantedLevel, reason, ...(photoPath ? { photo_path: photoPath } : {}) } });
+        await saveExisting({ data: { id: person.id, ...values, wanted_level: wantedLevel, ...(photoPath ? { photo_path: photoPath } : {}) } });
         await saveDocs(person.id);
-        await queryClient.invalidateQueries({ queryKey: ["approval-queue"] });
         await queryClient.invalidateQueries({ queryKey: ["person", person.id] });
-        toast.success(result.requestId ? "Changes submitted for admin or manager approval" : "No profile changes; uploads saved");
+        toast.success("Changes saved");
         onClose();
       } else {
         const created = await saveNew({ data: { ...values, wanted_level: wantedLevel } });
@@ -994,13 +993,12 @@ export function PersonForm({
             onChange={(e) => set("notes", e.target.value)}
           />
         </div>
-        {person?.id && <div><label className="field-label" htmlFor="pf-change-reason">Reason for profile changes *</label><textarea id="pf-change-reason" className="field-input min-h-24" required maxLength={2000} value={reason} onChange={(e) => setReason(e.target.value)} /></div>}
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="outline" type="button" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" disabled={busy}>
-            {busy ? "Saving…" : person?.id ? "Submit for approval" : "Add person"}
+            {busy ? "Saving…" : person?.id ? "Save changes" : "Add person"}
           </Button>
         </div>
       </form>
