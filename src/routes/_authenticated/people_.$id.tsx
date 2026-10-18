@@ -412,6 +412,7 @@ function PersonDetailPage() {
           queryLabel="Case number or plate"
           queryPlaceholder="Search case number or plate…"
           idPrefix="vehicle"
+          showCourtSelector={false}
         />
       )}
       {vehicleSearched && (

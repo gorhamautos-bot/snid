@@ -23,13 +23,14 @@ type Props = {
   queryLabel?: string;
   queryPlaceholder?: string;
   idPrefix?: string;
+  showCourtSelector?: boolean;
   /** When set, adds Current/Previous Vehicle choices to the court dropdown. */
   ownership?: VehicleOwnership;
   onOwnershipChange?: (ownership: VehicleOwnership) => void;
 };
 
 /** Court-name picker plus person-name / case-number search, matching the Courts dashboard. */
-export function RecordSearchControls({ courts, court, onCourtChange, query, onQueryChange, onSubmit, queryLabel = "Case number or offense", queryPlaceholder = "Search case number or offense…", idPrefix = "record", ownership = "", onOwnershipChange }: Props) {
+export function RecordSearchControls({ courts, court, onCourtChange, query, onQueryChange, onSubmit, queryLabel = "Case number or offense", queryPlaceholder = "Search case number or offense…", idPrefix = "record", showCourtSelector = true, ownership = "", onOwnershipChange }: Props) {
   const [selectorOpen, setSelectorOpen] = useState(false);
   const pickCourt = (name: string) => {
     onOwnershipChange?.("");
@@ -42,8 +43,8 @@ export function RecordSearchControls({ courts, court, onCourtChange, query, onQu
     setSelectorOpen(false);
   };
   return (
-    <div className="mt-4 grid max-w-3xl gap-4 sm:grid-cols-2">
-      <div className="min-w-0 space-y-2">
+    <div className={`mt-4 grid max-w-3xl gap-4 ${showCourtSelector ? "sm:grid-cols-2" : ""}`}>
+      {showCourtSelector && <div className="min-w-0 space-y-2">
         <Label htmlFor="record-court-selector">Court Names</Label>
         <Popover open={selectorOpen} onOpenChange={setSelectorOpen}>
           <PopoverTrigger asChild>
@@ -97,7 +98,7 @@ export function RecordSearchControls({ courts, court, onCourtChange, query, onQu
             </Command>
           </PopoverContent>
         </Popover>
-      </div>
+      </div>}
       <div className="min-w-0 space-y-2">
         <Label htmlFor={`${idPrefix}-case-search`}>{queryLabel}</Label>
         <form
