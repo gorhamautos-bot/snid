@@ -8,6 +8,7 @@ import { PersonPhoto } from "@/components/person-photo";
 import { Button } from "@/components/ui-bits";
 import { globalSearch } from "@/lib/search.functions";
 import { caseStatusBadgeClass } from "@/lib/utils";
+import { isPlateExpired } from "@/lib/plate-status";
 import { AddRecordActions, SavedRecordEditButton } from "@/components/record-actions";
 
 type SearchSearch = { q?: string | undefined };
