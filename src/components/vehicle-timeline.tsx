@@ -48,7 +48,9 @@ export function VehicleTimeline({ personId, caseId, history }: Props) {
       </div>
       {entries.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">{ownership === "current" ? "No current vehicles for this person." : ownership === "previous" ? "No previous vehicles for this person." : "No vehicles recorded for this person."}</p> : (
         <ol className="relative mt-4 space-y-6 border-l border-border pl-6">
-          {entries.map((entry) => (
+          {entries.map((entry) => {
+            const plateExpired = isPlateExpired(entry.vehicle.plate_expiry_date);
+            return (
             <li key={entry.key} className="relative">
               <span className="absolute -left-[31px] top-1 h-3 w-3 rounded-full border-2 border-card bg-primary" />
               <p className="text-xs font-semibold text-muted-foreground"><time dateTime={entry.date}>{entry.date.length > 10 ? new Date(entry.date).toLocaleString() : entry.date}</time> · {entry.kind}{entry.actor ? ` · ${entry.actor}` : ""}</p>
