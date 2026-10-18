@@ -32,4 +32,4 @@
 
 - Stage existing personal-profile, photo and document-metadata edits in approval requests; database guards prohibit direct writes, reviewer RPCs apply changes atomically with stale-value checks, and the role-checked approvals page combines edits/removals with retained reasons and decisions.
 
-- Use shared identification expiry helpers and alerts for current records on registry, profile and forms; archived images show overdue days but never renewal prompts.
+- Derive current plate/ID countdowns with shared browser-safe expiry helpers; archived images show overdue days, not renewal prompts.
