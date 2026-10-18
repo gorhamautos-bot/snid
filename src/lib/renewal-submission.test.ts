@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { identityVerificationSchema, plateRenewalSchema, renewalTotalCents } from "./renewal-submission";
+import { identityVerificationSchema, plateRenewalSchema, renewalConfirmationSchema, renewalTotalCents } from "./renewal-submission";
+
+describe("confirmation-code-only payment entry", () => {
+  it("requires a nonblank confirmation code", () => {
+    expect(renewalConfirmationSchema.safeParse({ confirmationCode: "   " }).success).toBe(false);
+    expect(renewalConfirmationSchema.parse({ confirmationCode: " RECEIPT-123 " })).toEqual({ confirmationCode: "RECEIPT-123" });
+  });
+  it("rejects debit card numbers", () => {
+    expect(renewalConfirmationSchema.safeParse({ confirmationCode: "RECEIPT-123", debitCardNumber: "1234" }).success).toBe(false);
+  });
+  it("rejects account numbers", () => {
+    expect(renewalConfirmationSchema.safeParse({ confirmationCode: "RECEIPT-123", accountNumber: "1234" }).success).toBe(false);
+  });
+});
 
 const identity = { documentType: "license", idNumber: "DL-123456", dateOfBirth: "1990-01-01", phone: "+252 612345678" };
 describe("separate official submission rules", () => {

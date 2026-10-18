@@ -33,4 +33,4 @@
 - Stage existing personal-profile, photo and document-metadata edits in approval requests; database guards prohibit direct writes, reviewer RPCs apply changes atomically with stale-value checks, and the role-checked approvals page combines edits/removals with retained reasons and decisions.
 
 - Derive current plate/ID countdowns with shared browser-safe expiry helpers; archived images show overdue days, not renewal prompts.
-- Separate identity and plate-renewal schemas/server functions; fail closed without authorized-service confirmation, never treating payment as approval.
+- Separate identity, renewal and code schemas/functions; fail closed until authoritative payment and renewal verification, preventing unverified progression.
