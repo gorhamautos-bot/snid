@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { plateExpiryFromRenewal, vehicleFieldsSchema } from "./vehicle-input";
+import { omitUndefined, plateExpiryFromRenewal, vehicleFieldsSchema } from "./vehicle-input";
 
 describe("vehicle plate dates", () => {
   it("expires exactly one calendar year after renewal", () => {
