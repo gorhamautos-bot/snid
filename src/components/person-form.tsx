@@ -305,6 +305,7 @@ export function PersonForm({
     setFamily([]);
     setDocs([]);
     setIdFile(null);
+    setIdType(typeof src["driver_license_number"] === "string" && src["driver_license_number"] && !next.national_id ? "license" : "nira");
     setSavedIdentificationFiles([]);
     loadOptions().then(setPeopleOptions).catch(() => {});
     if (person?.id) {
@@ -333,7 +334,7 @@ export function PersonForm({
             }
             return loaded;
           });
-          setSavedIdentificationFiles(res.files.filter((file) => file.document_type === "National ID card"));
+          setSavedIdentificationFiles(res.files.filter((file) => file.document_type === "National ID card" || file.document_type === "Driver's license"));
           setRecords(
             (res.records as CriminalRecordRow[]).map((r) => ({
               key: nextRecordKey(),
