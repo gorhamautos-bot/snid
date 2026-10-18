@@ -167,7 +167,7 @@ function SearchPage() {
                     <span className="min-w-0 flex-1">
                       <span className={plateExpired ? "block truncate font-medium text-destructive" : "block truncate font-medium"}>
                         {v.plate_number ?? "No plate number"}
-                        {plateExpired ? " · Plate expired" : ""}
+                        {plateExpired ? ` · Plate expired · ${expiredDays} day${expiredDays === 1 ? "" : "s"} since` : ""}
                       </span>
                       <span className="block truncate text-xs text-muted-foreground">
                         {[v.make, v.model, v.year, v.color].filter(Boolean).join(" ")} · {v.person_name}

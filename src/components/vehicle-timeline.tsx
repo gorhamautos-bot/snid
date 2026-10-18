@@ -60,7 +60,7 @@ export function VehicleTimeline({ personId, caseId, history }: Props) {
                 <h3 className="font-semibold">{[entry.vehicle.make, entry.vehicle.model].filter(Boolean).join(" ") || "Vehicle"}{entry.vehicle.plate_number ? ` · ${entry.vehicle.plate_number}` : ""}</h3>
                 {entry.status && <span className={caseStatusBadgeClass(entry.status)}>{entry.status}</span>}
                 {entry.deleted && <span className="text-xs font-medium text-destructive">Deleted vehicle</span>}
-                {plateExpired && <span className="rounded-md bg-destructive px-2 py-0.5 text-xs font-medium text-destructive-foreground">Plate expired</span>}
+                {plateExpired && <span className="rounded-md bg-destructive px-2 py-0.5 text-xs font-medium text-destructive-foreground">Plate expired · {expiredDays} day{expiredDays === 1 ? "" : "s"} since</span>}
                 {data.vehicles.some((v) => v.id === entry.vehicle.id) && <SavedRecordEditButton personId={personId} recordId={entry.vehicle.id} kind="vehicle" />}
               </div>
               <p className="mt-1 break-words text-sm text-muted-foreground">Court Names: {entry.court || "Not entered"}</p>
