@@ -8,6 +8,7 @@ import { PersonPhoto } from "@/components/person-photo";
 import { Button } from "@/components/ui-bits";
 import { globalSearch } from "@/lib/search.functions";
 import { caseStatusBadgeClass } from "@/lib/utils";
+import { isPlateExpired } from "@/lib/plate-status";
 import { AddRecordActions, SavedRecordEditButton } from "@/components/record-actions";
 
 type SearchSearch = { q?: string | undefined };
@@ -151,7 +152,9 @@ function SearchPage() {
               </ResultSection>
 
               <ResultSection title="Vehicles" count={data.vehicles.length}>
-                {data.vehicles.map((v) => (
+                {data.vehicles.map((v) => {
+                  const plateExpired = isPlateExpired(v.plate_expiry_date);
+                  return (
                   <div key={v.id} className="flex items-center gap-2">
                   <Link
                     key={v.id}
@@ -161,8 +164,9 @@ function SearchPage() {
                   >
                     <PersonPhoto path={v.photo_path} name={v.person_name} size="sm" wantedLevel={v.wanted_level} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">
+                      <span className={plateExpired ? "block truncate font-medium text-destructive" : "block truncate font-medium"}>
                         {v.plate_number ?? "No plate number"}
+                        {plateExpired ? " · Plate expired" : ""}
                       </span>
                       <span className="block truncate text-xs text-muted-foreground">
                         {[v.make, v.model, v.year, v.color].filter(Boolean).join(" ")} · {v.person_name}
@@ -172,7 +176,8 @@ function SearchPage() {
                   </Link>
                   <SavedRecordEditButton personId={v.person_id} recordId={v.id} kind="vehicle" />
                   </div>
-                ))}
+                  );
+                })}
               </ResultSection>
 
               <ResultSection title="Documents" count={data.documents.length}>
