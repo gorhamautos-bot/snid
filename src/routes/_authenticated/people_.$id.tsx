@@ -262,7 +262,10 @@ function PersonDetailPage() {
     ["Date of birth", person.date_of_birth],
     ["Date of death", person.date_of_death],
     ["ID Number (NIRA)", person.national_id],
+    ["NIRA issued date", person.national_id_issued_date],
     ["NIRA expire date", person.national_id_expiry_date],
+    ["Driver License Number", person.driver_license_number],
+    ["Driver license issued date", person.driver_license_issued_date],
     ["Driver license expire date", person.driver_license_expiry_date],
     ["Phone", person.phone],
     ["Email", person.email],
@@ -369,9 +372,7 @@ function PersonDetailPage() {
 
       {[
         { title: "Somali National Identification Number", numberLabel: "ID Number (NIRA)", number: person.national_id, issued: person.national_id_issued_date, expiry: person.national_id_expiry_date, type: "National ID card" },
-        ...(person.driver_license_number || person.driver_license_issued_date || person.driver_license_expiry_date || files.some((file) => file.document_type === "Driver's license")
-          ? [{ title: "Driver's license", numberLabel: "Driver License Number", number: person.driver_license_number, issued: person.driver_license_issued_date, expiry: person.driver_license_expiry_date, type: "Driver's license" }]
-          : []),
+        { title: "Driver's license", numberLabel: "Driver License Number", number: person.driver_license_number, issued: person.driver_license_issued_date, expiry: person.driver_license_expiry_date, type: "Driver's license" },
       ].map((identification) => (
         <section key={identification.type} className="mt-8 border-b border-border pb-6">
           <div className="flex flex-wrap items-center justify-between gap-3">

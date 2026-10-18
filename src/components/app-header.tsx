@@ -31,6 +31,7 @@ export function AppHeader() {
           </Link>
           <Link
             to="/search"
+            search={{ scope: "all", q: "" }}
             className="text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
           >
             Search
