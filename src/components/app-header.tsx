@@ -49,7 +49,6 @@ export function AppHeader() {
           >
             Public page
           </Link>
-          {canDelete && <Link to="/approvals" className="text-muted-foreground hover:text-foreground [&.active]:text-foreground">Approvals</Link>}
         </nav>
       </div>
     </header>

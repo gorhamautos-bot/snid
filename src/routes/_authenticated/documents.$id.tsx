@@ -50,7 +50,6 @@ function DocumentPage() {
     criminal_record_id: file.criminal_record_id ?? "",
   });
   const [busy, setBusy] = useState(false);
-  const [reason, setReason] = useState("");
   const [url, setUrl] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
 
@@ -69,7 +68,6 @@ function DocumentPage() {
       await save({
         data: {
           id,
-          reason,
           person_id: form.person_id,
           document_type: form.document_type,
           document_date: form.document_date,
@@ -82,8 +80,7 @@ function DocumentPage() {
       await qc.invalidateQueries({ queryKey: ["person"] });
       await qc.invalidateQueries({ queryKey: ["case"] });
       await qc.invalidateQueries({ queryKey: ["cases"] });
-      toast.success("Document changes submitted for approval");
-      await qc.invalidateQueries({ queryKey: ["approval-queue"] });
+      toast.success("Document saved");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not save");
     } finally {
@@ -193,9 +190,7 @@ function DocumentPage() {
                 <p className="mt-1 text-xs text-muted-foreground">Save first, then pick a case for the new person.</p>
               )}
             </div>
-            <label className="field-label" htmlFor="doc-change-reason">Reason for changes *</label>
-            <textarea id="doc-change-reason" className="field-input min-h-24" required maxLength={2000} value={reason} onChange={(e) => setReason(e.target.value)} />
-            <Button type="submit" disabled={busy}>{busy ? "Submitting…" : "Submit for approval"}</Button>
+            <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save changes"}</Button>
           </form>
         </div>
         <div className="mt-6"><FileRemovalControls personId={file.person_id} fileId={file.id} fileName={file.file_name} /></div>

@@ -216,7 +216,6 @@ export function PersonForm({
   const [records, setRecords] = useState<RecordEntry[]>([]);
   const [vehicles, setVehicles] = useState<VehicleEntry[]>([]);
   const [busy, setBusy] = useState(false);
-  const [reason, setReason] = useState("");
   const [family, setFamily] = useState<FamilyEntry[]>([]);
   const [docs, setDocs] = useState<DocEntry[]>([]);
   const [idFiles, setIdFiles] = useState<File[]>([]);
@@ -286,7 +285,7 @@ export function PersonForm({
       .from("person-files")
       .upload(path, photo);
     if (uploadError) throw uploadError;
-    await savePhoto({ data: { id: personId, photo_path: path, reason: "Set initial profile photo" } });
+    await savePhoto({ data: { id: personId, photo_path: path } });
   }
 
   useEffect(() => {
