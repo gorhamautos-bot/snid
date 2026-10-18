@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Prepare privacy-limited renewal receipt and optional printing behind authoritative completion; 32 tests passed, valid public submission shows no false success or receipt, build OK. Successful receipt display/printing remains unverified until the completion service is connected.
+- [ ] Send successful renewal SMS/email to the verified person's saved contacts — blocked: email sender domain not configured, linked Twilio account has no sending phone numbers, and authoritative completion service is missing. App Twilio credential path verified with HTTP 200; no messages sent.
+
 - [x] Add selection review and explicit confirmation between Next and payment-code entry; 28 tests passed, four-step page and unverified locks checked in browser, build OK. Full verified-profile completion remains blocked by external verification, payment-code and renewal services.
 
 - [x] Limit renewal eligibility to the inclusive 60-day upcoming-expiry window using a shared tested helper; show the requested up-to-date message only after verified dates establish nothing is due. 25 tests passed and public unavailable flow checked; real verified-profile outcomes remain blocked by the missing verification service.
@@ -11,7 +14,7 @@
 
 - [x] Show both NIRA and Driver License numbers, issued dates and expiry dates on every staff profile, including missing-value sections; saved profile verified visually, 18 expiry tests passed and build OK.
 - [x] Vehicle-only make/model/registration search with matching owner links and plate/NIRA/license expiry countdowns; 39 tests passed, signed-in Toyota search returned only 4 matching vehicles, saved expired/7-day countdowns and owner navigation verified, desktop/mobile checked and build OK.
-- [ ] Recipient-specific 30-day renewal notices by email, SMS and approved WhatsApp templates — blocked: no email sender domain configured; user declined WhatsApp and Twilio connection cards. No automatic sends or schedule enabled.
+- [ ] Recipient-specific 30-day renewal notices by email, SMS and approved WhatsApp templates — blocked: no email sender domain configured, linked Twilio account has no sending phone number, and WhatsApp remains unconnected. No automatic sends or schedule enabled.
 
 - [x] Move Vehicle information directly below Driver License / Identification in shared profile details and entry forms; signed-in saved profile and new-person form order verified, screenshots checked, no runtime errors and build OK.
 

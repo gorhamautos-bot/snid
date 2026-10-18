@@ -1,10 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
-import { identityVerificationSchema, plateRenewalSchema, verifiedRenewalConfirmationSchema, type SubmissionUnavailable, type RenewalVerificationResult } from "./renewal-submission";
+import { identityVerificationSchema, plateRenewalSchema, verifiedRenewalConfirmationSchema, type SubmissionUnavailable, type RenewalVerificationResult, type RenewalCompletionResult } from "./renewal-submission";
 
 export const verifyRenewalConfirmation = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => verifiedRenewalConfirmationSchema.parse(input))
-  .handler(async (): Promise<SubmissionUnavailable> => {
+  .handler(async (): Promise<RenewalCompletionResult> => {
     setResponseHeader("Cache-Control", "no-store");
     return { status: "unavailable", message: "Payment confirmation verification is not connected. Your code has not been accepted or used. The next step remains locked and no renewal dates have changed." };
   });

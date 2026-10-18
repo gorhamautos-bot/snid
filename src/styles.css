@@ -228,3 +228,16 @@
     @apply mx-auto w-full max-w-6xl px-4 py-8 sm:px-6;
   }
 }
+
+@media print {
+  body:has(.renewal-receipt) * { visibility: hidden; }
+  body:has(.renewal-receipt) .renewal-receipt,
+  body:has(.renewal-receipt) .renewal-receipt * { visibility: visible; }
+  body:has(.renewal-receipt) .renewal-receipt {
+    position: absolute;
+    inset: 0;
+    padding: 24px;
+    background: var(--card);
+    color: var(--card-foreground);
+  }
+}

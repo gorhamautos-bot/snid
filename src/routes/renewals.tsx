@@ -8,6 +8,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RenewalIdentityFields } from "@/components/renewal-identity-fields";
+import { RenewalReceipt } from "@/components/renewal-receipt";
+import { renewalReceiptSchema, type RenewalReceiptData } from "@/lib/renewal-receipt";
 import { assessRenewalEligibility, canContinueRenewal, identityVerificationSchema, nextRenewalStep, renewalConfirmationSchema, renewalTotalCents, RENEWAL_FEES_CENTS, RENEWALS_UP_TO_DATE_MESSAGE, type RenewalItem, type RenewalExpiry, type RenewalStep } from "@/lib/renewal-submission";
 import { verifyRenewalPerson, verifyRenewalConfirmation } from "@/lib/renewal-submission.functions";
 
@@ -33,6 +35,7 @@ function RenewalPage() {
   const [step, setStep] = useState<RenewalStep>("identity");
   const [codeError, setCodeError] = useState("");
   const [codeMessage, setCodeMessage] = useState("");
+  const [receipt, setReceipt] = useState<RenewalReceiptData | null>(null);
   const assessment = verification ? assessRenewalEligibility(verification.expiries) : null;
   const eligibleItems = (assessment?.eligibleItems ?? []).filter((item) => verification?.eligibleItems.includes(item));
   const canContinue = canContinueRenewal(Boolean(verification), items, eligibleItems);
@@ -56,12 +59,19 @@ function RenewalPage() {
     const parsed = renewalConfirmationSchema.safeParse(Object.fromEntries(new FormData(event.currentTarget)));
     if (!parsed.success) { setCodeError(parsed.error.issues[0]?.message ?? "Enter your payment confirmation code"); return; }
     setCodeError(""); setPending(true);
-    try { const result = await verifyCode({ data: { ...parsed.data, verificationToken: verification.token, items } }); setCodeMessage(result.message); }
+    try {
+      const result = await verifyCode({ data: { ...parsed.data, verificationToken: verification.token, items } });
+      if (result.status === "completed") {
+        const confirmed = renewalReceiptSchema.safeParse(result.receipt);
+        if (confirmed.success) { setReceipt(confirmed.data); setVerification(null); setItems([]); }
+        else setCodeMessage("The renewal confirmation could not be validated. Please contact the renewal office.");
+      } else setCodeMessage(result.message);
+    }
     catch { setCodeMessage("Your confirmation code could not be verified. No renewal has been completed."); }
     finally { setPending(false); }
   }
   return <div className="min-h-screen bg-background"><AppHeader /><main className="page-shell py-10 sm:py-14">
-    <CarFront className="h-9 w-9 text-primary" aria-hidden="true" /><h1 className="mt-4 text-3xl font-bold">Renewals</h1>
+    {receipt ? <RenewalReceipt receipt={receipt} /> : <><CarFront className="h-9 w-9 text-primary" aria-hidden="true" /><h1 className="mt-4 text-3xl font-bold">Renewals</h1>
     <nav aria-label="Public services" className="mt-5 flex flex-wrap gap-3"><Button asChild variant="outline"><Link to="/identity-verification"><ShieldCheck />Identity Verification</Link></Button><Button asChild variant="secondary"><Link to="/renewals">Renewals</Link></Button></nav>
     <ol aria-label="Renewal steps" className="mt-8 flex flex-wrap gap-x-8 gap-y-3 border-b border-border pb-5 text-sm">
       {([['identity', '1. Verify person'], ['selection', '2. Select renewals'], ['review', '3. Confirm selection'], ['confirmation', '4. Payment code']] as const).map(([value, label]) => <li key={value} aria-current={step === value ? "step" : undefined} className={step === value ? "font-semibold text-primary" : "text-muted-foreground"}>{label}</li>)}
@@ -92,5 +102,6 @@ function RenewalPage() {
         <form onSubmit={onVerifyCode} noValidate className="space-y-4"><div className="space-y-2"><Label htmlFor="renewal-confirmationCode">Payment confirmation code</Label><Input id="renewal-confirmationCode" name="confirmationCode" maxLength={128} required autoComplete="off" aria-invalid={Boolean(codeError)} />{codeError && <p role="alert" className="text-sm text-destructive">{codeError}</p>}</div><div className="flex flex-wrap gap-3"><Button type="button" variant="outline" disabled={pending} onClick={() => { setStep("review"); setCodeMessage(""); setCodeError(""); }}><ArrowLeft />Back</Button><Button type="submit" disabled={pending || !canContinue}><ShieldCheck />{pending ? "Verifying…" : "Verify payment code"}</Button></div>{codeMessage && <p role="alert" className="border-l-2 border-destructive p-4 text-sm text-destructive">{codeMessage}</p>}</form>
       </section>}
     </div><aside className="border-t border-border pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0" aria-label="Renewal fees"><h2 className="text-lg font-semibold">Renewal fees</h2><p className="mt-1 text-sm text-muted-foreground">USD</p><dl className="mt-4 divide-y divide-border">{options.map(([item, label]) => <div key={item} className="flex justify-between gap-3 py-3 text-sm"><dt>{label}</dt><dd className="font-semibold">${RENEWAL_FEES_CENTS[item] / 100}</dd></div>)}</dl><p className="mt-6 text-sm text-muted-foreground">No payment is due while the renewal service is unavailable.</p></aside></div>
+    </>}
   </main></div>;
 }
