@@ -11,7 +11,7 @@ type IdentificationFile = {
 };
 
 export type IdentificationSearchProfile = {
-  id?: string;
+  id?: string | undefined;
   national_id?: string | null;
   driver_license_number?: string | null;
 };
@@ -25,7 +25,7 @@ const aliases = {
 /** Applies the same profile/type boundary to history and general document lists. */
 export function searchIdentificationDocuments<T extends IdentificationFile>(
   files: T[], query: string, profile: IdentificationSearchProfile,
-  options: { historyOnly?: boolean; documentType?: string } = {},
+  options: { historyOnly?: boolean; documentType?: string | undefined } = {},
 ): T[] {
   const term = normalize(query);
   const requestedType = Object.entries(aliases).find(([, names]) => names.includes(term))?.[0];
