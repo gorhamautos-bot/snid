@@ -128,17 +128,13 @@ function CourtDashboardPage() {
               </PopoverContent>
             </Popover>
             <span className="h-4 border-l border-border" aria-hidden="true" />
-            <Popover open={actionsOpen} onOpenChange={setActionsOpen}>
-              <PopoverTrigger asChild><Button variant="ghost" className="rounded-md text-muted-foreground"><Plus className="size-4" />Add new<ChevronsUpDown className="size-3" /></Button></PopoverTrigger>
-              <PopoverContent className="w-60 p-1" align="center">
-                <Button variant="ghost" className="w-full justify-start rounded-md" onClick={() => { setActionsOpen(false); setAddPersonOpen(true); }}><UserRound className="size-4" />Add person</Button>
-                <Button variant="ghost" className="w-full justify-start rounded-md" onClick={() => { setActionsOpen(false); setCourtForm("add"); }}><Landmark className="size-4" />Add court</Button>
-                <Button variant="ghost" className="w-full justify-start rounded-md" onClick={() => { setActionsOpen(false); setAddKind("case"); }}><FileText className="size-4" />Add criminal record</Button>
-                <Button variant="ghost" className="w-full justify-start rounded-md" onClick={() => { setActionsOpen(false); setAddKind("vehicle"); }}><Car className="size-4" />Add vehicle</Button>
-                {selectedCourt && <Button variant="ghost" className="w-full justify-start rounded-md" onClick={() => { setActionsOpen(false); setCourtForm("edit"); }}>Edit court</Button>}
-              </PopoverContent>
-            </Popover>
+            <Button variant="ghost" className="rounded-md text-muted-foreground" onClick={() => setCourtForm("add")}><Plus className="size-4" />Add court</Button>
+            <Button variant="ghost" className="rounded-md text-muted-foreground" onClick={() => setAddKind("case")}><FileText className="size-4" />Add criminal record</Button>
+            <Button variant="ghost" className="rounded-md text-muted-foreground" onClick={() => setAddPersonOpen(true)}><UserRound className="size-4" />Add person</Button>
+            <Button variant="ghost" className="rounded-md text-muted-foreground" onClick={() => setAddKind("vehicle")}><Car className="size-4" />Add vehicle</Button>
+            {selectedCourt && <Button variant="ghost" className="rounded-md text-muted-foreground" onClick={() => setCourtForm("edit")}><Landmark className="size-4" />Edit court</Button>}
           </div>
+          <div className="mt-4 border-t border-border pt-2" aria-hidden="true" />
         </section>
         {hasSearched && (
           <div className="border-t border-border pt-6">
