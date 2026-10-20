@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Make the Add criminal record/Add vehicle person selector searchable by first, middle and last names, birth date, NIRA, driver license and plate/registration number; keep selection on the same page.
+- [ ] Make the Add criminal record/Add vehicle selector find a person from full details entered together, rather than a single-field search; confirm required identifiers and keep selection on the same page.
 
 - [x] Add same-page person editing across staff search/results and restrict existing criminal, marriage and military editors to Courts Dashboard; initial entries remain available, official fields excluded from ordinary updates. 74 tests passed; same-page name/status save and read-back verified, test values restored, case-page controls removed and build OK. Public pages remain read-only.
 
