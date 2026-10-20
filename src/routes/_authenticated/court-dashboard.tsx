@@ -165,11 +165,11 @@ function CourtDashboardPage() {
           <div className="border-t border-border pt-6">
           <p role="status" className="text-sm text-muted-foreground">
             {peopleLoading ? "Searching…" : resultCount > 0
-              ? `${resultCount} result${resultCount === 1 ? "" : "s"} found for “${submittedQ.trim() || court}”.`
-              : `No results found for “${submittedQ.trim() || court}”.`}
+              ? `${resultCount} result${resultCount === 1 ? "" : "s"} found for “${submittedQ.trim() || locationLabel}”.`
+              : `No results found for “${submittedQ.trim() || locationLabel}”.`}
           </p>
           {peopleError && <p role="alert" className="mt-3 text-sm text-destructive">Could not search people. Try again.</p>}
-          <ul className="mt-3 divide-y divide-border">{courtResults.map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span>{item.name} · {item.case_prefix}</span><Button variant="outline" onClick={() => { setCourt(item.name); setCourtForm("edit"); }}>Edit court</Button></li>)}{personResults.map((person) => <li key={person.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span className="min-w-0 break-words font-medium">{person.full_name}</span><PersonEditButton personId={person.id} /></li>)}</ul>
+          <ul className="mt-3 divide-y divide-border">{courtResults.map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span>{item.name} · {item.case_prefix}</span><Button variant="outline" onClick={() => { setState(BANADIR_STATE); setCity(item.name); setCourtForm("edit"); }}>Edit court</Button></li>)}{personResults.map((person) => <li key={person.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span className="min-w-0 break-words font-medium">{person.full_name}</span><PersonEditButton personId={person.id} /></li>)}</ul>
           <ul className="mt-3 divide-y divide-border">
             {results.map((record) => (
               <li key={record.id} className="overflow-hidden">
