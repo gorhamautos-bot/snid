@@ -47,6 +47,8 @@ export type SearchableVehicle = {
   plate_number: string | null;
   make: string | null;
   model: string | null;
+  color?: string | null;
+  year?: string | null;
   /** true for a previous (deleted) vehicle reconstructed from audit history. */
   deleted?: boolean;
 };
@@ -55,7 +57,7 @@ export type VehicleOwnership = "" | "current" | "previous";
 
 /**
  * Filter a person's vehicles by court name, a free-text term
- * (case number, plate number, make or model — person pages list one
+ * (case number, registration/plate number, color, make, model or year — person pages list one
  * person's vehicles only, so names are never matched) and/or an
  * ownership filter ("current" = still owned, "previous" = deleted).
  * Mirrors searchCriminalRecords: an unknown court matches nothing,
@@ -75,7 +77,7 @@ export function searchVehicles<T extends SearchableVehicle>(
     if (ownership === "previous" && !vehicle.deleted) return false;
     if (courtName && (vehicle.jurisdiction ?? "").trim().toLowerCase() !== courtName) return false;
     if (!term) return true;
-    return [vehicle.case_number, vehicle.plate_number, vehicle.make, vehicle.model].some((value) =>
+    return [vehicle.case_number, vehicle.plate_number, vehicle.color, vehicle.make, vehicle.model, vehicle.year].some((value) =>
       value?.toLowerCase().includes(term),
     );
   });
