@@ -51,7 +51,6 @@ function CourtDashboardPage() {
   const [selectorOpen, setSelectorOpen] = useState(false);
   const [courtForm, setCourtForm] = useState<"add" | "edit" | null>(null);
   const [addPersonOpen, setAddPersonOpen] = useState(false);
-  const [actionsOpen, setActionsOpen] = useState(false);
   const [addKind, setAddKind] = useState<"case" | "vehicle" | null>(null);
   const [addRecordPerson, setAddRecordPerson] = useState("");
   const closeRecord = () => { setAddKind(null); setAddRecordPerson(""); };
