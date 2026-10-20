@@ -100,27 +100,51 @@ function CourtDashboardPage() {
           </form>
           <div className="mt-3 text-center text-xs leading-6 text-muted-foreground">Find anyone or anything — people, cases, vehicles and courts, all in one search</div>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2">
-            <Popover open={selectorOpen} onOpenChange={setSelectorOpen}>
+            <Popover open={stateOpen} onOpenChange={setStateOpen}>
               <PopoverTrigger asChild>
-                <Button id="court-selector" variant="ghost" role="combobox" aria-expanded={selectorOpen} aria-label="Court Names" className="max-w-full gap-2 rounded-md text-muted-foreground">
+                <Button id="state-selector" variant="ghost" role="combobox" aria-expanded={stateOpen} aria-label="State Name" className="max-w-full gap-2 rounded-md text-muted-foreground">
                   <Landmark className="size-4 shrink-0" />
-                  <span className="truncate">{court || "All courts"}</span>
+                  <span className="truncate">{state || "State Name"}</span>
                   <ChevronsUpDown className="ml-2 size-4 shrink-0 text-muted-foreground" />
                 </Button>
               </PopoverTrigger>
               <PopoverContent align="start" className="w-72 max-w-[calc(100vw-2rem)] p-0">
                 <Command>
-                  <CommandInput placeholder="Search court names…" aria-label="Search court names" />
                   <CommandList>
-                    <CommandEmpty>No courts found.</CommandEmpty>
                     <CommandGroup>
-                       <CommandItem value="All courts" onSelect={() => { setCourt(""); setSubmittedQ(""); setHasSearched(false); setSelectorOpen(false); }}>
-                         <Check className={!court ? "size-4" : "size-4 invisible"} />
-                         All courts
+                       <CommandItem value="All" onSelect={() => { setState(""); setCity(""); setQ(""); setSubmittedQ(""); setHasSearched(false); setStateOpen(false); }}>
+                         <Check className={!state ? "size-4" : "size-4 invisible"} />
+                         All
                        </CommandItem>
-                      {courts.map((name) => (
-                         <CommandItem key={name} value={name} onSelect={() => { setCourt(name); setQ(""); setSubmittedQ(""); setHasSearched(true); setSelectorOpen(false); }}>
-                          <Check className={court === name ? "size-4" : "size-4 invisible"} />
+                       <CommandItem value={BANADIR_STATE} onSelect={() => { setState(BANADIR_STATE); setCity(""); setQ(""); setSubmittedQ(""); setHasSearched(true); setStateOpen(false); }}>
+                         <Check className={state === BANADIR_STATE ? "size-4" : "size-4 invisible"} />
+                         {BANADIR_STATE}
+                       </CommandItem>
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
+            <Popover open={cityOpen} onOpenChange={setCityOpen}>
+              <PopoverTrigger asChild>
+                <Button id="city-selector" variant="ghost" role="combobox" aria-expanded={cityOpen} aria-label="City Name" disabled={!state} className="max-w-full gap-2 rounded-md text-muted-foreground">
+                  <span className="truncate">{city || "City Name"}</span>
+                  <ChevronsUpDown className="ml-2 size-4 shrink-0 text-muted-foreground" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="start" className="w-72 max-w-[calc(100vw-2rem)] p-0">
+                <Command>
+                  <CommandInput placeholder="Search city names…" aria-label="Search city names" />
+                  <CommandList>
+                    <CommandEmpty>No cities found.</CommandEmpty>
+                    <CommandGroup>
+                       <CommandItem value="All" onSelect={() => { setCity(""); setQ(""); setSubmittedQ(""); setHasSearched(true); setCityOpen(false); }}>
+                         <Check className={!city ? "size-4" : "size-4 invisible"} />
+                         All
+                       </CommandItem>
+                      {BANADIR_CITIES.map((name) => (
+                         <CommandItem key={name} value={name} onSelect={() => { setCity(name); setQ(""); setSubmittedQ(""); setHasSearched(true); setCityOpen(false); }}>
+                          <Check className={city === name ? "size-4" : "size-4 invisible"} />
                           {name}
                         </CommandItem>
                       ))}
