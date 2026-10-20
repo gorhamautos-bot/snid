@@ -305,6 +305,7 @@ export type Database = {
           national_id_issued_date: string | null
           nationality: string | null
           notes: string | null
+          person_status: string
           phone: string | null
           photo_path: string | null
           state: string | null
@@ -339,6 +340,7 @@ export type Database = {
           national_id_issued_date?: string | null
           nationality?: string | null
           notes?: string | null
+          person_status?: string
           phone?: string | null
           photo_path?: string | null
           state?: string | null
@@ -373,6 +375,7 @@ export type Database = {
           national_id_issued_date?: string | null
           nationality?: string | null
           notes?: string | null
+          person_status?: string
           phone?: string | null
           photo_path?: string | null
           state?: string | null
