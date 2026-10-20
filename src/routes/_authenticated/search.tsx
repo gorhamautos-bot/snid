@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import { Search, ShieldCheck, LockKeyhole, FolderSearch, UsersRound, Files, Car, FileText, X } from "lucide-react";
 
 import { AppHeader } from "@/components/app-header";
 import { PersonPhoto } from "@/components/person-photo";
@@ -37,10 +38,10 @@ export const Route = createFileRoute("/_authenticated/search")({
   ),
   head: () => ({
     meta: [
-      { title: "Search — People Registry" },
-      { name: "description", content: "Search SNID vehicles by make, model or registration and check plate, NIRA and driver license expiry." },
-      { property: "og:title", content: "Search — People Registry" },
-      { property: "og:description", content: "Search SNID vehicles by make, model or registration and check plate, NIRA and driver license expiry." },
+      { title: "Police Records Lookup — SNID" },
+      { name: "description", content: "Search authorized SNID person, criminal case, vehicle and document records." },
+      { property: "og:title", content: "Police Records Lookup — SNID" },
+      { property: "og:description", content: "Search authorized SNID person, criminal case, vehicle and document records." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -62,15 +63,24 @@ function SearchPage() {
   const total = data.people.length + data.cases.length + data.vehicles.length + data.documents.length;
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="police-lookup flex min-h-screen flex-col bg-background">
       <AppHeader />
       <main className="flex-1">
         <div className="page-shell">
-          <h1 className="text-2xl font-bold tracking-tight">Search</h1>
-          <div className="mt-4"><AddRecordActions /></div>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Find a person, a criminal case, a vehicle or a document across the whole registry.
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase text-muted-foreground">
+              <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
+              SNID / Records bureau
+            </div>
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><LockKeyhole className="size-3.5" aria-hidden="true" /> Authorized staff only</span>
+          </div>
+          <div className="mt-8 flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-bold sm:text-4xl">Police records lookup</h1>
+              <p className="mt-3 text-sm text-muted-foreground">Person records · Criminal cases · Vehicle registrations · Documents</p>
+            </div>
+            <div className="pt-1"><AddRecordActions /></div>
+          </div>
 
           <form
             onSubmit={(e) => {
@@ -78,21 +88,31 @@ function SearchPage() {
               const term = input.trim();
               window.location.assign(`/search?scope=${selectedScope}${term ? `&q=${encodeURIComponent(term)}` : ""}`);
             }}
-            className="mt-6 flex flex-wrap gap-2"
+            className="mt-8 flex flex-wrap items-end gap-3 border-y border-border bg-muted/40 py-5"
           >
-            <Select value={selectedScope} onValueChange={(value) => setSelectedScope(value === "vehicles" ? "vehicles" : "all")}>
-              <SelectTrigger className="w-44" aria-label="Search category"><SelectValue /></SelectTrigger>
-              <SelectContent><SelectItem value="all">All records</SelectItem><SelectItem value="vehicles">Vehicles only</SelectItem></SelectContent>
-            </Select>
-            <input
-              className="field-input max-w-md"
-              aria-label={selectedScope === "vehicles" ? "Vehicle make, model or registration number" : "Search registry"}
-              placeholder={selectedScope === "vehicles" ? "Make, model or registration number…" : "Name, ID, plate, case or document…"}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              autoFocus
-            />
-            <Button type="submit">Search</Button>
+            <div className="w-full sm:w-44">
+              <label className="field-label" id="record-category-label">Record category</label>
+              <Select value={selectedScope} onValueChange={(value) => setSelectedScope(value === "vehicles" ? "vehicles" : "all")}>
+                <SelectTrigger className="h-11 w-full bg-card" aria-label="Search category"><SelectValue /></SelectTrigger>
+                <SelectContent><SelectItem value="all">All records</SelectItem><SelectItem value="vehicles">Vehicles only</SelectItem></SelectContent>
+              </Select>
+            </div>
+            <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
+              <label className="field-label" htmlFor="police-record-query">Name or record number</label>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted-foreground" aria-hidden="true" />
+                <input
+                  id="police-record-query"
+                  className="field-input h-11 pl-10"
+                  aria-label={selectedScope === "vehicles" ? "Vehicle make, model or registration number" : "Search registry"}
+                  placeholder={selectedScope === "vehicles" ? "Make, model or registration number" : "Name, NIRA, license, plate, case or document"}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  autoFocus
+                />
+              </div>
+            </div>
+            <Button type="submit" className="h-11 px-5"><Search className="size-4" aria-hidden="true" />Search records</Button>
             {q && (
               <Button
                 variant="ghost"
@@ -102,21 +122,35 @@ function SearchPage() {
                   window.location.assign(`/search?scope=${selectedScope}`);
                 }}
               >
-                Clear
+                <X className="size-4" aria-hidden="true" /> Clear
               </Button>
             )}
           </form>
 
           {!q ? (
-            <p className="mt-8 rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
-              Type something above to search.
-            </p>
+            <div className="flex flex-col items-center py-16 text-center sm:py-20">
+              <FolderSearch className="size-12 stroke-1 text-muted-foreground" aria-hidden="true" />
+              <h2 className="mt-5 text-lg font-semibold">Records lookup</h2>
+              <p className="mt-2 text-sm text-muted-foreground">No search submitted</p>
+              <div className="mt-8 flex flex-wrap justify-center gap-x-7 gap-y-3 text-xs text-muted-foreground">
+                <span className="flex items-center gap-2"><UsersRound className="size-4" />People</span>
+                <span className="flex items-center gap-2"><Files className="size-4" />Cases</span>
+                <span className="flex items-center gap-2"><Car className="size-4" />Vehicles</span>
+                <span className="flex items-center gap-2"><FileText className="size-4" />Documents</span>
+              </div>
+            </div>
           ) : total === 0 ? (
-            <p className="mt-8 rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
-              No results for “{q}”.
-            </p>
+            <div className="py-16 text-center" role="status">
+              <FolderSearch className="mx-auto size-10 stroke-1 text-muted-foreground" aria-hidden="true" />
+              <h2 className="mt-4 text-lg font-semibold">No matching records</h2>
+              <p className="mt-2 break-words text-sm text-muted-foreground">No results for “{q}”.</p>
+            </div>
           ) : (
-            <div className="mt-8 space-y-8">
+            <div className="mt-6 space-y-8">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4" role="status">
+                <h2 className="text-lg font-semibold">Search results <span className="ml-2 text-sm font-normal text-muted-foreground">{total} {total === 1 ? "match" : "matches"}</span></h2>
+                <span className="min-w-0 break-words text-sm text-muted-foreground">“{q}”</span>
+              </div>
               <ResultSection title="People" count={data.people.length}>
                 {data.people.map((p) => (
                   <div key={p.id} className="flex items-center gap-2">
@@ -124,7 +158,7 @@ function SearchPage() {
                     key={p.id}
                     to="/people/$id"
                     params={{ id: p.id }}
-                    className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/40"
                   >
                     <PersonPhoto path={p.photo_path} name={p.full_name} size="sm" wantedLevel={p.wanted_level} />
                     <span className="min-w-0">
@@ -147,7 +181,7 @@ function SearchPage() {
                     key={c.id}
                     to="/cases/$id"
                     params={{ id: c.id }}
-                    className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                    className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/40"
                   >
                     <span className="min-w-0">
                       <span className="block truncate font-medium">{c.offense}</span>
@@ -202,7 +236,7 @@ function SearchPage() {
                     key={d.id}
                     to="/documents/$id"
                     params={{ id: d.id }}
-                    className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                    className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/40"
                   >
                     <span className="min-w-0">
                       <span className="block truncate font-medium">{d.file_name ?? "Untitled document"}</span>
@@ -237,7 +271,7 @@ function ResultSection({
   if (count === 0) return null;
   return (
     <section>
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+      <h2 className="mb-3 text-sm font-semibold uppercase text-muted-foreground">
         {title} · {count}
       </h2>
       <div className="space-y-2">{children}</div>
