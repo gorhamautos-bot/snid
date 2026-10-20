@@ -16,7 +16,8 @@ export function PersonLookupForm({ onSelect }: { onSelect: (id: string) => void 
   const [personId, setPersonId] = useState("");
   const load = useServerFn(listPeopleOptions);
   const { data: people = [], isFetching, error } = useQuery({ queryKey: ["people-options"], queryFn: () => load() });
-  const matches = browse ? (query.trim() ? searchPersonOptions(people, query) : people) : submitted ? findPersonByFullDetails(people, submitted) : [];
+  const matches = browse ? (query.trim() ? searchPersonOptions(people, query) : []) : submitted ? findPersonByFullDetails(people, submitted) : [];
+  const searched = browse ? Boolean(query.trim()) : Boolean(submitted);
   const change = (key: keyof PersonLookup, value: string) => { setDetails((current) => ({ ...current, [key]: value })); setSubmitted(null); setPersonId(""); };
   return <>
     {browse ? <div className="mb-4"><label className="field-label" htmlFor="person-browse-search">Search people</label><input id="person-browse-search" type="search" className="field-input" placeholder="Name, birth date, ID, license or plate…" value={query} onChange={(e) => { setQuery(e.target.value); setPersonId(""); }} /></div> : <form className="mb-4 space-y-3" onSubmit={(e) => { e.preventDefault(); if (completePersonLookup(details)) setSubmitted({ ...details }); setPersonId(""); }}>
@@ -27,10 +28,10 @@ export function PersonLookupForm({ onSelect }: { onSelect: (id: string) => void 
     </form>}
     {error && <p role="alert" className="mb-3 text-sm text-destructive">Could not load people. Close and try again.</p>}
     {isFetching && <p role="status" className="mb-3 text-sm text-muted-foreground">Loading people…</p>}
-    {(browse || submitted) && !isFetching && <p role="status" className="mb-3 text-sm text-muted-foreground">{matches.length} matching {matches.length === 1 ? "person" : "people"}</p>}
+    {searched && <>{(browse || submitted) && !isFetching && <p role="status" className="mb-3 text-sm text-muted-foreground">{matches.length} matching {matches.length === 1 ? "person" : "people"}</p>}
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (matches.some((p) => p.id === personId)) onSelect(personId); }}>
       <div className="max-h-64 space-y-2 overflow-y-auto">{matches.map((p) => <label key={p.id} className="flex cursor-pointer items-start gap-3 rounded-md border border-border p-3"><input type="radio" name="selected-person" value={p.id} checked={personId === p.id} onChange={() => setPersonId(p.id)} className="mt-1" /><span className="min-w-0"><span className="block break-words font-semibold">{p.full_name}</span><span className="block text-xs text-muted-foreground">{p.date_of_birth}</span></span></label>)}</div>
       <Button type="submit" disabled={!personId || isFetching || Boolean(error)}>Continue</Button>
-    </form>
+    </form></>}
   </>;
 }
