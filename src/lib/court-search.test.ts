@@ -38,3 +38,21 @@ describe("combined number search", () => {
   it.each(["NIRA-13", "DL-14", "REG-15"])("finds people without cases by %s", (query) => { expect(searchCourtPeople(people, query).map((p) => p.id)).toEqual(["one"]); });
   it("does not return people for empty or unrelated searches", () => { expect(searchCourtPeople(people, "")).toEqual([]); expect(searchCourtPeople(people, "unknown")).toEqual([]); });
 });
+describe("state and city location filter", () => {
+  const groups = [{ court: "banadir" }, { court: "Karaan" }, { court: "Hodan" }, { court: "Sooqa xoolaha" }];
+  it("lists each Banadir city once", () => {
+    expect(new Set(BANADIR_CITIES.map((name) => name.toLowerCase())).size).toBe(BANADIR_CITIES.length);
+  });
+  it("shows everything when no state or city is selected", () => {
+    expect(filterCourtsByLocation(groups, "", "")).toHaveLength(4);
+  });
+  it("shows only the selected city, ignoring letter case", () => {
+    expect(filterCourtsByLocation(groups, "Banadir", "Karaan").map((g) => g.court)).toEqual(["Karaan"]);
+  });
+  it("shows the state and all its cities when only the state is selected", () => {
+    expect(filterCourtsByLocation(groups, "Banadir", "").map((g) => g.court)).toEqual(["banadir", "Karaan", "Hodan"]);
+  });
+  it("shows nothing for a city outside the saved records", () => {
+    expect(filterCourtsByLocation(groups, "Banadir", "Waberi")).toEqual([]);
+  });
+});
