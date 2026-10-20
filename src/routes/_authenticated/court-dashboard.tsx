@@ -12,6 +12,7 @@ import { PersonLookupForm } from "@/components/person-lookup";
 import { RecordEditForm, VehicleEditForm } from "@/components/record-edit-form";
 import { Modal } from "@/components/ui-bits";
 import { IncidentAddFlow } from "@/components/incident-forms";
+import { TicketRegister, ticketRegisterQuery } from "@/components/ticket-register";
 import { CourtCaseActions } from "@/components/court-case-actions";
 import { SavedRecordEditButton } from "@/components/record-actions";
 import { getCourtDashboard } from "@/lib/cases.functions";
@@ -35,14 +36,14 @@ export const Route = createFileRoute("/_authenticated/court-dashboard")({
   head: () => ({
     meta: [
       { title: "Courts dashboard — People Registry" },
-      { name: "description", content: "Search People Registry by person, case number, registration, plate, identification, license or court." },
+      { name: "description", content: "Search people, cases and traffic tickets by person, date, payment status or handling officer in the Courts dashboard." },
       { property: "og:title", content: "Courts dashboard — People Registry" },
-      { property: "og:description", content: "Find people, cases and courts in one unified staff search." },
+      { property: "og:description", content: "Find people, cases, courts and linked traffic tickets with officer, date and payment-status filters." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(dashQuery()),
+  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(dashQuery()), context.queryClient.ensureQueryData(ticketRegisterQuery())]); },
   errorComponent: ({ error }) => <div role="alert" className="p-8">{error instanceof Error ? error.message : String(error)}</div>,
   notFoundComponent: () => <div className="p-8">Not found.</div>,
   component: CourtDashboardPage,
@@ -211,6 +212,7 @@ function CourtDashboardPage() {
           </ul>
           </div>
         )}
+        <TicketRegister />
       </main>
       {incident && <IncidentAddFlow kind={incident} onClose={() => setIncident(null)} />}
       {identificationOpen && <PersonIdentificationForm onClose={() => setIdentificationOpen(false)} />}
