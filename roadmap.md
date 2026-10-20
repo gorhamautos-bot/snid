@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add same-page person editing across staff search/results and restrict existing criminal, marriage and military edits to Courts Dashboard; preserve new-entry fields and refresh saved changes everywhere.
+
 - [x] Expand all profiles’ old-vehicle search by plate/registration, color, make, model and year; 47 search/history tests passed, signed-in saved old vehicle matched by plate and make, unmatched search empty, no browser errors. Saved deleted example has no color/model/year; those fields verified by helper tests.
 
 - [x] Replace all seven existing profiles' phone numbers with last-digit variations of the Somalia example; saved audit entries retained, nine phone tests passed and signed-in profile/list verified with unique +252 061 5232320–6 numbers. Sample numbers are not guaranteed unused; no messages sent.
