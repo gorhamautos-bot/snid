@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Enable direct court/person additions and staff person browsing on Courts Dashboard; shared person editor now exposes and saves existing vehicles/criminal records, official details, family and uploads. 65 tests passed; signed-in official save/reload/read-back verified and original value restored; direct court/person/case actions checked, no runtime errors, build OK. Security, validation and automatic identifiers/expiry remain protected.
+
 - [x] Require full-detail NIRA/license person lookup before Add court, Add criminal record and Find person; combine case, registration/plate, ID, license and court-prefix/number search on Courts Dashboard. 50 tests passed; signed-in mismatches blocked and all three matching-person continuations verified; saved number search and mobile form checked, no runtime errors and build OK. Existing court prefixes and saved plate/registration fields are reused; no separate court-number field exists.
 
 - [x] Require full name, DOB and one selected NIRA/license/plate-registration identifier in Add record/vehicle person selection. Match all details exactly, require saved middle name, hide results until Search. 24 tests passed; saved matching person selected and Continue opened the record form on Courts Dashboard; mismatched ID blocked continuation; build OK.

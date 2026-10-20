@@ -39,7 +39,7 @@ import { IdentificationPictures, type SavedIdentificationPicture } from "@/compo
 import { validateIdentificationUploads } from "@/lib/identification-upload";
 import { PhoneEntry } from "@/components/phone-entry";
 import { splitPhoneEntry, serializePhoneEntry, type PhoneEntryValue } from "@/lib/phone-entry";
-import { canEditOfficialDetails, personRefreshKeys } from "@/lib/editing-location";
+import { canEditOfficialDetails, canBrowsePeopleWithoutLookup, personRefreshKeys } from "@/lib/editing-location";
 
 const emptyValues = {
   first_name: "",
@@ -207,6 +207,7 @@ export function PersonForm({
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const officialEditable = canEditOfficialDetails(pathname, !person?.id);
+  const dashboardManagement = canBrowsePeopleWithoutLookup(pathname);
   const { canDelete } = useRecordPermissions();
   const queryClient = useQueryClient();
   const saveNew = useServerFn(createPerson);
@@ -528,6 +529,10 @@ export function PersonForm({
           await saveOfficial({ data: { id: person.id, marital_status: values.marital_status, military_status: values.military_status } });
           await saveFamily(person.id);
         }
+        if (dashboardManagement) {
+          await saveRecords(person.id);
+          await saveVehicles(person.id);
+        }
         await saveDocs(person.id);
         await Promise.all(personRefreshKeys.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
         toast.success("Changes saved");
@@ -539,10 +544,10 @@ export function PersonForm({
         await saveVehicles(created.id);
         await saveFamily(created.id);
         await saveDocs(created.id);
-        await queryClient.invalidateQueries({ queryKey: ["record-changes"] });
-      await queryClient.invalidateQueries({ queryKey: ["people"] });
+        await Promise.all(personRefreshKeys.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
+        toast.success("Person added");
         onClose();
-        navigate({ to: "/people/$id", params: { id: created.id } });
+        if (!dashboardManagement) navigate({ to: "/people/$id", params: { id: created.id } });
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not save");
@@ -691,7 +696,7 @@ export function PersonForm({
               })()}
             </div>
           </fieldset>
-          {section.title === "Identification" && !person?.id && (
+          {section.title === "Identification" && (!person?.id || dashboardManagement) && (
         <fieldset className="space-y-4 rounded-lg border border-border p-4">
           <legend className="px-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Vehicle information
@@ -740,7 +745,7 @@ export function PersonForm({
           <div><label className="field-label" htmlFor="pf-marital-status">Marriage status</label><input id="pf-marital-status" className="field-input" readOnly={!officialEditable} value={values.marital_status} onChange={(e) => set("marital_status", e.target.value)} /></div>
           <div><label className="field-label" htmlFor="pf-military-status">Military status</label><input id="pf-military-status" className="field-input" readOnly={!officialEditable} value={values.military_status} onChange={(e) => set("military_status", e.target.value)} /></div>
         </div>
-        {!person?.id && <><fieldset className="space-y-4 rounded-lg border border-border p-4">
+        {(!person?.id || dashboardManagement) && <><fieldset className="space-y-4 rounded-lg border border-border p-4">
           <legend className="px-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Criminal records
           </legend>
