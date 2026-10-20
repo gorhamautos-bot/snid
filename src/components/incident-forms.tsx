@@ -25,10 +25,10 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
     setBusy(true);
     try {
       if (kind === "ticket") {
-        const r = await saveTicket({ data: { person_id: personId, violation: f.violation, violation_date: f.violation_date, location: f.location, plate_number: f.plate_number, fine_amount: f.fine_amount, officer_name: f.officer_name, status: f.status as never, notes: f.notes } });
+        const r = await saveTicket({ data: { ...f, person_id: personId } as never });
         toast.success(`Traffic ticket ${r.ticket_number} issued`);
       } else {
-        const r = await saveReport({ data: { person_id: personId, report_type: f.report_type, incident_date: f.incident_date, location: f.location, person_role: f.person_role as never, summary: f.summary, officer_name: f.officer_name, status: f.status as never } });
+        const r = await saveReport({ data: { ...f, person_id: personId } as never });
         toast.success(`Police report ${r.report_number} filed`);
       }
       await Promise.all(["incidents", "person", "record-changes"].map((k) => qc.invalidateQueries({ queryKey: [k] })));
