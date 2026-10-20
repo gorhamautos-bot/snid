@@ -44,6 +44,7 @@ function PublicRecordsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [term, setTerm] = useState("");
 
   useEffect(() => {
     let active = true;
