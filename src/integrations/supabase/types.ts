@@ -715,6 +715,36 @@ export type Database = {
           },
         ]
       }
+      ticket_retention_events: {
+        Row: {
+          actor_id: string | null
+          event_type: string
+          id: string
+          occurred_at: string
+          person_id: string
+          ticket_id: string
+          ticket_number: string
+        }
+        Insert: {
+          actor_id?: string | null
+          event_type: string
+          id?: string
+          occurred_at?: string
+          person_id: string
+          ticket_id: string
+          ticket_number: string
+        }
+        Update: {
+          actor_id?: string | null
+          event_type?: string
+          id?: string
+          occurred_at?: string
+          person_id?: string
+          ticket_id?: string
+          ticket_number?: string
+        }
+        Relationships: []
+      }
       traffic_tickets: {
         Row: {
           assigned_officer_id: string | null
@@ -728,6 +758,8 @@ export type Database = {
           officer_name: string | null
           person_id: string
           plate_number: string | null
+          removed_at: string | null
+          restored_at: string | null
           status: string
           ticket_number: string
           violation: string
@@ -745,6 +777,8 @@ export type Database = {
           officer_name?: string | null
           person_id: string
           plate_number?: string | null
+          removed_at?: string | null
+          restored_at?: string | null
           status?: string
           ticket_number?: string
           violation: string
@@ -762,6 +796,8 @@ export type Database = {
           officer_name?: string | null
           person_id?: string
           plate_number?: string | null
+          removed_at?: string | null
+          restored_at?: string | null
           status?: string
           ticket_number?: string
           violation?: string
@@ -984,6 +1020,7 @@ export type Database = {
         }
         Returns: string
       }
+      restore_traffic_ticket: { Args: { _ticket_id: string }; Returns: string }
       revoke_staff_access: { Args: { _target: string }; Returns: undefined }
       ticket_officer_options: {
         Args: never
