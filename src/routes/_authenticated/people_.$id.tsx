@@ -41,6 +41,7 @@ import { ExpiryStatusNotice } from "@/components/expiry-status";
 import { ActiveSummary } from "@/components/active-summary";
 import { generateProfileSummary } from "@/lib/ai.functions";
 import { personStatusLabel } from "@/lib/person-status";
+import { PersonIncidentSections } from "@/components/incident-forms";
 import { formatProfilePhone } from "@/lib/phone-entry";
 
 export const Route = createFileRoute("/_authenticated/people_/$id")({
@@ -412,6 +413,8 @@ function PersonDetailPage() {
           <IdentificationPictures key={`${id}-${identification.type}`} files={[]} savedFiles={files.filter((file) => file.document_type === identification.type)} documentType={identification.type} profile={person} />
         </section>
       ))}
+
+      <PersonIncidentSections personId={id} />
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold tracking-tight">Vehicle information</h2>

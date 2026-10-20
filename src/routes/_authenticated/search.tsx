@@ -15,6 +15,7 @@ import { ExpiryStatusNotice } from "@/components/expiry-status";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PersonEditButton } from "@/components/person-edit-button";
 import { AddRecordActions, SavedRecordEditButton } from "@/components/record-actions";
+import { IncidentAddFlow } from "@/components/incident-forms";
 
 type SearchSearch = { q?: string | undefined; scope?: "all" | "vehicles" | undefined };
 
@@ -96,7 +97,7 @@ function SearchPage() {
               <h1 className="text-3xl font-bold sm:text-4xl">Police records lookup</h1>
               <p className="mt-3 text-sm text-muted-foreground">Person records · Criminal cases · Vehicle registrations · Documents</p>
             </div>
-            <div className="pt-1"><AddRecordActions /></div>
+            <div className="flex flex-wrap gap-2 pt-1"><AddRecordActions /><button type="button" className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-secondary" onClick={() => setIncident("ticket")}>+ Traffic ticket</button><button type="button" className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-secondary" onClick={() => setIncident("report")}>+ Police report</button>{incident && <IncidentAddFlow kind={incident} onClose={() => setIncident(null)} />}</div>
           </div>
 
           <form
