@@ -289,9 +289,9 @@ function SearchGate({ onAgree }: { onAgree: () => void }) {
             className="mx-auto size-36 sm:size-44"
           />
           <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-            SNID · Records bureau
+            SOMALIA POLICE FORCE
           </p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight">Police records lookup</h1>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight">Records lookup</h1>
           <div className="mt-5 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-left">
             <p className="flex items-center gap-2 text-sm font-semibold text-destructive">
               <LockKeyhole className="size-4 shrink-0" aria-hidden="true" /> Restricted system — warning
