@@ -1,5 +1,5 @@
 import { expiryStatus } from "@/lib/expiry-status";
-import { daysSincePlateExpired, isPlateExpired } from "@/lib/plate-status";
+import { isPlateExpired } from "@/lib/plate-status";
 import { caseStatusBadgeClass } from "@/lib/utils";
 import type { CriminalRecordRow, VehicleRow } from "@/lib/people.functions";
 
@@ -75,7 +75,7 @@ export function ActiveSummary({
                   <span key={v.id} className="flex flex-wrap items-baseline gap-x-3">
                     <span className="font-semibold">{name}</span>
                     {v.plate_number && <span className="text-muted-foreground">Plate {v.plate_number}</span>}
-                    {plateStatus && <span className={`font-medium ${plateStatus.className}`}>{expired ? "Plate" : "Plate"} {plateStatus.text}</span>}
+                    {plateStatus && <span className={`font-medium ${plateStatus.className}`}>Plate {plateStatus.text}</span>}
                     {!plateStatus && <span className="text-muted-foreground">No plate expiry date set</span>}
                   </span>
                 );
