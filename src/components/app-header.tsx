@@ -1,7 +1,6 @@
 import { Link, useMatches } from "@tanstack/react-router";
 
 export function AppHeader() {
-  const [editing, setEditing] = useState(false);
   const staffPage = useMatches().some((match) => match.routeId.startsWith("/_authenticated"));
   return (
     <header className="border-b border-border bg-card">
