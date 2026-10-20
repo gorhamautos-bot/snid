@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, ChevronsUpDown, Search } from "lucide-react";
+import { Check, ChevronsUpDown, Search, Plus, UserRound, Landmark, FileText, Car, X } from "lucide-react";
 import { queryOptions, useSuspenseQuery, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listCourts } from "@/lib/courts.functions";
@@ -16,7 +16,6 @@ import { getCourtDashboard } from "@/lib/cases.functions";
 import { AppHeader } from "@/components/app-header";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
 import { searchCourtCases } from "@/lib/court-search";
@@ -30,9 +29,9 @@ export const Route = createFileRoute("/_authenticated/court-dashboard")({
   head: () => ({
     meta: [
       { title: "Courts dashboard — People Registry" },
-      { name: "description", content: "Pending, open and closed cases plus document expiry dates for each court." },
+      { name: "description", content: "Search People Registry by person, case number, registration, plate, identification, license or court." },
       { property: "og:title", content: "Courts dashboard — People Registry" },
-      { property: "og:description", content: "Per-court overview of cases and document expiry dates." },
+      { property: "og:description", content: "Find people, cases and courts in one unified staff search." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -52,7 +51,7 @@ function CourtDashboardPage() {
   const [selectorOpen, setSelectorOpen] = useState(false);
   const [courtForm, setCourtForm] = useState<"add" | "edit" | null>(null);
   const [addPersonOpen, setAddPersonOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
   const [addKind, setAddKind] = useState<"case" | "vehicle" | null>(null);
   const [addRecordPerson, setAddRecordPerson] = useState("");
   const closeRecord = () => { setAddKind(null); setAddRecordPerson(""); };
@@ -69,28 +68,45 @@ function CourtDashboardPage() {
   return (
     <div className="min-h-screen bg-background">
       <AppHeader />
-      <main className="page-shell py-8">
-        <h1 className="text-2xl font-bold tracking-tight">Courts dashboard</h1>
-        <Button className="mt-4" onClick={() => setSearchOpen(true)}><Search className="size-4" />Search everything</Button>
-        <Modal open={searchOpen} title="Search everything" onClose={() => setSearchOpen(false)}>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => { setSearchOpen(false); setAddPersonOpen(true); }}>+ Add person</Button>
-          <Button variant="outline" onClick={() => { setSearchOpen(false); setCourtForm("add"); }}>+ Add court</Button>
-          <Button variant="outline" onClick={() => { setSearchOpen(false); setAddKind("case"); }}>+ Add criminal record</Button>
-          <Button variant="outline" onClick={() => { setSearchOpen(false); setAddKind("vehicle"); }}>+ Add vehicle</Button>
-          {selectedCourt && <Button variant="outline" onClick={() => { setSearchOpen(false); setCourtForm("edit"); }}>Edit court</Button>}
-        </div>
-        <div className="mt-6 grid max-w-3xl gap-4 sm:grid-cols-2">
-          <div className="min-w-0 space-y-2">
-            <Label htmlFor="court-selector">Court Names</Label>
+      <main className="mx-auto w-full max-w-4xl px-4 pb-12 sm:px-6">
+        <section className={`mx-auto max-w-2xl transition-[padding] motion-reduce:transition-none ${hasSearched ? "pt-10 pb-6" : "pt-20 pb-12 sm:pt-28"}`}>
+          <div className="mb-8 text-center">
+            <Landmark className="mx-auto mb-4 size-10 text-primary" strokeWidth={1.5} aria-hidden="true" />
+            <h1 className="text-3xl font-semibold sm:text-4xl">Courts dashboard</h1>
+          </div>
+          <form
+            role="search"
+            className="flex min-h-14 items-center gap-2 rounded-full border border-input bg-card px-4 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20 sm:px-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setSubmittedQ(q);
+              setHasSearched(Boolean(court || q.trim()));
+            }}
+          >
+            <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <Input
+              id="court-case-search"
+              aria-label="Search everything"
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search everything…"
+              className="h-12 min-w-0 flex-1 border-0 bg-transparent px-1 shadow-none focus-visible:ring-0 [&::-webkit-search-cancel-button]:hidden"
+            />
+            {q && <Button type="button" variant="ghost" size="icon" className="shrink-0 rounded-full" aria-label="Clear search" onClick={() => { setQ(""); setSubmittedQ(""); setHasSearched(false); }}><X className="size-4" /></Button>}
+            <Button type="submit" size="icon" className="shrink-0 rounded-full" aria-label="Search" disabled={!court && !q.trim()}><Search className="size-4" /></Button>
+          </form>
+          <div className="mt-3 text-center text-xs leading-6 text-muted-foreground">Name · Date of birth · Case · Registration · Plate · NIRA ID · Driver license · Court</div>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <Popover open={selectorOpen} onOpenChange={setSelectorOpen}>
               <PopoverTrigger asChild>
-                <Button id="court-selector" variant="outline" role="combobox" aria-expanded={selectorOpen} aria-label="Court Names" className="w-full justify-between">
+                <Button id="court-selector" variant="ghost" role="combobox" aria-expanded={selectorOpen} aria-label="Court Names" className="max-w-full gap-2 rounded-md text-muted-foreground">
+                  <Landmark className="size-4 shrink-0" />
                   <span className="truncate">{court || "All courts"}</span>
                   <ChevronsUpDown className="ml-2 size-4 shrink-0 text-muted-foreground" />
                 </Button>
               </PopoverTrigger>
-              <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] p-0">
+              <PopoverContent align="start" className="w-72 max-w-[calc(100vw-2rem)] p-0">
                 <Command>
                   <CommandInput placeholder="Search court names…" aria-label="Search court names" />
                   <CommandList>
@@ -111,33 +127,21 @@ function CourtDashboardPage() {
                 </Command>
               </PopoverContent>
             </Popover>
+            <span className="h-4 border-l border-border" aria-hidden="true" />
+            <Popover open={actionsOpen} onOpenChange={setActionsOpen}>
+              <PopoverTrigger asChild><Button variant="ghost" className="rounded-md text-muted-foreground"><Plus className="size-4" />Add new<ChevronsUpDown className="size-3" /></Button></PopoverTrigger>
+              <PopoverContent className="w-60 p-1" align="center">
+                <Button variant="ghost" className="w-full justify-start rounded-md" onClick={() => { setActionsOpen(false); setAddPersonOpen(true); }}><UserRound className="size-4" />Add person</Button>
+                <Button variant="ghost" className="w-full justify-start rounded-md" onClick={() => { setActionsOpen(false); setCourtForm("add"); }}><Landmark className="size-4" />Add court</Button>
+                <Button variant="ghost" className="w-full justify-start rounded-md" onClick={() => { setActionsOpen(false); setAddKind("case"); }}><FileText className="size-4" />Add criminal record</Button>
+                <Button variant="ghost" className="w-full justify-start rounded-md" onClick={() => { setActionsOpen(false); setAddKind("vehicle"); }}><Car className="size-4" />Add vehicle</Button>
+                {selectedCourt && <Button variant="ghost" className="w-full justify-start rounded-md" onClick={() => { setActionsOpen(false); setCourtForm("edit"); }}>Edit court</Button>}
+              </PopoverContent>
+            </Popover>
           </div>
-          <div className="min-w-0 space-y-2">
-            <Label htmlFor="court-case-search">Search everything</Label>
-            <form
-              className="flex gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSubmittedQ(q);
-                 setHasSearched(Boolean(court || q.trim()));
-              }}
-            >
-              <Input
-                id="court-case-search"
-                type="search"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Name, birth date, case, plate, ID, license or court…"
-                autoFocus
-              />
-              <Button type="submit" disabled={!court && !q.trim()}>
-                Search
-              </Button>
-            </form>
-          </div>
-        </div>
+        </section>
         {hasSearched && (
-          <div className="mt-6">
+          <div className="border-t border-border pt-6">
           <p role="status" className="text-sm text-muted-foreground">
             {peopleLoading ? "Searching…" : resultCount > 0
               ? `${resultCount} result${resultCount === 1 ? "" : "s"} found for “${submittedQ.trim() || court}”.`
@@ -165,7 +169,6 @@ function CourtDashboardPage() {
           </ul>
           </div>
         )}
-        </Modal>
       </main>
       <CourtEditForm open={courtForm !== null} court={courtForm === "edit" ? selectedCourt : undefined} onClose={() => setCourtForm(null)} />
       {addPersonOpen && <PersonForm open person={null} onClose={() => setAddPersonOpen(false)} />}
