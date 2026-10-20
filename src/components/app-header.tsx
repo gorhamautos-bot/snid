@@ -1,11 +1,6 @@
-import { Link, useMatches } from "@tanstack/react-router";
-import { useState } from "react";
-import { Modal, Button } from "@/components/ui-bits";
-import { CourtPersonSearch } from "@/components/court-person-search";
+import { Link } from "@tanstack/react-router";
 
 export function AppHeader() {
-  const [editing, setEditing] = useState(false);
-  const staffPage = useMatches().some((match) => match.routeId.startsWith("/_authenticated"));
   return (
     <header className="border-b border-border bg-card">
       <div className="page-shell flex flex-wrap items-center gap-4 py-4">
@@ -57,9 +52,7 @@ export function AppHeader() {
             Renewals
           </Link>
         </nav>
-        {staffPage && <Button variant="outline" onClick={() => setEditing(true)}>Find / edit person</Button>}
       </div>
-      <Modal open={editing} title="Find person" onClose={() => setEditing(false)}><CourtPersonSearch /></Modal>
     </header>
   );
 }
