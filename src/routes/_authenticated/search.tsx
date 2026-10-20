@@ -6,6 +6,7 @@ import { Search, ShieldCheck, LockKeyhole, FolderSearch, UsersRound, Files, Car,
 
 import { AppHeader } from "@/components/app-header";
 import { PersonPhoto } from "@/components/person-photo";
+import emblemUrl from "@/assets/search-gate-emblem.png";
 import { Button } from "@/components/ui-bits";
 import { globalSearch } from "@/lib/search.functions";
 import { caseStatusBadgeClass } from "@/lib/utils";
@@ -60,7 +61,22 @@ function SearchPage() {
     queryFn: () => fetchSearch({ data: { q, scope } }),
   });
 
+  const [agreed, setAgreed] = useState(
+    () => typeof window !== "undefined" && window.sessionStorage.getItem("snid-search-agreed") === "1",
+  );
+
   const total = data.people.length + data.cases.length + data.vehicles.length + data.documents.length;
+
+  if (!agreed) {
+    return (
+      <SearchGate
+        onAgree={() => {
+          window.sessionStorage.setItem("snid-search-agreed", "1");
+          setAgreed(true);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="police-lookup flex min-h-screen flex-col bg-background">
