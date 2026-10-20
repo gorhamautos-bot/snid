@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Add role-restricted ticket processing on Courts Dashboard and Search: officer assignment, due dates and recorded payment tracking linked to tickets.
+- [x] Add role-restricted ticket processing on Courts Dashboard and Search: officer assignment, due dates and recorded payment tracking linked to tickets. Verified dashboard assignment/date and Search partial/full payments, saved paid status/reload/profile linkage; 20 tests and rollback-only role/payment guard checks passed, no browser errors; temporary records removed.
 
 - [x] Add linked ticket register, person/date/status/officer filters on Courts Dashboard, payment-status/officer updates and daily 36-month issued-ticket retention with immutable audit history. Verified signed-in creation/filter/update/reload/profile linkage, rollback-only retention boundary and audit checks, 13 tests passed; temporary tickets removed.
 

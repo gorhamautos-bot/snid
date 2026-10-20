@@ -46,7 +46,7 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
           <Field label="Plate number"><input name="plate_number" className="field-input" /></Field>
           <Field label="Fine amount ($)"><input name="fine_amount" type="number" min="0" step="0.01" className="field-input" /></Field>
           <Field label="Issuing officer"><input name="officer_name" className="field-input" /></Field>
-          <Field label="Status"><select name="status" className="field-input" defaultValue="unpaid">{TICKET_STATUSES.map((s) => <option key={s} value={s}>{incidentLabel(s)}</option>)}</select></Field>
+          <Field label="Status"><select name="status" className="field-input" defaultValue="unpaid">{TICKET_STATUSES.filter((s) => s !== "paid").map((s) => <option key={s} value={s}>{incidentLabel(s)}</option>)}</select></Field>
           <Field label="Notes"><textarea name="notes" rows={3} className="field-input" /></Field>
         </> : <>
           <Field label="Report type"><select name="report_type" required className="field-input" defaultValue="">{[<option key="" value="" disabled>— Choose type —</option>, ...REPORT_TYPES.map((v) => <option key={v}>{v}</option>)]}</select></Field>
