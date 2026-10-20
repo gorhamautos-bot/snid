@@ -357,20 +357,24 @@ function PersonDetailPage() {
               <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:pt-0.5">
                 {label}
               </dt>
-              <dd className="whitespace-pre-wrap text-sm">
+              <dd className={isNira ? "flex flex-wrap items-baseline gap-x-3 text-sm" : "whitespace-pre-wrap text-sm"}>
                 {value ? (
                   isNira ? (
                     <>
-                      <span className={overdue ? "font-semibold text-destructive" : undefined}>{value}</span>
-                      {person.national_id_issued_date && (
-                        <span className="ml-2 text-muted-foreground">· Issued {person.national_id_issued_date}</span>
-                      )}
-                      {person.national_id_expiry_date && (
-                        <span className={`ml-2 ${overdue ? "font-semibold text-destructive" : "text-muted-foreground"}`}>
-                          · Expires {person.national_id_expiry_date}
+                      <span className={`font-semibold text-base ${overdue ? "text-destructive" : "text-foreground"}`}>{value}</span>
+                      {(person.national_id_issued_date || person.national_id_expiry_date) && (
+                        <span className="ml-auto flex flex-wrap items-baseline gap-x-4">
+                          {person.national_id_issued_date && (
+                            <span className="font-semibold text-foreground">Issued {person.national_id_issued_date}</span>
+                          )}
+                          {person.national_id_expiry_date && (
+                            <span className={`font-semibold ${overdue ? "text-destructive" : "text-foreground"}`}>
+                              Expires {person.national_id_expiry_date}
+                            </span>
+                          )}
+                          {overdue && <span className="font-semibold text-destructive">{overdue}</span>}
                         </span>
                       )}
-                      {overdue && <span className="ml-2 font-semibold text-destructive">· {overdue}</span>}
                     </>
                   ) : (
                     <>
