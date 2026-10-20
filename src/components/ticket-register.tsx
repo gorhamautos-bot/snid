@@ -10,6 +10,7 @@ import { listTrafficTickets, processTrafficTicket, recordTicketPayment, ticketPr
 import { incidentLabel, TICKET_STATUSES } from "@/lib/incident-input";
 import { ticketPaymentBalance, ticketPaymentSchema, ticketProcessingSchema } from "@/lib/ticket-processing";
 import { emptyTicketFilters, ticketFiltersSchema, type TicketFilters } from "@/lib/ticket-search";
+import { finesCollectionTotals } from "@/lib/fines-collection";
 
 export const ticketRegisterQuery = (filters = emptyTicketFilters) => queryOptions({ queryKey: ["traffic-tickets", filters], queryFn: () => listTrafficTickets({ data: filters }) });
 export const ticketAccessQuery = () => queryOptions({ queryKey: ["ticket-processing-access"], queryFn: () => ticketProcessingAccess() });
@@ -57,17 +58,20 @@ function TicketEditor({ ticket, officers, onClose }: { ticket: TicketRow; office
   </Modal>;
 }
 
-export function TicketRegister() {
-  const [draft, setDraft] = useState<TicketFilters>(emptyTicketFilters);
-  const [filters, setFilters] = useState<TicketFilters>(emptyTicketFilters);
+export function TicketRegister({ collection = false }: { collection?: boolean }) {
+  const initialFilters = collection ? { ...emptyTicketFilters, status: "unpaid" as const } : emptyTicketFilters;
+  const [draft, setDraft] = useState<TicketFilters>(initialFilters);
+  const [filters, setFilters] = useState<TicketFilters>(initialFilters);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<TicketRow | null>(null);
   const { data } = useSuspenseQuery(ticketRegisterQuery(filters));
   const { data: access } = useSuspenseQuery(ticketAccessQuery());
+  const totals = finesCollectionTotals(data.tickets);
   const set = (key: keyof TicketFilters, value: string) => setDraft((current) => ({ ...current, [key]: value }));
   const apply = (next: TicketFilters) => { const result = ticketFiltersSchema.safeParse(next); if (!result.success) { setError(result.error.issues[0]?.message ?? "Check filters"); return; } setError(""); setDraft(next); setFilters(result.data); };
   return <section aria-label="Traffic ticket register" className="border-t border-border py-8">
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-4"><h2 className="flex items-center gap-2 text-xl font-semibold"><Ticket className="size-5 text-primary" />Ticket processing</h2><span className="text-xs text-muted-foreground">Retention: 36 months from issuance</span></div>
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-4"><h2 className="flex items-center gap-2 text-xl font-semibold"><Ticket className="size-5 text-primary" />{collection ? "Fine ledger" : "Ticket processing"}</h2><span className="text-xs text-muted-foreground">Active tickets</span></div>
+    {collection && <><dl className="mb-6 grid grid-cols-2 gap-4 border-y border-border py-5"><div><dt className="text-sm text-muted-foreground">Outstanding · filtered tickets</dt><dd className="mt-1 text-2xl font-semibold text-destructive">${totals.outstanding.toFixed(2)}</dd></div><div><dt className="text-sm text-muted-foreground">Collected · filtered tickets</dt><dd className="mt-1 text-2xl font-semibold text-primary">${totals.collected.toFixed(2)}</dd></div></dl>{totals.missing > 0 && <p role="status" className="mb-4 text-sm text-destructive">{totals.missing} unpaid tickets have no fine amount set.</p>}</>}
     <div className="mb-5 flex flex-wrap gap-2" aria-label="Ticket totals">
       {([['all', 'All issued'], ['unpaid', 'Unpaid'], ['paid', 'Paid']] as const).map(([status, label]) => <Button key={status} variant={filters.status === status ? "default" : "outline"} size="sm" onClick={() => apply({ ...draft, status })}>{label} · {data.summary[status]}</Button>)}
     </div>
@@ -83,7 +87,7 @@ export function TicketRegister() {
     <p role="status" className="mt-5 text-sm text-muted-foreground">{data.tickets.length} ticket{data.tickets.length === 1 ? "" : "s"} found</p>
     <ul className="mt-2 divide-y divide-border">{data.tickets.map((ticket) => <li key={ticket.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
       <div className="min-w-0 flex-1 break-words"><p className="font-medium">{ticket.ticket_number} · {ticket.violation}</p><Link className="text-sm text-primary underline underline-offset-4" to="/people/$id" params={{ id: ticket.person_id }}>{ticket.people.full_name}</Link><p className="mt-1 text-sm text-muted-foreground">Violation: {ticket.violation_date} · Issued: {ticket.created_at.slice(0, 10)}{ticket.plate_number ? ` · Plate ${ticket.plate_number}` : ""}</p><p className="text-sm text-muted-foreground">Officer: {ticket.officer_name || "Unassigned"}{ticket.fine_amount !== null ? ` · Fine $${Number(ticket.fine_amount).toFixed(2)}` : ""}</p><p className="text-sm text-muted-foreground">Due: {ticket.due_date ?? "Not set"} · Recorded payments: ${ticketPaymentBalance(ticket.fine_amount, ticket.ticket_payments).paid.toFixed(2)} · Balance: {ticketPaymentBalance(ticket.fine_amount, ticket.ticket_payments).balance === null ? "Not set" : `$${ticketPaymentBalance(ticket.fine_amount, ticket.ticket_payments).balance?.toFixed(2)}`}</p></div>
-      <div className="flex items-center gap-2"><span className="rounded-md bg-secondary px-2 py-1 text-xs font-medium">{incidentLabel(ticket.status)}</span>{access.allowed && <Button variant="outline" size="sm" onClick={() => setEditing(ticket)}><Pencil className="size-3.5" />Process ticket</Button>}</div>
+      <div className="flex items-center gap-2"><span className="rounded-md bg-secondary px-2 py-1 text-xs font-medium">{incidentLabel(ticket.status)}</span>{access.allowed && <Button variant="outline" size="sm" onClick={() => setEditing(ticket)}><Pencil className="size-3.5" />{collection ? "Payment details" : "Process ticket"}</Button>}</div>
     </li>)}</ul>
     {!data.tickets.length && <p className="py-6 text-sm text-muted-foreground">No tickets match these filters.</p>}
     {editing && access.allowed && <TicketEditor ticket={editing} officers={access.officers} onClose={() => setEditing(null)} />}
