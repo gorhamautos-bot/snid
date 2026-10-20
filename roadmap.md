@@ -108,4 +108,4 @@
 - [x] Identification type dropdown (NIRA / Driver License) with automatic expiry (NIRA 10 years, license 3 years), red expired-days warnings and per-type uploads; verified live and test data cleaned up.
 
 ## Case form for dashboard results
-- [ ] Build a case form on Courts Dashboard that saves a full case record (person, offense, court/state/city, status, dates) to criminal_records so dashboard results are not empty.
+- [x] Build a case form on Courts Dashboard that saves a full case record (person, offense, court/state/city, status, dates) to criminal_records so dashboard results are not empty.
