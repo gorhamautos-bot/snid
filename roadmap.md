@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add role-restricted ticket processing on Courts Dashboard and Search: officer assignment, due dates and recorded payment tracking linked to tickets.
+
 - [x] Add linked ticket register, person/date/status/officer filters on Courts Dashboard, payment-status/officer updates and daily 36-month issued-ticket retention with immutable audit history. Verified signed-in creation/filter/update/reload/profile linkage, rollback-only retention boundary and audit checks, 13 tests passed; temporary tickets removed.
 
 - [x] Add active/deceased/unknown status for all people with saved form entry, registry/profile displays and dashboard filtering for people and linked cases. Unconfirmed records default to unknown. Signed-in status save/reload, case filtering, scanned search and restored original status verified; 79 tests passed, no browser errors, build OK.

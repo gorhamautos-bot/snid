@@ -915,7 +915,7 @@ export type Database = {
       revoke_staff_access: { Args: { _target: string }; Returns: undefined }
     }
     Enums: {
-      app_role: "admin" | "user" | "manager"
+      app_role: "admin" | "user" | "manager" | "supervisor"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1043,7 +1043,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user", "manager"],
+      app_role: ["admin", "user", "manager", "supervisor"],
     },
   },
 } as const
