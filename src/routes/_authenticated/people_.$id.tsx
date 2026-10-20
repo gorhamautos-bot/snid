@@ -533,15 +533,11 @@ function PersonDetailPage() {
       {records.length > 0 && (
         <RecordSearchControls
           courts={courtNames}
-          court={recordSearchCourt}
-          onCourtChange={(c) => {
-            setRecordSearchCourt(c);
-            setRecordSearchQ("");
-            setRecordSubmitted({ court: c, q: "" });
-          }}
+          court=""
           query={recordSearchQ}
           onQueryChange={setRecordSearchQ}
-          onSubmit={() => setRecordSubmitted({ court: recordSearchCourt, q: recordSearchQ })}
+          onSubmit={() => setRecordSubmitted({ court: "", q: recordSearchQ })}
+          showCourtSelector={false}
         />
       )}
       {recordSearched && (
