@@ -126,7 +126,6 @@ function PersonDetailPage() {
   const fetchCourts = useServerFn(listCourts);
   const { data: courts } = useSuspenseQuery({ queryKey: ["courts"], queryFn: () => fetchCourts() });
   const courtNames = [...new Set([...courts.map((c) => c.name), ...records.map((r) => r.jurisdiction ?? ""), ...vehicles.map((v) => v.jurisdiction ?? ""), ...deletedVehicles.map((v) => v.jurisdiction ?? "")].filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  const [recordSearchCourt, setRecordSearchCourt] = useState("");
   const [recordSearchQ, setRecordSearchQ] = useState("");
   const [recordSubmitted, setRecordSubmitted] = useState({ court: "", q: "" });
   const recordSearched = Boolean(recordSubmitted.court || recordSubmitted.q.trim());
@@ -533,15 +532,11 @@ function PersonDetailPage() {
       {records.length > 0 && (
         <RecordSearchControls
           courts={courtNames}
-          court={recordSearchCourt}
-          onCourtChange={(c) => {
-            setRecordSearchCourt(c);
-            setRecordSearchQ("");
-            setRecordSubmitted({ court: c, q: "" });
-          }}
+          court=""
           query={recordSearchQ}
           onQueryChange={setRecordSearchQ}
-          onSubmit={() => setRecordSubmitted({ court: recordSearchCourt, q: recordSearchQ })}
+          onSubmit={() => setRecordSubmitted({ court: "", q: recordSearchQ })}
+          showCourtSelector={false}
         />
       )}
       {recordSearched && (
