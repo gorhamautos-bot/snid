@@ -239,6 +239,13 @@
       "when": 1792484954528,
       "tag": "0033_ticket_processing",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1792485091474,
+      "tag": "0034_ticket_payment_creation_guard",
+      "breakpoints": true
     }
   ]
 }
