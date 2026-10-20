@@ -25,6 +25,7 @@ import { matchesScannedIdentifier, type ScanIdentificationType } from "@/lib/ide
 import { IdentificationScanDialog } from "@/components/identification-scan-dialog";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 
+import { filterByPersonStatus, PERSON_STATUSES, personStatusLabel, type PersonStatusFilter } from "@/lib/person-status";
 import { listPeopleOptions } from "@/lib/people.functions";
 
 const dashQuery = () => queryOptions({ queryKey: ["court-dashboard"], queryFn: () => getCourtDashboard() });
@@ -51,6 +52,7 @@ function CourtDashboardPage() {
   const [q, setQ] = useState("");
   const [submittedQ, setSubmittedQ] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<PersonStatusFilter>("all");
   const [scanOpen, setScanOpen] = useState(false);
   const [scanSearch, setScanSearch] = useState<{ type: ScanIdentificationType; number: string } | null>(null);
   const [state, setState] = useState("");
@@ -69,8 +71,8 @@ function CourtDashboardPage() {
   const selectedCourt = savedCourts.find((c) => c.name.toLowerCase() === city.toLowerCase());
   const locationGroups = filterCourtsByLocation(data, state, city);
   const activeScan = scanSearch?.number === submittedQ ? scanSearch : null;
-  const results = activeScan ? listCourtCases(locationGroups).filter((record) => matchesScannedIdentifier(record, activeScan.type, activeScan.number)) : submittedQ.trim() ? searchCourtCases(locationGroups, "", submittedQ) : state || city ? listCourtCases(locationGroups) : [];
-  const matchedPeople = activeScan ? people.filter((person) => matchesScannedIdentifier(person, activeScan.type, activeScan.number)) : searchPersonOptions(people, submittedQ);
+  const results = filterByPersonStatus(activeScan ? listCourtCases(locationGroups).filter((record) => matchesScannedIdentifier(record, activeScan.type, activeScan.number)) : submittedQ.trim() ? searchCourtCases(locationGroups, "", submittedQ) : state || city ? listCourtCases(locationGroups) : [], statusFilter);
+  const matchedPeople = filterByPersonStatus(activeScan ? people.filter((person) => matchesScannedIdentifier(person, activeScan.type, activeScan.number)) : searchPersonOptions(people, submittedQ), statusFilter);
   const personResults = matchedPeople.filter((person) => !results.some((record) => record.person_id === person.id) && (!state && !city || locationGroups.some((group) => [...group.pending, ...group.open, ...group.closed].some((record) => record.person_id === person.id))));
   const courtResults = savedCourts.filter((item) => !activeScan && submittedQ.trim() && filterCourtsByLocation([{ court: item.name }], state, city).length > 0 && [item.name, item.case_prefix, item.id].some((value) => value.toLowerCase().includes(submittedQ.trim().toLowerCase())));
   const resultCount = results.length + personResults.length + courtResults.length;
@@ -159,6 +161,13 @@ function CourtDashboardPage() {
                 </Command>
               </PopoverContent>
             </Popover>
+            <div className="flex items-center gap-2">
+              <label htmlFor="dashboard-person-status" className="text-xs text-muted-foreground">Person status</label>
+              <select id="dashboard-person-status" className="field-input h-8 w-32 py-0 text-xs" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as PersonStatusFilter)}>
+                <option value="all">All</option>
+                {PERSON_STATUSES.map((status) => <option key={status} value={status}>{personStatusLabel(status)}</option>)}
+              </select>
+            </div>
             <span className="h-4 border-l border-border" aria-hidden="true" />
             <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setAddKind("case")}><FileText className="size-4" />Add criminal record</Button>
             <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setAddPersonOpen(true)}><UserRound className="size-4" />Add person</Button>
@@ -176,7 +185,7 @@ function CourtDashboardPage() {
               : `No results found for “${submittedQ.trim() || locationLabel}”.`}
           </p>
           {peopleError && <p role="alert" className="mt-3 text-sm text-destructive">Could not search people. Try again.</p>}
-          <ul className="mt-3 divide-y divide-border">{courtResults.map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span>{item.name} · {item.case_prefix}</span><Button variant="outline" onClick={() => { setState(BANADIR_STATE); setCity(item.name); setCourtForm("edit"); }}>Edit court</Button></li>)}{personResults.map((person) => <li key={person.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span className="min-w-0 break-words font-medium">{person.full_name}</span><PersonEditButton personId={person.id} /></li>)}</ul>
+          <ul className="mt-3 divide-y divide-border">{courtResults.map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span>{item.name} · {item.case_prefix}</span><Button variant="outline" onClick={() => { setState(BANADIR_STATE); setCity(item.name); setCourtForm("edit"); }}>Edit court</Button></li>)}{personResults.map((person) => <li key={person.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span className="min-w-0 break-words font-medium">{person.full_name}<small className="ml-2 font-normal text-muted-foreground">{personStatusLabel(person.person_status)}</small></span><PersonEditButton personId={person.id} /></li>)}</ul>
           <ul className="mt-3 divide-y divide-border">
             {results.map((record) => (
               <li key={record.id} className="overflow-hidden">
@@ -188,6 +197,7 @@ function CourtDashboardPage() {
                   <div className="min-w-0">
                     <span className="font-medium text-primary break-words">{record.case_number || record.offense}</span>
                     <p className="text-sm text-muted-foreground break-words">{record.person_name} · {record.court}</p>
+                    <p className="text-xs text-muted-foreground">Person status: {personStatusLabel(record.person_status)}</p>
                   </div>
                   <span className={`badge-status-${record.status} rounded-md px-2 py-1 text-xs font-medium`}>{record.status.toUpperCase()}</span>
                 </Link>

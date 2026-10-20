@@ -12,6 +12,7 @@ import { PersonPhoto } from "@/components/person-photo";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 import { formatProfilePhone } from "@/lib/phone-entry";
+import { personStatusLabel } from "@/lib/person-status";
 import { canDeleteProfiles, personRefreshKeys } from "@/lib/editing-location";
 
 type PeopleSearch = { q?: string | undefined; page?: number | undefined };
@@ -174,6 +175,7 @@ function PeoplePage() {
                 <th className="px-4 py-3">First Name</th>
                 <th className="px-4 py-3">Middle Name</th>
                 <th className="px-4 py-3">Last Name</th>
+                <th className="px-4 py-3">Person status</th>
                 <th className="hidden px-4 py-3 md:table-cell">Date of birth</th>
                 <th className="hidden px-4 py-3 sm:table-cell">Phone</th>
                 <th className="hidden px-4 py-3 lg:table-cell">ID Number (NIRA)</th>
@@ -205,6 +207,7 @@ function PeoplePage() {
                   <td className="px-4 py-3 font-medium">
                     {row.last_name ?? "—"}
                   </td>
+                  <td className="px-4 py-3 text-muted-foreground">{personStatusLabel(row.person_status)}</td>
                   <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">
                     {formatDate(row.date_of_birth)}
                   </td>

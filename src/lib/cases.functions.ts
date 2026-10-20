@@ -332,7 +332,7 @@ export const listExpiringCourtDocs = createServerFn({ method: "GET" })
     }));
   });
 
-export type CourtDashCase = { person_id: string; id: string; offense: string; case_number: string | null; offense_date: string | null; person_name: string; national_id: string | null; driver_license_number: string | null; plate_numbers: (string | null)[] };
+export type CourtDashCase = { person_id: string; person_status: string; id: string; offense: string; case_number: string | null; offense_date: string | null; person_name: string; national_id: string | null; driver_license_number: string | null; plate_numbers: (string | null)[] };
 export type CourtDashDoc = { id: string; file_name: string; document_type: string | null; expiry_date: string | null; expired: boolean; case_id: string };
 export type CourtDash = { court: string; court_number: string | null; court_id: string | null; pending: CourtDashCase[]; open: CourtDashCase[]; closed: CourtDashCase[]; docs: CourtDashDoc[] };
 
@@ -340,7 +340,7 @@ export const getCourtDashboard = createServerFn({ method: "GET" }).handler(async
   const sb = getSupabase();
   const { data: recs, error } = await sb
     .from("criminal_records")
-    .select("id, person_id, offense, case_number, offense_date, status, jurisdiction, people(full_name, national_id, driver_license_number)")
+    .select("id, person_id, offense, case_number, offense_date, status, jurisdiction, people(full_name, person_status, national_id, driver_license_number)")
     .order("offense_date", { ascending: false, nullsFirst: false });
   if (error) throw error;
   const [{ data: courts, error: ce }, { data: vehicles, error: ve }] = await Promise.all([
@@ -367,6 +367,7 @@ export const getCourtDashboard = createServerFn({ method: "GET" }).handler(async
     const c: CourtDashCase = {
       person_id: r.person_id, id: r.id, offense: r.offense, case_number: r.case_number, offense_date: r.offense_date,
       person_name: r.people?.full_name ?? "Unknown",
+      person_status: r.people?.person_status ?? "unknown",
       national_id: r.people?.national_id ?? null,
       driver_license_number: r.people?.driver_license_number ?? null,
       plate_numbers: (vehicles ?? []).filter((v) => v.person_id === r.person_id && Boolean(r.case_number) && v.case_number === r.case_number).map((v) => v.plate_number),

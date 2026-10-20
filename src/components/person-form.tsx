@@ -32,6 +32,7 @@ import { Modal, Button } from "@/components/ui-bits";
 import { caseStatusSelectClass } from "@/lib/utils";
 import { useRecordPermissions } from "@/hooks/use-record-permissions";
 import { wantedClass } from "@/lib/wanted";
+import { PERSON_STATUSES, personStatus, personStatusLabel, personStatusSchema, type PersonStatus } from "@/lib/person-status";
 import { IdentificationExpiry } from "@/components/identification-expiry";
 import { identificationFieldsSchema, identificationExpiryLabel, identificationExpiryFromIssued, type IdentificationType } from "@/lib/identification";
 import { plateExpiryFromRenewal } from "@/lib/vehicle-input";
@@ -222,6 +223,7 @@ export function PersonForm({
   const updateVehicleFn = useServerFn(updateVehicle);
   const deleteVehicleFn = useServerFn(deleteVehicle);
   const [values, setValues] = useState(emptyValues);
+  const [status, setStatus] = useState<PersonStatus>("unknown");
   const [phoneEntry, setPhoneEntry] = useState<PhoneEntryValue>({ countryCode: "", number: "" });
   const [phoneEdited, setPhoneEdited] = useState(false);
   const [photo, setPhoto] = useState<File | null>(null);
@@ -320,6 +322,7 @@ export function PersonForm({
       next.first_name = src["full_name"] as string;
     }
     setValues(next);
+    setStatus(personStatus(person?.person_status));
     setPhoneEntry(splitPhoneEntry(next.phone));
     setPhoneEdited(false);
     setPhoto(null);
@@ -352,6 +355,7 @@ export function PersonForm({
       loadPerson({ data: { id: person.id } })
         .then((res) => {
           if (cancelled) return;
+          setStatus(personStatus(res.person.person_status));
           setWantedLevel(res.person.wanted_level as 1 | 2 | 3 | 4 | 5 | null);
           setIdType(res.person.national_id ? "nira" : res.person.driver_license_number ? "license" : "");
           setPhoneEntry(splitPhoneEntry(res.person.phone ?? ""));
@@ -511,7 +515,7 @@ export function PersonForm({
         return;
       }
       identificationFieldsSchema.parse(values);
-      const savedValues = { ...values, phone: phoneEdited ? serializePhoneEntry(phoneEntry) : values.phone };
+      const savedValues = { ...values, person_status: personStatusSchema.parse(status), phone: phoneEdited ? serializePhoneEntry(phoneEntry) : values.phone };
       validateIdentificationUploads(savedIdentificationFiles, [
         ...idFiles.map((file) => ({ document_type: "National ID card", mime_type: file.type })),
         ...licenseFiles.map((file) => ({ document_type: "Driver's license", mime_type: file.type })),
@@ -601,6 +605,12 @@ export function PersonForm({
               {section.title}
             </legend>
             <div className="grid gap-4 sm:grid-cols-2">
+              {section.title === "Personal details" && <div>
+                <label className="field-label" htmlFor="pf-person-status">Person status</label>
+                <select id="pf-person-status" className="field-input" value={status} onChange={(e) => setStatus(personStatusSchema.parse(e.target.value))}>
+                  {PERSON_STATUSES.map((value) => <option key={value} value={value}>{personStatusLabel(value)}</option>)}
+                </select>
+              </div>}
               {section.fields.map((f) => (
                 <div key={f.key} className={f.wide || f.key === "phone" ? "sm:col-span-2" : undefined}>
                   {f.key !== "phone" && <label className="field-label" htmlFor={`pf-${f.key}`}>

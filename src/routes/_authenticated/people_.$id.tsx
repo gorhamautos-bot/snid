@@ -40,6 +40,7 @@ import { collectDeletedVehicles } from "@/lib/vehicle-timeline";
 import { ExpiryStatusNotice } from "@/components/expiry-status";
 import { ActiveSummary } from "@/components/active-summary";
 import { generateProfileSummary } from "@/lib/ai.functions";
+import { personStatusLabel } from "@/lib/person-status";
 import { formatProfilePhone } from "@/lib/phone-entry";
 
 export const Route = createFileRoute("/_authenticated/people_/$id")({
@@ -259,6 +260,7 @@ function PersonDetailPage() {
     ["First name", person.first_name],
     ["Middle name", person.middle_name],
     ["Last name", person.last_name],
+    ["Person status", personStatusLabel(person.person_status)],
     ["Gender", person.gender],
     ["Marriage status", person.marital_status],
     ["Military status", person.military_status],

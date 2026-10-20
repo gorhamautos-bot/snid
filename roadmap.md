@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add active/deceased/unknown status for all people with saved form entry, registry/profile displays and dashboard filtering for people and linked cases. Unconfirmed records default to unknown. Signed-in status save/reload, case filtering, scanned search and restored original status verified; 79 tests passed, no browser errors, build OK.
+
 - [x] Add dedicated person identification form with NIRA/license numbers, issued dates, derived expiry, scan-to-fill and staff-only saving. Signed-in scan/save/reload/search returned the saved person; license save retained NIRA; original test values restored, mobile verified, 85 tests passed and build OK.
 
 - [x] Add camera/photo scanning for NIRA and driver licenses to dashboard search with number review and no scan storage. Signed-in photo OCR returned a saved case; wrong identification type returned no results; camera preview/cancellation and mobile fit verified, no runtime errors, 68 tests passed and build OK.
