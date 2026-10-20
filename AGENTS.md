@@ -19,7 +19,7 @@
 - Filter identification history and profile document lists through the shared browser-safe identification-search helper with explicit profile/type boundaries and tests; this prevents blank searches and ambiguous filenames from exposing or mixing archived identification images.
 - Use shared signed-file viewing and role-checked direct removal; approval queues remain removed.
 - Derive vehicle expiry with a shared browser-safe calendar-year helper for read-only form previews and a database trigger for every saved write; this keeps direct writes consistent with forms and existing audit triggers.
-- Reuse record/vehicle dialogs and load full saved records before editing to preserve omitted fields.
+- Record/vehicle dialogs load full saved rows; tested full-detail matching keeps person selection exact.
 - Update family relationships in place using the viewing person's relationship direction and retain saved marriage/divorce dates, so editing never requires deletion.
 - Build case-page vehicle timelines from saved vehicles, immutable audit snapshots (including deleted vehicles), and matching case statuses in a tested browser-safe helper; never infer a case link without a matching saved case number or present current status as historical status.
 - Assign case numbers atomically in a database trigger using a noncycling global sequence; keep inputs read-only and retain original numbers separately so concurrent writes, edits and deletions cannot cause identifier reuse.
