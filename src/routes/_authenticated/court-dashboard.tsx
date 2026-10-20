@@ -1,15 +1,17 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { Check, ChevronsUpDown, Search } from "lucide-react";
 import { queryOptions, useSuspenseQuery, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listCourts } from "@/lib/courts.functions";
 import { CourtEditForm } from "@/components/court-edit-form";
 import { PersonForm } from "@/components/person-form";
 import { PersonEditButton } from "@/components/person-edit-button";
-import { CourtPersonSearch } from "@/components/court-person-search";
+import { PersonLookupForm } from "@/components/person-lookup";
+import { RecordEditForm, VehicleEditForm } from "@/components/record-edit-form";
+import { Modal } from "@/components/ui-bits";
 import { CourtCaseActions } from "@/components/court-case-actions";
-import { AddRecordActions, SavedRecordEditButton } from "@/components/record-actions";
+import { SavedRecordEditButton } from "@/components/record-actions";
 import { getCourtDashboard } from "@/lib/cases.functions";
 import { AppHeader } from "@/components/app-header";
 import { Input } from "@/components/ui/input";
@@ -17,7 +19,8 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
-import { searchCourtPeople, searchCourtCases } from "@/lib/court-search";
+import { searchCourtCases } from "@/lib/court-search";
+import { searchPersonOptions } from "@/lib/person-option-search";
 
 import { listPeopleOptions } from "@/lib/people.functions";
 
@@ -49,6 +52,10 @@ function CourtDashboardPage() {
   const [selectorOpen, setSelectorOpen] = useState(false);
   const [courtForm, setCourtForm] = useState<"add" | "edit" | null>(null);
   const [addPersonOpen, setAddPersonOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [addKind, setAddKind] = useState<"case" | "vehicle" | null>(null);
+  const [addRecordPerson, setAddRecordPerson] = useState("");
+  const closeRecord = () => { setAddKind(null); setAddRecordPerson(""); };
   const loadCourts = useServerFn(listCourts);
   const { data: savedCourts = [] } = useQuery({ queryKey: ["courts"], queryFn: () => loadCourts() });
   const loadPeople = useServerFn(listPeopleOptions);
@@ -56,15 +63,23 @@ function CourtDashboardPage() {
   const selectedCourt = savedCourts.find((c) => c.name === court);
   const courts = [...new Set([...data.map((group) => group.court), ...savedCourts.map((c) => c.name)])].sort((a, b) => a.localeCompare(b));
   const results = searchCourtCases(data, court, submittedQ);
-  const personResults = searchCourtPeople(people, submittedQ).filter((person) => !results.some((record) => record.person_id === person.id) && (!court || data.some((group) => group.court === court && [...group.pending, ...group.open, ...group.closed].some((record) => record.person_id === person.id))));
-  const courtResults = savedCourts.filter((item) => submittedQ.trim() && (!court || item.name === court) && [item.case_prefix, item.id].some((value) => value.toLowerCase().includes(submittedQ.trim().toLowerCase())));
+  const personResults = searchPersonOptions(people, submittedQ).filter((person) => !results.some((record) => record.person_id === person.id) && (!court || data.some((group) => group.court === court && [...group.pending, ...group.open, ...group.closed].some((record) => record.person_id === person.id))));
+  const courtResults = savedCourts.filter((item) => submittedQ.trim() && (!court || item.name === court) && [item.name, item.case_prefix, item.id].some((value) => value.toLowerCase().includes(submittedQ.trim().toLowerCase())));
   const resultCount = results.length + personResults.length + courtResults.length;
   return (
     <div className="min-h-screen bg-background">
       <AppHeader />
       <main className="page-shell py-8">
         <h1 className="text-2xl font-bold tracking-tight">Courts dashboard</h1>
-        <div className="mt-4 flex flex-wrap gap-2"><Button onClick={() => setAddPersonOpen(true)}>+ Add person</Button><Button variant="outline" onClick={() => setCourtForm("add")}>+ Add court</Button>{selectedCourt && <Button variant="outline" onClick={() => setCourtForm("edit")}>Edit court</Button>}<AddRecordActions /><CourtPersonSearch label="Find / edit person" /></div>
+        <Button className="mt-4" onClick={() => setSearchOpen(true)}><Search className="size-4" />Search everything</Button>
+        <Modal open={searchOpen} title="Search everything" onClose={() => setSearchOpen(false)}>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => { setSearchOpen(false); setAddPersonOpen(true); }}>+ Add person</Button>
+          <Button variant="outline" onClick={() => { setSearchOpen(false); setCourtForm("add"); }}>+ Add court</Button>
+          <Button variant="outline" onClick={() => { setSearchOpen(false); setAddKind("case"); }}>+ Add criminal record</Button>
+          <Button variant="outline" onClick={() => { setSearchOpen(false); setAddKind("vehicle"); }}>+ Add vehicle</Button>
+          {selectedCourt && <Button variant="outline" onClick={() => { setSearchOpen(false); setCourtForm("edit"); }}>Edit court</Button>}
+        </div>
         <div className="mt-6 grid max-w-3xl gap-4 sm:grid-cols-2">
           <div className="min-w-0 space-y-2">
             <Label htmlFor="court-selector">Court Names</Label>
@@ -98,7 +113,7 @@ function CourtDashboardPage() {
             </Popover>
           </div>
           <div className="min-w-0 space-y-2">
-            <Label htmlFor="court-case-search">Search record numbers</Label>
+            <Label htmlFor="court-case-search">Search everything</Label>
             <form
               className="flex gap-2"
               onSubmit={(e) => {
@@ -112,7 +127,8 @@ function CourtDashboardPage() {
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Case, registration, plate, ID, license or court number…"
+                placeholder="Name, birth date, case, plate, ID, license or court…"
+                autoFocus
               />
               <Button type="submit" disabled={!court && !q.trim()}>
                 Search
@@ -149,9 +165,15 @@ function CourtDashboardPage() {
           </ul>
           </div>
         )}
+        </Modal>
       </main>
       <CourtEditForm open={courtForm !== null} court={courtForm === "edit" ? selectedCourt : undefined} onClose={() => setCourtForm(null)} />
       {addPersonOpen && <PersonForm open person={null} onClose={() => setAddPersonOpen(false)} />}
+      <Modal open={addKind !== null && !addRecordPerson} title="Select person" onClose={closeRecord}>
+        <PersonLookupForm onSelect={setAddRecordPerson} />
+      </Modal>
+      {addKind === "case" && addRecordPerson && <RecordEditForm open personId={addRecordPerson} onClose={closeRecord} />}
+      {addKind === "vehicle" && addRecordPerson && <VehicleEditForm open personId={addRecordPerson} onClose={closeRecord} />}
     </div>
   );
 }

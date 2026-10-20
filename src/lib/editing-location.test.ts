@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { canEditOfficialDetails, canBrowsePeopleWithoutLookup } from "./editing-location";
+import { canEditOfficialDetails, canBrowsePeopleWithoutLookup, canDeleteProfiles } from "./editing-location";
+
+describe("completed profile deletion location", () => {
+  it("blocks Courts Dashboard profile deletion", () => expect(canDeleteProfiles("/court-dashboard", true)).toBe(false));
+  it("allows authorized Registry profile deletion", () => expect(canDeleteProfiles("/people", true)).toBe(true));
+  it("blocks Registry deletion without permission", () => expect(canDeleteProfiles("/people", false)).toBe(false));
+  it.each(["/people/person-id", "/cases", "/explore"])("blocks profile deletion on %s", (path) => {
+    expect(canDeleteProfiles(path, true)).toBe(false);
+  });
+});
 
 describe("official editing location", () => {
   it("allows direct person selection on Courts Dashboard", () => {

@@ -10,7 +10,7 @@
 <!-- LOVABLE:END -->
 
 - Use tested browser-safe, person-scoped search helpers: statuses match saved status exactly; vehicle searches include saved/deleted vehicles by plate/registration, color, make, model and year.
-- Enforce saved-record deletion through database restrictions and server-side role checks; shared permission controls hide unavailable actions so direct calls cannot bypass the UI.
+- Preserve database/server deletion role guards and hide unavailable actions. Whole-profile controls use the Registry-only location helper; linked-record scope stays unchanged.
 - Audit every write through immutable database history triggers with actor and before/after values.
 - Reuse inline person dialogs; gate official editors to Courts Dashboard. Ordinary updates exclude official fields; separate staff-validated functions save them.
 - Validate vehicle plate dates in a browser-safe shared schema and persist nullable date columns; retain deprecated insurance data rather than converting free text into dates.
@@ -19,7 +19,7 @@
 - Filter identification history and profile document lists through the shared browser-safe identification-search helper with explicit profile/type boundaries and tests, so blank searches and ambiguous filenames never expose archived identification images.
 - Use shared signed-file viewing and role-checked direct removal; approval queues remain removed.
 - Derive vehicle expiry with a shared browser-safe calendar-year helper for read-only form previews and a database trigger for every saved write; this keeps direct writes consistent with forms and existing audit triggers.
-- Saved editors load full rows. PersonLookupForm allows staff browsing on Courts Dashboard; elsewhere require full name, DOB and one identifier. Dashboard additions open directly; shared PersonForm manages all person-linked records. Search court prefixes/IDs and registration as saved plates.
+- Saved editors load full rows. Dashboard uses one search dialog and shared person/record editors; person lookup browses there, requires full name, DOB and an identifier elsewhere. Search court prefixes/IDs and registration as saved plates.
 - Update family relationships in place using the viewing person's relationship direction and retain saved marriage/divorce dates, so editing never requires deletion.
 - Build case-page vehicle timelines from saved vehicles, immutable audit snapshots (including deleted vehicles), and matching case statuses in a tested browser-safe helper; never infer a case link without a matching saved case number or present current status as historical status.
 - Assign case numbers atomically in a database trigger using a noncycling global sequence; keep inputs read-only and retain original numbers separately so concurrent writes, edits and deletions cannot cause identifier reuse.

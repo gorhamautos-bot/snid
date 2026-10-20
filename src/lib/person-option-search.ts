@@ -18,7 +18,7 @@ export function searchPersonOptions<T extends SearchPersonOption>(people: T[], q
     const plates = (person.vehicles ?? []).map((v) => v.plate_number);
     const birth = person.date_of_birth;
     const birthDisplay = birth ? `${birth.slice(5, 7)}/${birth.slice(8, 10)}/${birth.slice(0, 4)}` : null;
-    const values = field === "all" ? [person.full_name, person.first_name, person.middle_name, person.last_name, birth, birthDisplay, person.national_id, person.driver_license_number, ...plates]
+    const values = field === "all" ? [person.full_name, person.first_name, person.middle_name, person.last_name, birth, birthDisplay, person.national_id, person.driver_license_number, ...plates, ...(person.criminal_records ?? []).map((r) => r.case_number)]
       : field === "plate_number" || field === "registration_number" ? plates
       : field === "date_of_birth" ? [birth, birthDisplay] : [person[field]];
     return values.some((value) => value?.toLowerCase().includes(term));

@@ -3,6 +3,9 @@ import { searchPersonOptions, findPersonByFullDetails, findPersonByIdentityDetai
 const person = { id: "one", full_name: "Ahmed Ali Waafle", first_name: "Ahmed", middle_name: "Ali", last_name: "Waafle", date_of_birth: "2000-12-31", national_id: "NIRA-123", driver_license_number: "DL-456", vehicles: [{ plate_number: "ABC-789" }], criminal_records: [{ case_number: "2026-03-2213" }] };
 const other = { ...person, id: "two", first_name: "Farax", full_name: "Farax Bunow Mohamed", middle_name: "Bunow", last_name: "Mohamed", national_id: "NIRA-999", driver_license_number: "DL-999", date_of_birth: "1993-01-01", vehicles: [{ plate_number: "XYZ-000" }], criminal_records: [{ case_number: "2026-04-0001" }] };
 describe("person selection search", () => {
+  it.each(["Ahmed", "2000-12-31", "NIRA-123", "DL-456", "ABC-789", "2026-03-2213"])("unified search finds the saved person by %s", (term) => {
+    expect(searchPersonOptions([person, other], term).map((p) => p.id)).toEqual(["one"]);
+  });
   it.each<[PersonSearchField, string]>([["first_name", "ahmed"], ["middle_name", "ali"], ["last_name", "waafle"], ["date_of_birth", "2000-12-31"], ["national_id", "NIRA-123"], ["driver_license_number", "DL-456"], ["plate_number", "ABC-789"], ["registration_number", "ABC-789"]])("finds the correct person by %s", (field, term) => {
     expect(searchPersonOptions([person, other], term, field).map((p) => p.id)).toEqual(["one"]);
   });
