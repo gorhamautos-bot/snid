@@ -6,35 +6,54 @@ import { Search, Pencil, Ticket } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui-bits";
-import { listTrafficTickets, updateTrafficTicket } from "@/lib/incidents.functions";
+import { listTrafficTickets, processTrafficTicket, recordTicketPayment, ticketProcessingAccess } from "@/lib/incidents.functions";
 import { incidentLabel, TICKET_STATUSES } from "@/lib/incident-input";
-import { emptyTicketFilters, ticketFiltersSchema, ticketUpdateSchema, type TicketFilters } from "@/lib/ticket-search";
+import { ticketPaymentBalance, ticketPaymentSchema, ticketProcessingSchema } from "@/lib/ticket-processing";
+import { emptyTicketFilters, ticketFiltersSchema, type TicketFilters } from "@/lib/ticket-search";
 
 export const ticketRegisterQuery = (filters = emptyTicketFilters) => queryOptions({ queryKey: ["traffic-tickets", filters], queryFn: () => listTrafficTickets({ data: filters }) });
+export const ticketAccessQuery = () => queryOptions({ queryKey: ["ticket-processing-access"], queryFn: () => ticketProcessingAccess() });
 type TicketRow = Awaited<ReturnType<typeof listTrafficTickets>>["tickets"][number];
 
-function TicketEditor({ ticket, onClose }: { ticket: TicketRow; onClose: () => void }) {
-  const save = useServerFn(updateTrafficTicket);
+function TicketEditor({ ticket, officers, onClose }: { ticket: TicketRow; officers: { id: string; name: string }[]; onClose: () => void }) {
+  const save = useServerFn(processTrafficTicket);
+  const pay = useServerFn(recordTicketPayment);
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
-  return <Modal open title={`Update ${ticket.ticket_number}`} onClose={onClose}>
-    <form className="space-y-4" onSubmit={async (e) => {
-      e.preventDefault();
-      const values = Object.fromEntries(new FormData(e.currentTarget));
-      setBusy(true);
+  const balance = ticketPaymentBalance(ticket.fine_amount, ticket.ticket_payments);
+  const refresh = async () => { await Promise.all(["traffic-tickets", "incidents", "record-changes"].map((key) => qc.invalidateQueries({ queryKey: [key] }))); onClose(); };
+  return <Modal open title={`Process ${ticket.ticket_number}`} onClose={onClose}>
+    <form className="space-y-4" aria-label="Ticket assignment" onSubmit={async (e) => {
+      e.preventDefault(); const values = Object.fromEntries(new FormData(e.currentTarget)); setBusy(true);
       try {
-        const data = ticketUpdateSchema.parse({ ...values, id: ticket.id, personId: ticket.person_id });
-        await save({ data: { ...data, officer_name: data.officer_name ?? "" } });
-        await Promise.all(["traffic-tickets", "incidents", "record-changes"].map((key) => qc.invalidateQueries({ queryKey: [key] })));
-        toast.success("Ticket updated"); onClose();
+        const data = ticketProcessingSchema.parse({ ...values, id: ticket.id, personId: ticket.person_id });
+        await save({ data: { ...data, assigned_officer_id: data.assigned_officer_id ?? "", due_date: data.due_date ?? "" } });
+        toast.success("Ticket processing saved"); await refresh();
       } catch (error) { toast.error(error instanceof Error ? error.message : "Could not update ticket"); }
       finally { setBusy(false); }
     }}>
       <p className="text-sm">{ticket.people.full_name} · {ticket.violation}</p>
-      <label className="block"><span className="field-label">Ticket status</span><select className="field-input" name="status" defaultValue={ticket.status}>{TICKET_STATUSES.map((s) => <option key={s} value={s}>{incidentLabel(s)}</option>)}</select></label>
-      <label className="block"><span className="field-label">Handling officer</span><input name="officer_name" className="field-input" maxLength={120} defaultValue={ticket.officer_name ?? ""} /></label>
+      <label className="block"><span className="field-label">Ticket status</span><select aria-label="Processing status" className="field-input" name="status" defaultValue={ticket.status}>{TICKET_STATUSES.map((s) => <option key={s} value={s} disabled={s === "paid" && ticket.status !== "paid" && (balance.balance !== 0 || ticket.fine_amount === null || ticket.fine_amount <= 0)}>{incidentLabel(s)}</option>)}</select></label>
+      <label className="block"><span className="field-label">Assigned officer</span><select aria-label="Assigned officer" name="assigned_officer_id" className="field-input" defaultValue={ticket.assigned_officer_id ?? ""}><option value="">Unassigned</option>{officers.map((officer) => <option key={officer.id} value={officer.id}>{officer.name}</option>)}</select></label>
+      <label className="block"><span className="field-label">Due date</span><input aria-label="Due date" name="due_date" type="date" className="field-input" defaultValue={ticket.due_date ?? ""} /></label>
       <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button disabled={busy}>{busy ? "Saving…" : "Save ticket"}</Button></div>
     </form>
+    <div className="mt-6 border-t border-border pt-5">
+      <h3 className="font-semibold">Payment tracking</h3>
+      <p className="mt-2 text-sm">Recorded: ${balance.paid.toFixed(2)} · Balance: {balance.balance === null ? "Fine not set" : `$${balance.balance.toFixed(2)}`}</p>
+      <ul className="mt-3 divide-y divide-border">{ticket.ticket_payments.map((payment) => <li key={payment.id} className="break-words py-2 text-sm">{payment.payment_date} · ${Number(payment.amount).toFixed(2)} · {payment.reference}</li>)}</ul>
+      {ticket.status === "unpaid" && balance.balance !== null && balance.balance > 0 && <form className="mt-4 space-y-3" aria-label="Record ticket payment" onSubmit={async (e) => {
+        e.preventDefault(); const values = Object.fromEntries(new FormData(e.currentTarget)); setBusy(true);
+        try { const data = ticketPaymentSchema.parse({ ...values, ticketId: ticket.id, personId: ticket.person_id }); await pay({ data }); toast.success("Payment recorded"); await refresh(); }
+        catch (error) { toast.error(error instanceof Error ? error.message : "Could not record payment"); }
+        finally { setBusy(false); }
+      }}>
+        <label className="block"><span className="field-label">Amount ($)</span><input aria-label="Payment amount" className="field-input" name="amount" type="number" min="0.01" max={balance.balance} step="0.01" required /></label>
+        <label className="block"><span className="field-label">Payment date</span><input aria-label="Payment date" className="field-input" name="payment_date" type="date" required defaultValue={new Date().toISOString().slice(0,10)} max={new Date().toISOString().slice(0,10)} /></label>
+        <label className="block"><span className="field-label">Receipt / payment reference</span><input aria-label="Payment reference" className="field-input" name="reference" required maxLength={120} /></label>
+        <Button type="submit" disabled={busy}>Record payment</Button>
+      </form>}
+    </div>
   </Modal>;
 }
 
@@ -44,10 +63,11 @@ export function TicketRegister() {
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<TicketRow | null>(null);
   const { data } = useSuspenseQuery(ticketRegisterQuery(filters));
+  const { data: access } = useSuspenseQuery(ticketAccessQuery());
   const set = (key: keyof TicketFilters, value: string) => setDraft((current) => ({ ...current, [key]: value }));
   const apply = (next: TicketFilters) => { const result = ticketFiltersSchema.safeParse(next); if (!result.success) { setError(result.error.issues[0]?.message ?? "Check filters"); return; } setError(""); setDraft(next); setFilters(result.data); };
   return <section aria-label="Traffic ticket register" className="border-t border-border py-8">
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-4"><h2 className="flex items-center gap-2 text-xl font-semibold"><Ticket className="size-5 text-primary" />Traffic ticket register</h2><span className="text-xs text-muted-foreground">Retention: 36 months from issuance</span></div>
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-4"><h2 className="flex items-center gap-2 text-xl font-semibold"><Ticket className="size-5 text-primary" />Ticket processing</h2><span className="text-xs text-muted-foreground">Retention: 36 months from issuance</span></div>
     <div className="mb-5 flex flex-wrap gap-2" aria-label="Ticket totals">
       {([['all', 'All issued'], ['unpaid', 'Unpaid'], ['paid', 'Paid']] as const).map(([status, label]) => <Button key={status} variant={filters.status === status ? "default" : "outline"} size="sm" onClick={() => apply({ ...draft, status })}>{label} · {data.summary[status]}</Button>)}
     </div>
@@ -62,10 +82,10 @@ export function TicketRegister() {
     {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
     <p role="status" className="mt-5 text-sm text-muted-foreground">{data.tickets.length} ticket{data.tickets.length === 1 ? "" : "s"} found</p>
     <ul className="mt-2 divide-y divide-border">{data.tickets.map((ticket) => <li key={ticket.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
-      <div className="min-w-0 flex-1 break-words"><p className="font-medium">{ticket.ticket_number} · {ticket.violation}</p><Link className="text-sm text-primary underline underline-offset-4" to="/people/$id" params={{ id: ticket.person_id }}>{ticket.people.full_name}</Link><p className="mt-1 text-sm text-muted-foreground">Violation: {ticket.violation_date} · Issued: {ticket.created_at.slice(0, 10)}{ticket.plate_number ? ` · Plate ${ticket.plate_number}` : ""}</p><p className="text-sm text-muted-foreground">Officer: {ticket.officer_name || "Unassigned"}{ticket.fine_amount !== null ? ` · Fine $${Number(ticket.fine_amount).toFixed(2)}` : ""}</p></div>
-      <div className="flex items-center gap-2"><span className="rounded-md bg-secondary px-2 py-1 text-xs font-medium">{incidentLabel(ticket.status)}</span><Button variant="outline" size="sm" onClick={() => setEditing(ticket)}><Pencil className="size-3.5" />Update ticket</Button></div>
+      <div className="min-w-0 flex-1 break-words"><p className="font-medium">{ticket.ticket_number} · {ticket.violation}</p><Link className="text-sm text-primary underline underline-offset-4" to="/people/$id" params={{ id: ticket.person_id }}>{ticket.people.full_name}</Link><p className="mt-1 text-sm text-muted-foreground">Violation: {ticket.violation_date} · Issued: {ticket.created_at.slice(0, 10)}{ticket.plate_number ? ` · Plate ${ticket.plate_number}` : ""}</p><p className="text-sm text-muted-foreground">Officer: {ticket.officer_name || "Unassigned"}{ticket.fine_amount !== null ? ` · Fine $${Number(ticket.fine_amount).toFixed(2)}` : ""}</p><p className="text-sm text-muted-foreground">Due: {ticket.due_date ?? "Not set"} · Recorded payments: ${ticketPaymentBalance(ticket.fine_amount, ticket.ticket_payments).paid.toFixed(2)} · Balance: {ticketPaymentBalance(ticket.fine_amount, ticket.ticket_payments).balance === null ? "Not set" : `$${ticketPaymentBalance(ticket.fine_amount, ticket.ticket_payments).balance?.toFixed(2)}`}</p></div>
+      <div className="flex items-center gap-2"><span className="rounded-md bg-secondary px-2 py-1 text-xs font-medium">{incidentLabel(ticket.status)}</span>{access.allowed && <Button variant="outline" size="sm" onClick={() => setEditing(ticket)}><Pencil className="size-3.5" />Process ticket</Button>}</div>
     </li>)}</ul>
     {!data.tickets.length && <p className="py-6 text-sm text-muted-foreground">No tickets match these filters.</p>}
-    {editing && <TicketEditor ticket={editing} onClose={() => setEditing(null)} />}
+    {editing && access.allowed && <TicketEditor ticket={editing} officers={access.officers} onClose={() => setEditing(null)} />}
   </section>;
 }

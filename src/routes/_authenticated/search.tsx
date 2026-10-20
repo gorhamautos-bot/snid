@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { PersonEditButton } from "@/components/person-edit-button";
 import { AddRecordActions, SavedRecordEditButton } from "@/components/record-actions";
 import { IncidentAddFlow } from "@/components/incident-forms";
+import { TicketRegister, ticketAccessQuery, ticketRegisterQuery } from "@/components/ticket-register";
 
 type SearchSearch = { q?: string | undefined; scope?: "all" | "vehicles" | undefined };
 
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/_authenticated/search")({
   },
   loaderDeps: ({ search }) => ({ q: search.q ?? "", scope: search.scope ?? "all" }),
   loader: async ({ context, deps }) => {
+    await Promise.all([context.queryClient.ensureQueryData(ticketRegisterQuery()), context.queryClient.ensureQueryData(ticketAccessQuery())]);
     await context.queryClient.ensureQueryData({
       queryKey: ["global-search", deps.q, deps.scope],
       queryFn: () => globalSearch({ data: { q: deps.q, scope: deps.scope } }),
@@ -42,9 +44,9 @@ export const Route = createFileRoute("/_authenticated/search")({
   head: () => ({
     meta: [
       { title: "Police Records Lookup — SNID" },
-      { name: "description", content: "Search authorized SNID person, criminal case, vehicle and document records." },
+      { name: "description", content: "Search authorized SNID records and process linked tickets, officer assignments, due dates and recorded payments." },
       { property: "og:title", content: "Police Records Lookup — SNID" },
-      { property: "og:description", content: "Search authorized SNID person, criminal case, vehicle and document records." },
+      { property: "og:description", content: "Search authorized SNID records and process linked tickets, officer assignments, due dates and recorded payments." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -272,6 +274,7 @@ function SearchPage() {
               </ResultSection>
             </div>
           )}
+          <TicketRegister />
         </div>
       </main>
     </div>
