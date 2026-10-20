@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { policeReportInputSchema, trafficTicketInputSchema } from "@/lib/incident-input";
 import { matchesTicketFilters, ticketFiltersSchema, ticketRetentionCutoff, ticketUpdateSchema } from "@/lib/ticket-search";
+import { ticketPaymentSchema, ticketProcessingSchema } from "@/lib/ticket-processing";
 
 export const createTrafficTicket = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -43,7 +44,7 @@ export const listTrafficTickets = createServerFn({ method: "GET" })
     const cutoff = ticketRetentionCutoff(new Date());
     for (let offset = 0; ; offset += 500) {
       const { data: rows, error } = await context.supabase.from("traffic_tickets")
-        .select("*, people!inner(full_name)").gte("created_at", cutoff)
+        .select("*, people!inner(full_name), ticket_payments(id, amount, payment_date, reference, created_at)").gte("created_at", cutoff)
         .order("created_at", { ascending: false }).order("id").range(offset, offset + 499);
       if (error) throw new Error(error.message);
       tickets.push(...(rows ?? []));
@@ -57,10 +58,49 @@ export const updateTrafficTicket = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => ticketUpdateSchema.parse(data))
   .handler(async ({ data, context }) => {
+    const { data: allowed, error: permissionError } = await context.supabase.rpc("can_process_tickets", { _user_id: context.userId });
+    if (permissionError || !allowed) throw new Error("Only admins, managers and supervisors may process tickets");
     const { data: row, error } = await context.supabase.from("traffic_tickets")
       .update({ status: data.status, officer_name: data.officer_name })
       .eq("id", data.id).eq("person_id", data.personId).gte("created_at", ticketRetentionCutoff(new Date()))
       .select("id").single();
     if (error) throw new Error(error.message);
     return row;
+  });
+
+export const ticketProcessingAccess = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: allowed, error } = await context.supabase.rpc("can_process_tickets", { _user_id: context.userId });
+    if (error) throw new Error(error.message);
+    if (!allowed) return { allowed: false, officers: [] };
+    const { data: officers, error: officerError } = await context.supabase.rpc("ticket_officer_options");
+    if (officerError) throw new Error(officerError.message);
+    return { allowed: true, officers: officers ?? [] };
+  });
+
+export const processTrafficTicket = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => ticketProcessingSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    const { data: allowed, error: permissionError } = await context.supabase.rpc("can_process_tickets", { _user_id: context.userId });
+    if (permissionError || !allowed) throw new Error("Only admins, managers and supervisors may process tickets");
+    const { data: officers, error: officerError } = await context.supabase.rpc("ticket_officer_options");
+    if (officerError) throw new Error(officerError.message);
+    const officer = officers?.find((o) => o.id === data.assigned_officer_id);
+    if (data.assigned_officer_id && !officer) throw new Error("Choose an approved officer");
+    const { data: row, error } = await context.supabase.from("traffic_tickets")
+      .update({ status: data.status, due_date: data.due_date, assigned_officer_id: data.assigned_officer_id, officer_name: officer?.name ?? null })
+      .eq("id", data.id).eq("person_id", data.personId).gte("created_at", ticketRetentionCutoff(new Date())).select("id").single();
+    if (error) throw new Error(error.message);
+    return row;
+  });
+
+export const recordTicketPayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => ticketPaymentSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    const { data: id, error } = await context.supabase.rpc("record_ticket_payment", { _ticket_id: data.ticketId, _person_id: data.personId, _amount: data.amount, _payment_date: data.payment_date, _reference: data.reference });
+    if (error) throw new Error(error.message);
+    return { id };
   });
