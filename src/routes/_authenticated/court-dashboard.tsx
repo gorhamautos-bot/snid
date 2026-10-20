@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, ChevronsUpDown, Search, Plus, UserRound, Landmark, FileText, Car, X } from "lucide-react";
+import { Check, ChevronsUpDown, Search, UserRound, Landmark, FileText, Car, X } from "lucide-react";
 import { queryOptions, useSuspenseQuery, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listCourts } from "@/lib/courts.functions";
@@ -127,7 +127,6 @@ function CourtDashboardPage() {
               </PopoverContent>
             </Popover>
             <span className="h-4 border-l border-border" aria-hidden="true" />
-            <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setCourtForm("add")}><Plus className="size-4" />Add court</Button>
             <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setAddKind("case")}><FileText className="size-4" />Add criminal record</Button>
             <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setAddPersonOpen(true)}><UserRound className="size-4" />Add person</Button>
             <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setAddKind("vehicle")}><Car className="size-4" />Add vehicle</Button>
