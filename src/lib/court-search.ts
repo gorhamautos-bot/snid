@@ -1,5 +1,5 @@
 type SearchCase = { id: string; person_name: string; case_number: string | null; offense: string; national_id?: string | null; driver_license_number?: string | null; plate_numbers?: (string | null)[] };
-type CourtNumbers = { court_number?: string | null; court_id?: string };
+type CourtNumbers = { court_number?: string | null; court_id?: string | null };
 
 export function searchCourtCases<T extends SearchCase>(courts: ({ court: string; pending: T[]; open: T[]; closed: T[] } & CourtNumbers)[], court: string, query: string) {
   const term = query.trim().toLowerCase();

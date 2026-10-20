@@ -329,15 +329,12 @@ export const listExpiringCourtDocs = createServerFn({ method: "GET" })
         (r.criminal_records as { offense: string } | null)?.offense ??
         null,
       person_name: r.people?.full_name ?? "Unknown",
-      national_id: r.people?.national_id ?? null,
-      driver_license_number: r.people?.driver_license_number ?? null,
-      plate_numbers: (vehicles ?? []).filter((v) => v.person_id === r.person_id && Boolean(r.case_number) && v.case_number === r.case_number).map((v) => v.plate_number),
     }));
   });
 
 export type CourtDashCase = { person_id: string; id: string; offense: string; case_number: string | null; offense_date: string | null; person_name: string; national_id: string | null; driver_license_number: string | null; plate_numbers: (string | null)[] };
 export type CourtDashDoc = { id: string; file_name: string; document_type: string | null; expiry_date: string | null; expired: boolean; case_id: string };
-export type CourtDash = { court: string; court_number: string | null; court_id?: string; pending: CourtDashCase[]; open: CourtDashCase[]; closed: CourtDashCase[]; docs: CourtDashDoc[] };
+export type CourtDash = { court: string; court_number: string | null; court_id: string | null; pending: CourtDashCase[]; open: CourtDashCase[]; closed: CourtDashCase[]; docs: CourtDashDoc[] };
 
 export const getCourtDashboard = createServerFn({ method: "GET" }).handler(async (): Promise<CourtDash[]> => {
   const sb = getSupabase();
@@ -364,7 +361,7 @@ export const getCourtDashboard = createServerFn({ method: "GET" }).handler(async
     const court = r.jurisdiction?.trim() || "No court entered";
     courtOf.set(r.id, court);
     const savedCourt = courts?.find((item) => item.name === court);
-    if (!map.has(court)) map.set(court, { court, court_number: savedCourt?.case_prefix ?? null, court_id: savedCourt?.id, pending: [], open: [], closed: [], docs: [] });
+    if (!map.has(court)) map.set(court, { court, court_number: savedCourt?.case_prefix ?? null, court_id: savedCourt?.id ?? null, pending: [], open: [], closed: [], docs: [] });
     const g = map.get(court);
     if (!g) continue;
     const c: CourtDashCase = {
