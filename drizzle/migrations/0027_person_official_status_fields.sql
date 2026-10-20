@@ -1,0 +1,4 @@
+ALTER TABLE public.people ADD COLUMN IF NOT EXISTS marital_status text, ADD COLUMN IF NOT EXISTS military_status text;
+ALTER TABLE public.people ADD CONSTRAINT people_marital_status_length CHECK (marital_status IS NULL OR length(marital_status) <= 80), ADD CONSTRAINT people_military_status_length CHECK (military_status IS NULL OR length(military_status) <= 120);
+COMMENT ON COLUMN public.people.marital_status IS 'Official marriage status; existing entries are edited through the staff Courts Dashboard workflow.';
+COMMENT ON COLUMN public.people.military_status IS 'Official military status; existing entries are edited through the staff Courts Dashboard workflow.';

@@ -297,7 +297,9 @@ export type Database = {
           house_number: string | null
           id: string
           last_name: string | null
+          marital_status: string | null
           middle_name: string | null
+          military_status: string | null
           national_id: string | null
           national_id_expiry_date: string | null
           national_id_issued_date: string | null
@@ -329,7 +331,9 @@ export type Database = {
           house_number?: string | null
           id?: string
           last_name?: string | null
+          marital_status?: string | null
           middle_name?: string | null
+          military_status?: string | null
           national_id?: string | null
           national_id_expiry_date?: string | null
           national_id_issued_date?: string | null
@@ -361,7 +365,9 @@ export type Database = {
           house_number?: string | null
           id?: string
           last_name?: string | null
+          marital_status?: string | null
           middle_name?: string | null
+          military_status?: string | null
           national_id?: string | null
           national_id_expiry_date?: string | null
           national_id_issued_date?: string | null
