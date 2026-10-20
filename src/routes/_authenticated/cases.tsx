@@ -7,6 +7,7 @@ import { listExpiringCourtDocs } from "@/lib/cases.functions";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 import { caseStatusBadgeClass } from "@/lib/utils";
+import { PersonEditButton } from "@/components/person-edit-button";
 import { AddRecordActions, SavedRecordEditButton } from "@/components/record-actions";
 
 type CasesSearch = {
@@ -190,7 +191,7 @@ function CasesSection() {
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <SavedRecordEditButton personId={r.person_id} recordId={r.id} kind="case" />
+                    <PersonEditButton personId={r.person_id} />
                     <Link to="/cases/$id" params={{ id: r.id }} className="font-medium text-primary hover:underline">
                       Open case
                     </Link>

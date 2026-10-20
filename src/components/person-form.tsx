@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Fragment, useEffect, useState } from "react";
@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   createPerson,
   updatePerson,
+  updateOfficialPerson,
   setPersonPhoto,
   getPerson,
   addCriminalRecord,
@@ -38,6 +39,7 @@ import { IdentificationPictures, type SavedIdentificationPicture } from "@/compo
 import { validateIdentificationUploads } from "@/lib/identification-upload";
 import { PhoneEntry } from "@/components/phone-entry";
 import { splitPhoneEntry, serializePhoneEntry, type PhoneEntryValue } from "@/lib/phone-entry";
+import { canEditOfficialDetails, personRefreshKeys } from "@/lib/editing-location";
 
 const emptyValues = {
   first_name: "",
@@ -62,6 +64,8 @@ const emptyValues = {
   zip_code: "",
   country: "",
   notes: "",
+  marital_status: "",
+  military_status: "",
 };
 type FieldName = keyof typeof emptyValues;
 
@@ -201,10 +205,13 @@ export function PersonForm({
   onClose: () => void;
 }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const officialEditable = canEditOfficialDetails(pathname, !person?.id);
   const { canDelete } = useRecordPermissions();
   const queryClient = useQueryClient();
   const saveNew = useServerFn(createPerson);
   const saveExisting = useServerFn(updatePerson);
+  const saveOfficial = useServerFn(updateOfficialPerson);
   const savePhoto = useServerFn(setPersonPhoto);
   const loadPerson = useServerFn(getPerson);
   const addRecordFn = useServerFn(addCriminalRecord);
@@ -221,6 +228,8 @@ export function PersonForm({
   const [records, setRecords] = useState<RecordEntry[]>([]);
   const [vehicles, setVehicles] = useState<VehicleEntry[]>([]);
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [family, setFamily] = useState<FamilyEntry[]>([]);
   const [docs, setDocs] = useState<DocEntry[]>([]);
   const [idFiles, setIdFiles] = useState<File[]>([]);
@@ -297,6 +306,9 @@ export function PersonForm({
 
   useEffect(() => {
     if (!open) return;
+    let cancelled = false;
+    setLoading(Boolean(person?.id));
+    setLoadError(false);
     const next = { ...emptyValues };
     const src = (person ?? {}) as Record<string, unknown>;
     for (const k of Object.keys(next) as FieldName[]) {
@@ -338,6 +350,9 @@ export function PersonForm({
         .catch(() => {});
       loadPerson({ data: { id: person.id } })
         .then((res) => {
+          if (cancelled) return;
+          setWantedLevel(res.person.wanted_level as 1 | 2 | 3 | 4 | 5 | null);
+          setIdType(res.person.national_id ? "nira" : res.person.driver_license_number ? "license" : "");
           setPhoneEntry(splitPhoneEntry(res.person.phone ?? ""));
           setPhoneEdited(false);
           setValues((current) => {
@@ -377,8 +392,10 @@ export function PersonForm({
             })),
           );
         })
-        .catch(() => {});
+        .catch(() => { if (!cancelled) setLoadError(true); })
+        .finally(() => { if (!cancelled) setLoading(false); });
     }
+    return () => { cancelled = true; };
   }, [open, person, loadPerson, loadFamily, loadOptions]);
 
   const set = (field: FieldName, value: string) => setValues((v) => ({ ...v, [field]: value }));
@@ -485,6 +502,7 @@ export function PersonForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (loading || loadError) return;
     setBusy(true);
     try {
       if (!idType) {
@@ -506,12 +524,12 @@ export function PersonForm({
           if (error) throw error;
         }
         await saveExisting({ data: { id: person.id, ...savedValues, wanted_level: wantedLevel, ...(photoPath ? { photo_path: photoPath } : {}) } });
+        if (officialEditable) {
+          await saveOfficial({ data: { id: person.id, marital_status: values.marital_status, military_status: values.military_status } });
+          await saveFamily(person.id);
+        }
         await saveDocs(person.id);
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: ["person", person.id] }),
-          queryClient.invalidateQueries({ queryKey: ["people"] }),
-          queryClient.invalidateQueries({ queryKey: ["record-changes"] }),
-        ]);
+        await Promise.all(personRefreshKeys.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
         toast.success("Changes saved");
         onClose();
       } else {
@@ -536,6 +554,9 @@ export function PersonForm({
   return (
     <Modal open={open} title={person?.id ? "Edit person" : "Add person"} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
+        {loading && <p role="status" className="text-sm text-muted-foreground">Loading profile…</p>}
+        {loadError && <p role="alert" className="text-sm text-destructive">Could not load the saved profile. Close and try again.</p>}
+        <fieldset disabled={loading || loadError || busy} className="space-y-4">
         <div className="flex justify-end">
           <div className="flex items-center gap-2">
             <label className="field-label mb-0" htmlFor="pf-wanted-level">Wanted</label>
@@ -715,6 +736,10 @@ export function PersonForm({
           )}
           </Fragment>
         ))}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div><label className="field-label" htmlFor="pf-marital-status">Marriage status</label><input id="pf-marital-status" className="field-input" readOnly={!officialEditable} value={values.marital_status} onChange={(e) => set("marital_status", e.target.value)} /></div>
+          <div><label className="field-label" htmlFor="pf-military-status">Military status</label><input id="pf-military-status" className="field-input" readOnly={!officialEditable} value={values.military_status} onChange={(e) => set("military_status", e.target.value)} /></div>
+        </div>
         {!person?.id && <><fieldset className="space-y-4 rounded-lg border border-border p-4">
           <legend className="px-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Criminal records
@@ -794,7 +819,8 @@ export function PersonForm({
             + Add criminal record
           </Button>
         </fieldset>
-
+        </>}
+        {officialEditable && <>
         <fieldset className="space-y-4 rounded-lg border border-border p-4">
           <legend className="px-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Family relationships
@@ -1032,6 +1058,7 @@ export function PersonForm({
             {busy ? "Saving…" : person?.id ? "Save changes" : "Add person"}
           </Button>
         </div>
+        </fieldset>
       </form>
     </Modal>
   );

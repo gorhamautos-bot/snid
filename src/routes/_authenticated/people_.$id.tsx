@@ -260,6 +260,8 @@ function PersonDetailPage() {
     ["Middle name", person.middle_name],
     ["Last name", person.last_name],
     ["Gender", person.gender],
+    ["Marriage status", person.marital_status],
+    ["Military status", person.military_status],
     ["Date of birth", person.date_of_birth],
     ["Date of death", person.date_of_death],
     ["ID Number (NIRA)", person.national_id],
@@ -519,7 +521,7 @@ function PersonDetailPage() {
           >
             View family tree
           </Link>
-          <Button onClick={() => setEditOpen(true)}>+ Link family</Button>
+
         </div>
       </div>
       <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
@@ -540,7 +542,7 @@ function PersonDetailPage() {
                 )}
                 {f.marriage_date && <span className="text-xs text-muted-foreground">Married {f.marriage_date}</span>}
                 {f.divorce_date && <span className="text-xs text-muted-foreground">Divorced {f.divorce_date}</span>}
-                <Button variant="outline" onClick={() => setEditOpen(true)}>Edit relationship</Button>
+
               </li>
             ))}
           </ul>
@@ -549,7 +551,7 @@ function PersonDetailPage() {
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold tracking-tight">Criminal records</h2>
-        <Button onClick={() => { setEditingRecord(null); setRecordOpen(true); }}>+ Add criminal record</Button>
+
       </div>
       {records.length > 0 && (
         <RecordSearchControls
@@ -601,8 +603,7 @@ function PersonDetailPage() {
                   {r.notes && <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{r.notes}</p>}
                   <p className="mt-1 font-medium text-primary">Open case →</p>
                 </Link>
-                <Button variant="outline" onClick={() => { setEditingRecord(r); setRecordOpen(true); }}>Edit</Button>
-                {canDelete && <Button variant="destructive" onClick={() => handleDeleteRecord(r)}>Remove</Button>}
+
               </li>
             ))}
           </ul>

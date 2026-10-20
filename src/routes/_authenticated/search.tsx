@@ -10,6 +10,7 @@ import { globalSearch } from "@/lib/search.functions";
 import { caseStatusBadgeClass } from "@/lib/utils";
 import { ExpiryStatusNotice } from "@/components/expiry-status";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { PersonEditButton } from "@/components/person-edit-button";
 import { AddRecordActions, SavedRecordEditButton } from "@/components/record-actions";
 
 type SearchSearch = { q?: string | undefined; scope?: "all" | "vehicles" | undefined };
@@ -118,11 +119,12 @@ function SearchPage() {
             <div className="mt-8 space-y-8">
               <ResultSection title="People" count={data.people.length}>
                 {data.people.map((p) => (
+                  <div key={p.id} className="flex items-center gap-2">
                   <Link
                     key={p.id}
                     to="/people/$id"
                     params={{ id: p.id }}
-                    className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
                   >
                     <PersonPhoto path={p.photo_path} name={p.full_name} size="sm" wantedLevel={p.wanted_level} />
                     <span className="min-w-0">
@@ -133,6 +135,8 @@ function SearchPage() {
                       </span>
                     </span>
                   </Link>
+                  <PersonEditButton personId={p.id} />
+                  </div>
                 ))}
               </ResultSection>
 
@@ -154,7 +158,7 @@ function SearchPage() {
                     </span>
                     {c.status && <span className={caseStatusBadgeClass(c.status)}>{c.status}</span>}
                   </Link>
-                  <SavedRecordEditButton personId={c.person_id} recordId={c.id} kind="case" />
+                  <PersonEditButton personId={c.person_id} />
                   </div>
                 ))}
               </ResultSection>
@@ -185,7 +189,7 @@ function SearchPage() {
                     </div>
                     <span className="shrink-0 text-xs text-muted-foreground">Owner →</span>
                   </Link>
-                  <SavedRecordEditButton personId={v.person_id} recordId={v.id} kind="vehicle" />
+                  <div className="flex flex-wrap gap-2"><PersonEditButton personId={v.person_id} /><SavedRecordEditButton personId={v.person_id} recordId={v.id} kind="vehicle" /></div>
                   </div>
                   );
                 })}
@@ -193,11 +197,12 @@ function SearchPage() {
 
               <ResultSection title="Documents" count={data.documents.length}>
                 {data.documents.map((d) => (
+                  <div key={d.id} className="flex items-center gap-2">
                   <Link
                     key={d.id}
                     to="/documents/$id"
                     params={{ id: d.id }}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                    className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
                   >
                     <span className="min-w-0">
                       <span className="block truncate font-medium">{d.file_name ?? "Untitled document"}</span>
@@ -208,6 +213,8 @@ function SearchPage() {
                     </span>
                     <span className="shrink-0 text-xs text-muted-foreground">Open →</span>
                   </Link>
+                  <PersonEditButton personId={d.person_id} />
+                  </div>
                 ))}
               </ResultSection>
             </div>

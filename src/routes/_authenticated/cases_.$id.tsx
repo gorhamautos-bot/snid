@@ -7,6 +7,7 @@ import { getCase, updateCaseStatus, linkDocumentToCase, addCaseNote, reopenCase 
 import { listCourts } from "@/lib/courts.functions";
 import { searchCriminalRecords } from "@/lib/record-search";
 import { RecordSearchControls } from "@/components/record-search-controls";
+import { PersonEditButton } from "@/components/person-edit-button";
 import { RecordEditForm } from "@/components/record-edit-form";
 import { RecordChangeHistory } from "@/components/record-change-history";
 import { VehicleTimeline } from "@/components/vehicle-timeline";
@@ -140,7 +141,8 @@ function CasePage() {
               {record.status ?? "No status"}
             </span>
             {record.sentence && <span className="text-muted-foreground">Sentence Date (Jail Time): {record.sentence}</span>}
-            <Button variant="outline" onClick={() => setEditOpen(true)}>Edit criminal record</Button>
+            <PersonEditButton personId={record.person_id} />
+            <Link to="/court-dashboard" className="font-medium text-primary hover:underline">Courts Dashboard</Link>
             <Link to="/cases/$id/print" params={{ id }} className="ml-auto font-medium text-primary hover:underline">
               Printable summary
             </Link>
@@ -151,26 +153,9 @@ function CasePage() {
                 <strong>Closed {record.closed_at}</strong>
                 {record.closure_reason ? ` — ${record.closure_reason}` : ""}
               </span>
-              <Button
-                variant="outline"
-                onClick={async () => {
-                  await reopen({ data: { id } });
-                  await refresh();
-                  toast.success("Case reopened");
-                }}
-              >
-                Reopen case
-              </Button>
+
             </div>
-          ) : (
-            <Link
-              to="/cases/$id/close"
-              params={{ id }}
-              className="mt-4 inline-block rounded-lg border border-input bg-card px-3 py-2 text-sm font-medium hover:bg-secondary"
-            >
-              Close case…
-            </Link>
-          )}
+          ) : null}
         </div>
 
         <div className="mt-10">
@@ -181,7 +166,7 @@ function CasePage() {
                 {personRecords.length} {personRecords.length === 1 ? "record" : "records"}
               </span>
             </h2>
-            <Button onClick={() => setAddOpen(true)}>+ Add criminal record</Button>
+
           </div>
           {personRecords.length > 0 && (
             <RecordSearchControls
@@ -295,26 +280,6 @@ function CasePage() {
 
             <VehicleTimeline personId={record.person_id} caseId={id} history={history} />
 
-            <h2 className="mt-10 text-lg font-semibold tracking-tight">Case notes</h2>
-            <form onSubmit={submitNote} className="mt-4 space-y-3 rounded-xl border border-border bg-card p-4">
-              <label className="field-label" htmlFor="cn-note">New note</label>
-              <textarea
-                id="cn-note"
-                required
-                className="field-input min-h-32"
-                placeholder="Write detailed notes: hearings, interviews, evidence, next steps…"
-                value={note.note}
-                onChange={(e) => setNote({ ...note, note: e.target.value })}
-              />
-              <div className="flex flex-wrap items-end gap-3">
-                <div>
-                  <label className="field-label" htmlFor="cn-date">Note date</label>
-                  <input id="cn-date" type="date" className="field-input" value={note.note_date} onChange={(e) => setNote({ ...note, note_date: e.target.value })} />
-                </div>
-                <Button type="submit" disabled={noteBusy}>{noteBusy ? "Saving…" : "Add note to timeline"}</Button>
-              </div>
-            </form>
-
             <h2 className="mt-10 text-lg font-semibold tracking-tight">Supporting documents</h2>
             <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
               {documents.length === 0 ? (
@@ -337,66 +302,16 @@ function CasePage() {
                           {d.expiry_date < new Date().toISOString().slice(0, 10) ? "Expired" : "Valid until"} {d.expiry_date}
                         </span>
                       )}
-                      <Button variant="outline" onClick={() => link(d.id, null)}>
-                        Unlink
-                      </Button>
+
                     </li>
                   ))}
                 </ul>
               )}
             </div>
-            {unlinkedDocuments.length > 0 ? (
-              <div className="mt-3 flex flex-wrap gap-2">
-                <select aria-label="Document to link" className="field-input max-w-sm" value={pick} onChange={(e) => setPick(e.target.value)}>
-                  <option value="">Choose one of this person's documents…</option>
-                  {unlinkedDocuments.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.document_type ? `${d.document_type} — ` : ""}
-                      {d.file_name}
-                    </option>
-                  ))}
-                </select>
-                <Button disabled={!pick} onClick={() => link(pick, id)}>
-                  Link document
-                </Button>
-              </div>
-            ) : (
-              <p className="mt-3 text-xs text-muted-foreground">
-                Upload court papers or police reports on the person's page, then link them here.
-              </p>
-            )}
             <RecordChangeHistory caseId={id} />
           </section>
 
-          <aside>
-            <form onSubmit={submit} className="space-y-4 rounded-xl border border-border bg-card p-5">
-              <h2 className="text-lg font-semibold tracking-tight">Update case</h2>
-              <div>
-                <label className="field-label" htmlFor="cs-status">Status *</label>
-                <select id="cs-status" required className="field-input" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
-                  <option value="">—</option>
-                  {statusOptions.map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="field-label" htmlFor="cs-date">Date</label>
-                <input id="cs-date" type="date" className="field-input" value={form.status_date} onChange={(e) => setForm({ ...form, status_date: e.target.value })} />
-              </div>
-              <div>
-                <label className="field-label" htmlFor="cs-sentence">Sentence Date (Jail Time)</label>
-                <input id="cs-sentence" className="field-input" placeholder={record.sentence ?? ""} value={form.sentence} onChange={(e) => setForm({ ...form, sentence: e.target.value })} />
-              </div>
-              <div>
-                <label className="field-label" htmlFor="cs-notes">Notes</label>
-                <textarea id="cs-notes" className="field-input min-h-20" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
-              </div>
-              <Button type="submit" disabled={busy}>
-                {busy ? "Saving…" : "Save update"}
-              </Button>
-            </form>
-          </aside>
+
         </div>
         <RecordEditForm personId={record.person_id} record={record} open={editOpen} onClose={() => setEditOpen(false)} />
         <RecordEditForm personId={record.person_id} record={null} open={addOpen} onClose={() => setAddOpen(false)} />
