@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { searchCourtCases, searchCourtPeople } from "./court-search";
+import { BANADIR_CITIES, filterCourtsByLocation, searchCourtCases, searchCourtPeople } from "./court-search";
 
 const record = { id: "case-1", person_name: "Ahmed Ali", case_number: "2026-123", offense: "Example offense" };
 const courts = [
