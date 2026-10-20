@@ -1,6 +1,12 @@
 import { getCountries, getCountryCallingCode, parsePhoneNumberFromString } from "libphonenumber-js";
 export type PhoneEntryValue = { countryCode: string; number: string };
 const callingCodes = new Set(getCountries().map((country) => getCountryCallingCode(country)));
+export function formatProfilePhone(phone: string | null | undefined): string {
+  if (!phone) return "";
+  const somalia = /^\+252(\d{2})(\d{7})$/.exec(phone);
+  if (somalia) return `+252 0${somalia[1]} ${somalia[2]}`;
+  return phone;
+}
 export function splitPhoneEntry(phone: string): PhoneEntryValue {
   if (phone.trim().startsWith("+")) {
     const parsed = parsePhoneNumberFromString(phone);
