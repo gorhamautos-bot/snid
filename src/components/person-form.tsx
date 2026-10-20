@@ -581,7 +581,7 @@ export function PersonForm({
                     {f.label}
                   </label>}
                   {f.key === "phone" ? (
-                    <PhoneEntry value={phoneEntry} onChange={(entry) => { setPhoneEntry(entry); setPhoneEdited(true); }} />
+                    <PhoneEntry value={phoneEntry} edited={phoneEdited} onChange={(entry) => { setPhoneEntry(entry); setPhoneEdited(true); }} />
                   ) : f.key === "gender" ? (
                     <select
                       id="pf-gender"
