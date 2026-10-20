@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Expand profile criminal-record search to case number, offense, open, under investigation, pending and closed cases; verify tests and saved-profile searches.
+
 - [x] Prepare privacy-limited renewal receipt and optional printing behind authoritative completion; 32 tests passed, valid public submission shows no false success or receipt, build OK. Successful receipt display/printing remains unverified until the completion service is connected.
 - [ ] Send successful renewal SMS/email to the verified person's saved contacts — blocked: email sender domain not configured, linked Twilio account has no sending phone numbers, and authoritative completion service is missing. App Twilio credential path verified with HTTP 200; no messages sent.
 

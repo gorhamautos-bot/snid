@@ -35,6 +35,39 @@ describe("criminal record search", () => {
   });
 });
 
+describe("profile criminal-record status search", () => {
+  const statusRecords = [
+    { id: "open", offense: "Theft", case_number: "2026-10-0101", jurisdiction: "Banadir", status: "OPEN" },
+    { id: "investigation", offense: "Fraud", case_number: "2026-10-0102", jurisdiction: "Banadir", status: "UNDER_INVESTIGATION" },
+    { id: "pending", offense: "Assault", case_number: "2026-10-0103", jurisdiction: "Karaan", status: "PENDING" },
+    { id: "closed", offense: "Open container", case_number: "2026-10-0104", jurisdiction: "Karaan", status: "CLOSED" },
+    { id: "unknown", offense: "Theft", case_number: null, jurisdiction: null, status: null },
+  ];
+  it("matches open cases by status rather than offense text", () => {
+    expect(searchCriminalRecords(statusRecords, "", "Open cases").map((r) => r.id)).toEqual(["open"]);
+    expect(searchCriminalRecords(statusRecords, "", "open").map((r) => r.id)).toEqual(["open"]);
+  });
+  it("matches under investigation cases with spaces or stored separators", () => {
+    expect(searchCriminalRecords(statusRecords, "", " Under investigation cases ").map((r) => r.id)).toEqual(["investigation"]);
+    const spaced = [{ id: "spaced", offense: "Fraud", case_number: null, jurisdiction: null, status: "Under investigation" }];
+    expect(searchCriminalRecords(spaced, "", "under investigation").map((r) => r.id)).toEqual(["spaced"]);
+  });
+  it("matches pending cases", () => {
+    expect(searchCriminalRecords(statusRecords, "", "pending cases").map((r) => r.id)).toEqual(["pending"]);
+  });
+  it("matches closed cases", () => {
+    expect(searchCriminalRecords(statusRecords, "", "CLOSED CASES").map((r) => r.id)).toEqual(["closed"]);
+  });
+  it("keeps status results within the supplied profile and court", () => {
+    expect(searchCriminalRecords(statusRecords.filter((r) => r.id !== "open"), "", "open cases")).toEqual([]);
+    expect(searchCriminalRecords(statusRecords, "Karaan", "open cases")).toEqual([]);
+  });
+  it("retains case-number and offense matching with statuses present", () => {
+    expect(searchCriminalRecords(statusRecords, "", "0102").map((r) => r.id)).toEqual(["investigation"]);
+    expect(searchCriminalRecords(statusRecords, "", "theft").map((r) => r.id)).toEqual(["open", "unknown"]);
+  });
+});
+
 const vehicles = [
   { id: "v1", jurisdiction: "Banadir", case_number: "2026-03-0006", plate_number: "SN-101", make: "Toyota", model: "Hilux" },
   { id: "v2", jurisdiction: "Karaan", case_number: "2015-10-0003", plate_number: "SN-202", make: "Ford", model: "Ranger" },
