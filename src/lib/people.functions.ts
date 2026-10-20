@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { wantedLevelSchema } from "@/lib/wanted";
+import { personStatusSchema } from "@/lib/person-status";
 import { relationshipInputSchema } from "@/lib/relationship-input";
 import { omitUndefined, vehicleFieldsSchema } from "@/lib/vehicle-input";
 import { identificationFieldsSchema } from "@/lib/identification";
@@ -18,6 +19,7 @@ const optionalText = (max: number) =>
   z.string().trim().max(max).optional().transform((v) => (v === undefined ? undefined : v ? v : null));
 
 export const personInputSchema = z.object({
+  person_status: personStatusSchema.optional(),
   ...identificationFieldsSchema.shape,
   wanted_level: wantedLevelSchema,
   first_name: z.string().trim().min(1, "First name is required").max(100),
@@ -239,6 +241,7 @@ export const deletePersonFile = createServerFn({ method: "POST" })
   });
 
 export type PersonRow = {
+  person_status: string;
   id: string;
   full_name: string;
   first_name: string | null;
@@ -604,7 +607,7 @@ export const updateRelationship = createServerFn({ method: "POST" })
 export const listPeopleOptions = createServerFn({ method: "GET" }).handler(async () => {
   const { data, error } = await getSupabase()
     .from("people")
-    .select("id, full_name, first_name, middle_name, last_name, date_of_birth, national_id, driver_license_number, vehicles(plate_number), criminal_records(case_number)")
+    .select("id, full_name, first_name, middle_name, last_name, person_status, date_of_birth, national_id, driver_license_number, vehicles(plate_number), criminal_records(case_number)")
     .order("full_name")
     .limit(1000);
   if (error) throw error;
