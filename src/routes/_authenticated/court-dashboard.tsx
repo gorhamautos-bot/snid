@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
-import { BANADIR_CITIES, BANADIR_STATE, filterCourtsByLocation, searchCourtCases } from "@/lib/court-search";
+import { BANADIR_CITIES, BANADIR_STATE, filterCourtsByLocation, listCourtCases, searchCourtCases } from "@/lib/court-search";
 import { searchPersonOptions } from "@/lib/person-option-search";
 
 import { listPeopleOptions } from "@/lib/people.functions";

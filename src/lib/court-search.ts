@@ -13,6 +13,12 @@ export function filterCourtsByLocation<T extends { court: string }>(groups: T[],
   return groups;
 }
 
+export function listCourtCases<T extends SearchCase>(courts: { court: string; pending: T[]; open: T[]; closed: T[] }[]) {
+  return courts.flatMap((group) =>
+    (["pending", "open", "closed"] as const).flatMap((status) => group[status].map((record) => ({ ...record, status, court: group.court }))),
+  );
+}
+
 export function searchCourtCases<T extends SearchCase>(courts: ({ court: string; pending: T[]; open: T[]; closed: T[] } & CourtNumbers)[], court: string, query: string) {
   const term = query.trim().toLowerCase();
   if (!court && !term) return [];
