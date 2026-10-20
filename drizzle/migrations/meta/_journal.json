@@ -253,6 +253,13 @@
       "when": 1792485528889,
       "tag": "0035_ticket_one_time_restore",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1792486175849,
+      "tag": "0036_reusable_ticket_templates",
+      "breakpoints": true
     }
   ]
 }

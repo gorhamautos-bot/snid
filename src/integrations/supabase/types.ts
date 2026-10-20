@@ -745,6 +745,42 @@ export type Database = {
         }
         Relationships: []
       }
+      ticket_templates: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string
+          fine_amount: number
+          id: string
+          location: string
+          name: string
+          notes: string
+          violation: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string
+          fine_amount: number
+          id?: string
+          location?: string
+          name: string
+          notes?: string
+          violation: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string
+          fine_amount?: number
+          id?: string
+          location?: string
+          name?: string
+          notes?: string
+          violation?: string
+        }
+        Relationships: []
+      }
       traffic_tickets: {
         Row: {
           assigned_officer_id: string | null
