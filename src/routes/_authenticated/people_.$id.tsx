@@ -39,6 +39,7 @@ import { daysSincePlateExpired, isPlateExpired } from "@/lib/plate-status";
 import { collectDeletedVehicles } from "@/lib/vehicle-timeline";
 import { ExpiryStatusNotice } from "@/components/expiry-status";
 import { generateProfileSummary } from "@/lib/ai.functions";
+import { formatProfilePhone } from "@/lib/phone-entry";
 
 export const Route = createFileRoute("/_authenticated/people_/$id")({
   loader: async ({ context, params }) => {
@@ -262,7 +263,7 @@ function PersonDetailPage() {
     ["Date of death", person.date_of_death],
     ["ID Number (NIRA)", person.national_id],
     ["Driver License Number", person.driver_license_number],
-    ["Phone", person.phone],
+    ["Phone", formatProfilePhone(person.phone)],
     ["Email", person.email],
     ["House number", person.house_number],
     ["Apartment number", person.apartment_number],

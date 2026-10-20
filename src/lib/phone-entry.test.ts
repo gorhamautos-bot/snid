@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { changePhoneNumber, serializePhoneEntry, splitPhoneEntry } from "./phone-entry";
+import { changePhoneNumber, formatProfilePhone, serializePhoneEntry, splitPhoneEntry } from "./phone-entry";
 describe("profile phone entry", () => {
+  it("stores the Somalia example without its local trunk zero", () => {
+    expect(serializePhoneEntry({ countryCode: "252", number: "0615232323" })).toBe("+252615232323");
+  });
+  it("formats the Somalia example with country code and local area code", () => {
+    expect(formatProfilePhone("+252615232323")).toBe("+252 061 5232323");
+    expect(formatProfilePhone("+12025550123")).toBe("+12025550123");
+  });
   it("chooses Somalia for a leading 0", () => {
     expect(changePhoneNumber({ countryCode: "+1", number: "" }, "0612345678").countryCode).toBe("+252");
   });

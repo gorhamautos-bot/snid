@@ -34,4 +34,4 @@
 
 - Derive current plate/ID countdowns with shared browser-safe expiry helpers; archived images show overdue days, not renewal prompts.
 - Separate identity, renewal and code functions; test gates and project masked receipts only from confirmed payment and renewal, failing closed otherwise.
-- Shared browser-safe phone helpers store edited international numbers; preserve untouched legacy values to avoid speculative conversion.
+- Shared phone helpers store international numbers and display Somalia area codes; preserve saved values unless replacement is explicitly requested.

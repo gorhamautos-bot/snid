@@ -11,6 +11,7 @@ import { PersonIdentificationAlerts } from "@/components/identification-expiry";
 import { PersonPhoto } from "@/components/person-photo";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
+import { formatProfilePhone } from "@/lib/phone-entry";
 
 type PeopleSearch = { q?: string | undefined; page?: number | undefined };
 
@@ -204,7 +205,7 @@ function PeoplePage() {
                     {formatDate(row.date_of_birth)}
                   </td>
                   <td className="hidden px-4 py-3 text-muted-foreground sm:table-cell">
-                    {row.phone ?? "—"}
+                    {formatProfilePhone(row.phone) || "—"}
                   </td>
                   <td className="hidden px-4 py-3 text-muted-foreground lg:table-cell">
                     {row.national_id ?? "—"}
