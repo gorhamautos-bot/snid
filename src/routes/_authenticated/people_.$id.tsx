@@ -38,6 +38,7 @@ import { searchCriminalRecords, searchVehicles, type VehicleOwnership } from "@/
 import { daysSincePlateExpired, isPlateExpired } from "@/lib/plate-status";
 import { collectDeletedVehicles } from "@/lib/vehicle-timeline";
 import { ExpiryStatusNotice } from "@/components/expiry-status";
+import { ActiveSummary } from "@/components/active-summary";
 import { generateProfileSummary } from "@/lib/ai.functions";
 import { formatProfilePhone } from "@/lib/phone-entry";
 
@@ -338,6 +339,7 @@ function PersonDetailPage() {
         </div>
       </div>
 
+      <ActiveSummary person={person} vehicles={vehicles} records={records} />
       <div className="mt-4"><PersonIdentificationAlerts person={person} /></div>
       <dl className="mt-8 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
         {rows.map(([label, value]) => {
