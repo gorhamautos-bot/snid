@@ -537,6 +537,8 @@ function PersonDetailPage() {
           onQueryChange={setRecordSearchQ}
           onSubmit={() => setRecordSubmitted({ court: "", q: recordSearchQ })}
           showCourtSelector={false}
+          queryLabel="Case number, offense or case status"
+          queryPlaceholder="Case number, offense, open, under investigation, pending or closed…"
         />
       )}
       {recordSearched && (
