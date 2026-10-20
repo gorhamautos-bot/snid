@@ -342,8 +342,13 @@ function PersonDetailPage() {
       <div className="mt-4"><PersonIdentificationAlerts person={person} /></div>
       <dl className="mt-8 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
         {rows.map(([label, value]) => {
-          const isExpiry = label === "NIRA expire date" || label === "Driver license expire date";
-          const overdue = isExpiry ? identificationExpiryLabel(value) : null;
+          const isNira = label === "ID Number (NIRA)";
+          const isExpiry = label === "Driver license expire date";
+          const overdue = isExpiry
+            ? identificationExpiryLabel(value)
+            : isNira
+              ? identificationExpiryLabel(person.national_id_expiry_date)
+              : null;
           return (
             <div
               key={label}
@@ -354,10 +359,25 @@ function PersonDetailPage() {
               </dt>
               <dd className="whitespace-pre-wrap text-sm">
                 {value ? (
-                  <>
-                    <span className={overdue ? "font-semibold text-destructive" : undefined}>{value}</span>
-                    {overdue && <span className="ml-2 font-semibold text-destructive">· {overdue}</span>}
-                  </>
+                  isNira ? (
+                    <>
+                      <span className={overdue ? "font-semibold text-destructive" : undefined}>{value}</span>
+                      {person.national_id_issued_date && (
+                        <span className="ml-2 text-muted-foreground">· Issued {person.national_id_issued_date}</span>
+                      )}
+                      {person.national_id_expiry_date && (
+                        <span className={`ml-2 ${overdue ? "font-semibold text-destructive" : "text-muted-foreground"}`}>
+                          · Expires {person.national_id_expiry_date}
+                        </span>
+                      )}
+                      {overdue && <span className="ml-2 font-semibold text-destructive">· {overdue}</span>}
+                    </>
+                  ) : (
+                    <>
+                      <span className={overdue ? "font-semibold text-destructive" : undefined}>{value}</span>
+                      {overdue && <span className="ml-2 font-semibold text-destructive">· {overdue}</span>}
+                    </>
+                  )
                 ) : (
                   <span className="text-muted-foreground">Not set</span>
                 )}
