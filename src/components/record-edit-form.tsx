@@ -13,7 +13,7 @@ import { canEditOfficialDetails, personRefreshKeys } from "@/lib/editing-locatio
 
 const emptyRecord = { offense: "", offense_date: "", case_number: "", jurisdiction: "", status: "PENDING", sentence: "", notes: "" };
 const recordFields = [
-  ["offense", "Offense", "text"], ["offense_date", "Offense date", "date"], ["case_number", "Case number", "text"], ["jurisdiction", "Court Names", "text"], ["sentence", "Sentence Date (Jail Time)", "text"],
+  ["offense", "Offense", "text"], ["offense_date", "Offense date", "date"], ["case_number", "Case number", "text"], ["sentence", "Sentence Date (Jail Time)", "text"],
 ] as const;
 
 export function RecordEditForm({ personId, record, open, onClose, defaultJurisdiction }: { personId: string; record?: CriminalRecordRow | null; open: boolean; onClose: () => void; defaultJurisdiction?: string }) {
