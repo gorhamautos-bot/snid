@@ -20,8 +20,10 @@ import { Route as AuthenticatedCasesRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedCourtDashboardRouteImport } from './routes/_authenticated/court-dashboard'
 import { Route as AuthenticatedCourtsRouteImport } from './routes/_authenticated/courts'
 import { Route as AuthenticatedFamilyEventsRouteImport } from './routes/_authenticated/family-events'
+import { Route as AuthenticatedFinesCollectionRouteImport } from './routes/_authenticated/fines-collection'
 import { Route as AuthenticatedPeopleRouteImport } from './routes/_authenticated/people'
 import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
+import { Route as AuthenticatedTicketTemplatesRouteImport } from './routes/_authenticated/ticket-templates'
 import { Route as ExploreIdRouteImport } from './routes/explore_.$id'
 import { Route as AuthenticatedCasesIdRouteImport } from './routes/_authenticated/cases_.$id'
 import { Route as AuthenticatedDocumentsIdRouteImport } from './routes/_authenticated/documents.$id'
@@ -86,6 +88,12 @@ const AuthenticatedFamilyEventsRoute =
     path: '/family-events',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedFinesCollectionRoute =
+  AuthenticatedFinesCollectionRouteImport.update({
+    id: '/fines-collection',
+    path: '/fines-collection',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPeopleRoute = AuthenticatedPeopleRouteImport.update({
   id: '/people',
   path: '/people',
@@ -96,6 +104,12 @@ const AuthenticatedSearchRoute = AuthenticatedSearchRouteImport.update({
   path: '/search',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTicketTemplatesRoute =
+  AuthenticatedTicketTemplatesRouteImport.update({
+    id: '/ticket-templates',
+    path: '/ticket-templates',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ExploreIdRoute = ExploreIdRouteImport.update({
   id: '/explore_/$id',
   path: '/explore/$id',
@@ -147,8 +161,10 @@ export interface FileRoutesByFullPath {
   '/court-dashboard': typeof AuthenticatedCourtDashboardRoute
   '/courts': typeof AuthenticatedCourtsRoute
   '/family-events': typeof AuthenticatedFamilyEventsRoute
+  '/fines-collection': typeof AuthenticatedFinesCollectionRoute
   '/people': typeof AuthenticatedPeopleRoute
   '/search': typeof AuthenticatedSearchRoute
+  '/ticket-templates': typeof AuthenticatedTicketTemplatesRoute
   '/explore/$id': typeof ExploreIdRoute
   '/cases/$id': typeof AuthenticatedCasesIdRoute
   '/documents/$id': typeof AuthenticatedDocumentsIdRoute
@@ -168,8 +184,10 @@ export interface FileRoutesByTo {
   '/court-dashboard': typeof AuthenticatedCourtDashboardRoute
   '/courts': typeof AuthenticatedCourtsRoute
   '/family-events': typeof AuthenticatedFamilyEventsRoute
+  '/fines-collection': typeof AuthenticatedFinesCollectionRoute
   '/people': typeof AuthenticatedPeopleRoute
   '/search': typeof AuthenticatedSearchRoute
+  '/ticket-templates': typeof AuthenticatedTicketTemplatesRoute
   '/explore/$id': typeof ExploreIdRoute
   '/cases/$id': typeof AuthenticatedCasesIdRoute
   '/documents/$id': typeof AuthenticatedDocumentsIdRoute
@@ -191,8 +209,10 @@ export interface FileRoutesById {
   '/_authenticated/court-dashboard': typeof AuthenticatedCourtDashboardRoute
   '/_authenticated/courts': typeof AuthenticatedCourtsRoute
   '/_authenticated/family-events': typeof AuthenticatedFamilyEventsRoute
+  '/_authenticated/fines-collection': typeof AuthenticatedFinesCollectionRoute
   '/_authenticated/people': typeof AuthenticatedPeopleRoute
   '/_authenticated/search': typeof AuthenticatedSearchRoute
+  '/_authenticated/ticket-templates': typeof AuthenticatedTicketTemplatesRoute
   '/explore_/$id': typeof ExploreIdRoute
   '/_authenticated/cases_/$id': typeof AuthenticatedCasesIdRoute
   '/_authenticated/documents/$id': typeof AuthenticatedDocumentsIdRoute
@@ -214,8 +234,10 @@ export interface FileRouteTypes {
     | '/court-dashboard'
     | '/courts'
     | '/family-events'
+    | '/fines-collection'
     | '/people'
     | '/search'
+    | '/ticket-templates'
     | '/explore/$id'
     | '/cases/$id'
     | '/documents/$id'
@@ -235,8 +257,10 @@ export interface FileRouteTypes {
     | '/court-dashboard'
     | '/courts'
     | '/family-events'
+    | '/fines-collection'
     | '/people'
     | '/search'
+    | '/ticket-templates'
     | '/explore/$id'
     | '/cases/$id'
     | '/documents/$id'
@@ -257,8 +281,10 @@ export interface FileRouteTypes {
     | '/_authenticated/court-dashboard'
     | '/_authenticated/courts'
     | '/_authenticated/family-events'
+    | '/_authenticated/fines-collection'
     | '/_authenticated/people'
     | '/_authenticated/search'
+    | '/_authenticated/ticket-templates'
     | '/explore_/$id'
     | '/_authenticated/cases_/$id'
     | '/_authenticated/documents/$id'
@@ -358,6 +384,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFamilyEventsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/fines-collection': {
+      id: '/_authenticated/fines-collection'
+      path: '/fines-collection'
+      fullPath: '/fines-collection'
+      preLoaderRoute: typeof AuthenticatedFinesCollectionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/people': {
       id: '/_authenticated/people'
       path: '/people'
@@ -370,6 +403,13 @@ declare module '@tanstack/react-router' {
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof AuthenticatedSearchRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ticket-templates': {
+      id: '/_authenticated/ticket-templates'
+      path: '/ticket-templates'
+      fullPath: '/ticket-templates'
+      preLoaderRoute: typeof AuthenticatedTicketTemplatesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/explore_/$id': {
@@ -429,8 +469,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCourtDashboardRoute: typeof AuthenticatedCourtDashboardRoute
   AuthenticatedCourtsRoute: typeof AuthenticatedCourtsRoute
   AuthenticatedFamilyEventsRoute: typeof AuthenticatedFamilyEventsRoute
+  AuthenticatedFinesCollectionRoute: typeof AuthenticatedFinesCollectionRoute
   AuthenticatedPeopleRoute: typeof AuthenticatedPeopleRoute
   AuthenticatedSearchRoute: typeof AuthenticatedSearchRoute
+  AuthenticatedTicketTemplatesRoute: typeof AuthenticatedTicketTemplatesRoute
   AuthenticatedCasesIdRoute: typeof AuthenticatedCasesIdRoute
   AuthenticatedDocumentsIdRoute: typeof AuthenticatedDocumentsIdRoute
   AuthenticatedPeopleIdRoute: typeof AuthenticatedPeopleIdRoute
@@ -444,8 +486,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCourtDashboardRoute: AuthenticatedCourtDashboardRoute,
   AuthenticatedCourtsRoute: AuthenticatedCourtsRoute,
   AuthenticatedFamilyEventsRoute: AuthenticatedFamilyEventsRoute,
+  AuthenticatedFinesCollectionRoute: AuthenticatedFinesCollectionRoute,
   AuthenticatedPeopleRoute: AuthenticatedPeopleRoute,
   AuthenticatedSearchRoute: AuthenticatedSearchRoute,
+  AuthenticatedTicketTemplatesRoute: AuthenticatedTicketTemplatesRoute,
   AuthenticatedCasesIdRoute: AuthenticatedCasesIdRoute,
   AuthenticatedDocumentsIdRoute: AuthenticatedDocumentsIdRoute,
   AuthenticatedPeopleIdRoute: AuthenticatedPeopleIdRoute,
