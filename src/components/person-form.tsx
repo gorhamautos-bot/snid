@@ -498,7 +498,11 @@ export function PersonForm({
         }
         await saveExisting({ data: { id: person.id, ...values, wanted_level: wantedLevel, ...(photoPath ? { photo_path: photoPath } : {}) } });
         await saveDocs(person.id);
-        await queryClient.invalidateQueries({ queryKey: ["person", person.id] });
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ["person", person.id] }),
+          queryClient.invalidateQueries({ queryKey: ["people"] }),
+          queryClient.invalidateQueries({ queryKey: ["record-changes"] }),
+        ]);
         toast.success("Changes saved");
         onClose();
       } else {
