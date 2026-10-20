@@ -480,6 +480,66 @@ export type Database = {
           },
         ]
       }
+      police_reports: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          incident_date: string
+          location: string | null
+          officer_name: string | null
+          person_id: string
+          person_role: string
+          report_number: string
+          report_type: string
+          status: string
+          summary: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          incident_date?: string
+          location?: string | null
+          officer_name?: string | null
+          person_id: string
+          person_role?: string
+          report_number?: string
+          report_type: string
+          status?: string
+          summary: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          incident_date?: string
+          location?: string | null
+          officer_name?: string | null
+          person_id?: string
+          person_role?: string
+          report_number?: string
+          report_type?: string
+          status?: string
+          summary?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "police_reports_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "police_reports_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_directory_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profile_change_requests: {
         Row: {
           before_values: Json
@@ -599,6 +659,69 @@ export type Database = {
           table_name?: string
         }
         Relationships: []
+      }
+      traffic_tickets: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          fine_amount: number | null
+          id: string
+          location: string | null
+          notes: string | null
+          officer_name: string | null
+          person_id: string
+          plate_number: string | null
+          status: string
+          ticket_number: string
+          violation: string
+          violation_date: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          fine_amount?: number | null
+          id?: string
+          location?: string | null
+          notes?: string | null
+          officer_name?: string | null
+          person_id: string
+          plate_number?: string | null
+          status?: string
+          ticket_number?: string
+          violation: string
+          violation_date?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          fine_amount?: number | null
+          id?: string
+          location?: string | null
+          notes?: string | null
+          officer_name?: string | null
+          person_id?: string
+          plate_number?: string | null
+          status?: string
+          ticket_number?: string
+          violation?: string
+          violation_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "traffic_tickets_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "traffic_tickets_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_directory_people"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
