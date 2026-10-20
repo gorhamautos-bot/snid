@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add a Courts-linked fines collection page using guarded payments and outstanding balances, plus staff-managed reusable ticket templates and one-click dashboard ticket prefilling.
+
 - [x] Add 36-month ticket removal notices, one-time admin/manager restoration and permanent removal 24 months after restoration on Courts Dashboard, Cases and Public page, preserving privacy and audits. Verified all three notices, restore/reload/profile linkage, permanent deletion with no second restore, signed-out privacy, rollback calendar-boundary/payment checks and 24 passing tests; temporary records removed.
 
 - [x] Add role-restricted ticket processing on Courts Dashboard and Search: officer assignment, due dates and recorded payment tracking linked to tickets. Verified dashboard assignment/date and Search partial/full payments, saved paid status/reload/profile linkage; 20 tests and rollback-only role/payment guard checks passed, no browser errors; temporary records removed.
