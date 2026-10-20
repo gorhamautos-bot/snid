@@ -15,7 +15,8 @@ const ownershipLabels: Record<Exclude<VehicleOwnership, "">, string> = {
 type Props = {
   courts: string[];
   court: string;
-  onCourtChange: (court: string) => void;
+  /** Optional only when showCourtSelector is false (e.g. profile sections). */
+  onCourtChange?: (court: string) => void;
   query: string;
   onQueryChange: (query: string) => void;
   onSubmit: () => void;
@@ -33,12 +34,12 @@ type Props = {
 export function RecordSearchControls({ courts, court, onCourtChange, query, onQueryChange, onSubmit, queryLabel = "Case number or offense", queryPlaceholder = "Search case number or offense…", idPrefix = "record", showCourtSelector = true, ownership = "", onOwnershipChange }: Props) {
   const [selectorOpen, setSelectorOpen] = useState(false);
   const pickCourt = (name: string) => {
-    onOwnershipChange?.("");
-    onCourtChange(name);
+    onCourtChange?.("");
+    onCourtChange?.(name);
     setSelectorOpen(false);
   };
   const pickOwnership = (value: Exclude<VehicleOwnership, "">) => {
-    onCourtChange("");
+    onCourtChange?.("");
     onOwnershipChange?.(value);
     setSelectorOpen(false);
   };
