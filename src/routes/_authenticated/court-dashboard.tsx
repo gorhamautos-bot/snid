@@ -178,6 +178,8 @@ function CourtDashboardPage() {
             <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setAddKind("vehicle")}><Car className="size-4" />Add vehicle</Button>
             <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setIdentificationOpen(true)}><ContactRound className="size-4" />Record identification</Button>
             <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setIncident("ticket")}><Ticket className="size-4" />Traffic ticket</Button>
+            <Button asChild size="sm" variant="ghost"><Link to="/ticket-templates"><Ticket className="size-4" />Ticket templates</Link></Button>
+            <Button asChild size="sm" variant="ghost"><Link to="/fines-collection"><ClipboardList className="size-4" />Fines collection</Link></Button>
             <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setIncident("report")}><ClipboardList className="size-4" />Police report</Button>
             {selectedCourt && <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setCourtForm("edit")}><Landmark className="size-4" />Edit court</Button>}
           </div>
