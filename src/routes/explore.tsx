@@ -79,7 +79,8 @@ function PublicRecordsPage() {
     [people, q],
   );
 
-  const nothing = !loading && !error && filteredPeople.length === 0;
+  const hasSearch = q.length > 0;
+  const nothing = hasSearch && !loading && !error && filteredPeople.length === 0;
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -131,13 +132,18 @@ function PublicRecordsPage() {
               {error}
             </p>
           )}
-          {nothing && (
+          {!hasSearch && (
+            <p className="text-sm text-muted-foreground">
+              Type a person&apos;s name or city above to search.
+            </p>
+          )}
+          {hasSearch && nothing && (
             <p className="text-sm text-muted-foreground">
               No people match your search.
             </p>
           )}
 
-          {filteredPeople.length > 0 && (
+          {hasSearch && filteredPeople.length > 0 && (
             <div>
               <h2 className="text-lg font-bold tracking-tight">
                 People <span className="text-sm font-normal text-muted-foreground">({filteredPeople.length})</span>
