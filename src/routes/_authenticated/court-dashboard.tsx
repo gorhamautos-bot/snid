@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
-import { searchCourtCases } from "@/lib/court-search";
+import { BANADIR_CITIES, BANADIR_STATE, filterCourtsByLocation, listCourtCases, searchCourtCases } from "@/lib/court-search";
 import { searchPersonOptions } from "@/lib/person-option-search";
 
 import { listPeopleOptions } from "@/lib/people.functions";
@@ -47,8 +47,10 @@ function CourtDashboardPage() {
   const [q, setQ] = useState("");
   const [submittedQ, setSubmittedQ] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
-  const [court, setCourt] = useState("");
-  const [selectorOpen, setSelectorOpen] = useState(false);
+  const [state, setState] = useState("");
+  const [city, setCity] = useState("");
+  const [stateOpen, setStateOpen] = useState(false);
+  const [cityOpen, setCityOpen] = useState(false);
   const [courtForm, setCourtForm] = useState<"add" | "edit" | null>(null);
   const [addPersonOpen, setAddPersonOpen] = useState(false);
   const [addKind, setAddKind] = useState<"case" | "vehicle" | null>(null);
@@ -58,12 +60,13 @@ function CourtDashboardPage() {
   const { data: savedCourts = [] } = useQuery({ queryKey: ["courts"], queryFn: () => loadCourts() });
   const loadPeople = useServerFn(listPeopleOptions);
   const { data: people = [], isFetching: peopleLoading, error: peopleError } = useQuery({ queryKey: ["people-options"], queryFn: () => loadPeople(), enabled: hasSearched });
-  const selectedCourt = savedCourts.find((c) => c.name === court);
-  const courts = [...new Set([...data.map((group) => group.court), ...savedCourts.map((c) => c.name)])].sort((a, b) => a.localeCompare(b));
-  const results = searchCourtCases(data, court, submittedQ);
-  const personResults = searchPersonOptions(people, submittedQ).filter((person) => !results.some((record) => record.person_id === person.id) && (!court || data.some((group) => group.court === court && [...group.pending, ...group.open, ...group.closed].some((record) => record.person_id === person.id))));
-  const courtResults = savedCourts.filter((item) => submittedQ.trim() && (!court || item.name === court) && [item.name, item.case_prefix, item.id].some((value) => value.toLowerCase().includes(submittedQ.trim().toLowerCase())));
+  const selectedCourt = savedCourts.find((c) => c.name.toLowerCase() === city.toLowerCase());
+  const locationGroups = filterCourtsByLocation(data, state, city);
+  const results = submittedQ.trim() ? searchCourtCases(locationGroups, "", submittedQ) : state || city ? listCourtCases(locationGroups) : [];
+  const personResults = searchPersonOptions(people, submittedQ).filter((person) => !results.some((record) => record.person_id === person.id) && (!state && !city || locationGroups.some((group) => [...group.pending, ...group.open, ...group.closed].some((record) => record.person_id === person.id))));
+  const courtResults = savedCourts.filter((item) => submittedQ.trim() && filterCourtsByLocation([{ court: item.name }], state, city).length > 0 && [item.name, item.case_prefix, item.id].some((value) => value.toLowerCase().includes(submittedQ.trim().toLowerCase())));
   const resultCount = results.length + personResults.length + courtResults.length;
+  const locationLabel = city || state;
   return (
     <div className="min-h-screen bg-background">
       <AppHeader />
@@ -79,7 +82,7 @@ function CourtDashboardPage() {
             onSubmit={(e) => {
               e.preventDefault();
               setSubmittedQ(q);
-              setHasSearched(Boolean(court || q.trim()));
+              setHasSearched(Boolean(state || city || q.trim()));
             }}
           >
             <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -92,32 +95,56 @@ function CourtDashboardPage() {
               placeholder="Search everything…"
               className="h-12 min-w-0 flex-1 border-0 bg-transparent px-1 shadow-none focus-visible:ring-0 [&::-webkit-search-cancel-button]:hidden"
             />
-            {q && <Button type="button" variant="ghost" size="icon" className="shrink-0 rounded-full" aria-label="Clear search" onClick={() => { setQ(""); setSubmittedQ(""); setHasSearched(false); }}><X className="size-4" /></Button>}
-            <Button type="submit" size="icon" className="shrink-0 rounded-full" aria-label="Search" disabled={!court && !q.trim()}><Search className="size-4" /></Button>
+            {q && <Button type="button" variant="ghost" size="icon" className="shrink-0 rounded-full" aria-label="Clear search" onClick={() => { setQ(""); setSubmittedQ(""); setHasSearched(Boolean(state || city)); }}><X className="size-4" /></Button>}
+            <Button type="submit" size="icon" className="shrink-0 rounded-full" aria-label="Search" disabled={!state && !city && !q.trim()}><Search className="size-4" /></Button>
           </form>
           <div className="mt-3 text-center text-xs leading-6 text-muted-foreground">Find anyone or anything — people, cases, vehicles and courts, all in one search</div>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2">
-            <Popover open={selectorOpen} onOpenChange={setSelectorOpen}>
+            <Popover open={stateOpen} onOpenChange={setStateOpen}>
               <PopoverTrigger asChild>
-                <Button id="court-selector" variant="ghost" role="combobox" aria-expanded={selectorOpen} aria-label="Court Names" className="max-w-full gap-2 rounded-md text-muted-foreground">
+                <Button id="state-selector" variant="ghost" role="combobox" aria-expanded={stateOpen} aria-label="State Name" className="max-w-full gap-2 rounded-md text-muted-foreground">
                   <Landmark className="size-4 shrink-0" />
-                  <span className="truncate">{court || "All courts"}</span>
+                  <span className="truncate">{state || "State Name"}</span>
                   <ChevronsUpDown className="ml-2 size-4 shrink-0 text-muted-foreground" />
                 </Button>
               </PopoverTrigger>
               <PopoverContent align="start" className="w-72 max-w-[calc(100vw-2rem)] p-0">
                 <Command>
-                  <CommandInput placeholder="Search court names…" aria-label="Search court names" />
                   <CommandList>
-                    <CommandEmpty>No courts found.</CommandEmpty>
                     <CommandGroup>
-                       <CommandItem value="All courts" onSelect={() => { setCourt(""); setSubmittedQ(""); setHasSearched(false); setSelectorOpen(false); }}>
-                         <Check className={!court ? "size-4" : "size-4 invisible"} />
-                         All courts
+                       <CommandItem value="All" onSelect={() => { setState(""); setCity(""); setQ(""); setSubmittedQ(""); setHasSearched(false); setStateOpen(false); }}>
+                         <Check className={!state ? "size-4" : "size-4 invisible"} />
+                         All
                        </CommandItem>
-                      {courts.map((name) => (
-                         <CommandItem key={name} value={name} onSelect={() => { setCourt(name); setQ(""); setSubmittedQ(""); setHasSearched(true); setSelectorOpen(false); }}>
-                          <Check className={court === name ? "size-4" : "size-4 invisible"} />
+                       <CommandItem value={BANADIR_STATE} onSelect={() => { setState(BANADIR_STATE); setCity(""); setQ(""); setSubmittedQ(""); setHasSearched(true); setStateOpen(false); }}>
+                         <Check className={state === BANADIR_STATE ? "size-4" : "size-4 invisible"} />
+                         {BANADIR_STATE}
+                       </CommandItem>
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
+            <Popover open={cityOpen} onOpenChange={setCityOpen}>
+              <PopoverTrigger asChild>
+                <Button id="city-selector" variant="ghost" role="combobox" aria-expanded={cityOpen} aria-label="City Name" disabled={!state} className="max-w-full gap-2 rounded-md text-muted-foreground">
+                  <span className="truncate">{city || "City Name"}</span>
+                  <ChevronsUpDown className="ml-2 size-4 shrink-0 text-muted-foreground" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="start" className="w-72 max-w-[calc(100vw-2rem)] p-0">
+                <Command>
+                  <CommandInput placeholder="Search city names…" aria-label="Search city names" />
+                  <CommandList>
+                    <CommandEmpty>No cities found.</CommandEmpty>
+                    <CommandGroup>
+                       <CommandItem value="All" onSelect={() => { setCity(""); setQ(""); setSubmittedQ(""); setHasSearched(true); setCityOpen(false); }}>
+                         <Check className={!city ? "size-4" : "size-4 invisible"} />
+                         All
+                       </CommandItem>
+                      {BANADIR_CITIES.map((name) => (
+                         <CommandItem key={name} value={name} onSelect={() => { setCity(name); setQ(""); setSubmittedQ(""); setHasSearched(true); setCityOpen(false); }}>
+                          <Check className={city === name ? "size-4" : "size-4 invisible"} />
                           {name}
                         </CommandItem>
                       ))}
@@ -138,11 +165,11 @@ function CourtDashboardPage() {
           <div className="border-t border-border pt-6">
           <p role="status" className="text-sm text-muted-foreground">
             {peopleLoading ? "Searching…" : resultCount > 0
-              ? `${resultCount} result${resultCount === 1 ? "" : "s"} found for “${submittedQ.trim() || court}”.`
-              : `No results found for “${submittedQ.trim() || court}”.`}
+              ? `${resultCount} result${resultCount === 1 ? "" : "s"} found for “${submittedQ.trim() || locationLabel}”.`
+              : `No results found for “${submittedQ.trim() || locationLabel}”.`}
           </p>
           {peopleError && <p role="alert" className="mt-3 text-sm text-destructive">Could not search people. Try again.</p>}
-          <ul className="mt-3 divide-y divide-border">{courtResults.map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span>{item.name} · {item.case_prefix}</span><Button variant="outline" onClick={() => { setCourt(item.name); setCourtForm("edit"); }}>Edit court</Button></li>)}{personResults.map((person) => <li key={person.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span className="min-w-0 break-words font-medium">{person.full_name}</span><PersonEditButton personId={person.id} /></li>)}</ul>
+          <ul className="mt-3 divide-y divide-border">{courtResults.map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span>{item.name} · {item.case_prefix}</span><Button variant="outline" onClick={() => { setState(BANADIR_STATE); setCity(item.name); setCourtForm("edit"); }}>Edit court</Button></li>)}{personResults.map((person) => <li key={person.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span className="min-w-0 break-words font-medium">{person.full_name}</span><PersonEditButton personId={person.id} /></li>)}</ul>
           <ul className="mt-3 divide-y divide-border">
             {results.map((record) => (
               <li key={record.id} className="overflow-hidden">
