@@ -53,9 +53,7 @@ export function AppHeader() {
             Renewals
           </Link>
         </nav>
-        {staffPage && <Button variant="outline" onClick={() => setEditing(true)}>Find / edit person</Button>}
       </div>
-      <Modal open={editing} title="Find person" onClose={() => setEditing(false)}><CourtPersonSearch /></Modal>
     </header>
   );
 }
