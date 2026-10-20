@@ -62,7 +62,7 @@ function CourtDashboardPage() {
   const { data: people = [], isFetching: peopleLoading, error: peopleError } = useQuery({ queryKey: ["people-options"], queryFn: () => loadPeople(), enabled: hasSearched });
   const selectedCourt = savedCourts.find((c) => c.name.toLowerCase() === city.toLowerCase());
   const locationGroups = filterCourtsByLocation(data, state, city);
-  const results = searchCourtCases(locationGroups, "", submittedQ);
+  const results = submittedQ.trim() ? searchCourtCases(locationGroups, "", submittedQ) : state || city ? listCourtCases(locationGroups) : [];
   const personResults = searchPersonOptions(people, submittedQ).filter((person) => !results.some((record) => record.person_id === person.id) && (!state && !city || locationGroups.some((group) => [...group.pending, ...group.open, ...group.closed].some((record) => record.person_id === person.id))));
   const courtResults = savedCourts.filter((item) => submittedQ.trim() && filterCourtsByLocation([{ court: item.name }], state, city).length > 0 && [item.name, item.case_prefix, item.id].some((value) => value.toLowerCase().includes(submittedQ.trim().toLowerCase())));
   const resultCount = results.length + personResults.length + courtResults.length;
