@@ -46,7 +46,23 @@ export function RecordEditForm({ personId, record, open, onClose, defaultJurisdi
   if (!canEditOfficialDetails(pathname)) return null;
   return <Modal open={open} title={record ? "Edit criminal record" : "Add criminal record"} onClose={onClose}>
     <form onSubmit={submit} className="space-y-4">
-      {recordFields.map(([key, label, type]) => <div key={key}><label className="field-label" htmlFor={`record-${key}`}>{label}</label><input id={`record-${key}`} className="field-input" type={type} required={key === "offense"} readOnly={key === "case_number"} placeholder={key === "case_number" ? "Assigned on save · YYYY-MM-####" : undefined} value={values[key]} onChange={(e) => setValues({ ...values, [key]: e.target.value })} /></div>)}
+      {recordFields.slice(0, 3).map(([key, label, type]) => <div key={key}><label className="field-label" htmlFor={`record-${key}`}>{label}</label><input id={`record-${key}`} className="field-input" type={type} required={key === "offense"} readOnly={key === "case_number"} placeholder={key === "case_number" ? "Assigned on save · YYYY-MM-####" : undefined} value={values[key]} onChange={(e) => setValues({ ...values, [key]: e.target.value })} /></div>)}
+      <div>
+        <label className="field-label" htmlFor="record-jurisdiction">Court name</label>
+        {!customCourt && !(values.jurisdiction && !courtOptions.includes(values.jurisdiction)) ? (
+          <select id="record-jurisdiction" className="field-input" value={values.jurisdiction} onChange={(e) => { const v = e.target.value; if (v === "__other__") { setCustomCourt(true); setValues({ ...values, jurisdiction: "" }); } else setValues({ ...values, jurisdiction: v }); }}>
+            <option value="">— Choose court —</option>
+            {courtOptions.map((name) => <option key={name} value={name}>{name}</option>)}
+            <option value="__other__">Other court (type it)</option>
+          </select>
+        ) : (
+          <>
+            <input id="record-jurisdiction" className="field-input" type="text" placeholder="Court name" value={values.jurisdiction} onChange={(e) => setValues({ ...values, jurisdiction: e.target.value })} />
+            {courtOptions.length > 0 && <button type="button" className="mt-1 text-xs text-muted-foreground underline" onClick={() => { setCustomCourt(false); setValues({ ...values, jurisdiction: "" }); }}>Choose from the court list instead</button>}
+          </>
+        )}
+      </div>
+      {recordFields.slice(3).map(([key, label, type]) => <div key={key}><label className="field-label" htmlFor={`record-${key}`}>{label}</label><input id={`record-${key}`} className="field-input" type={type} required={key === "offense"} readOnly={key === "case_number"} placeholder={key === "case_number" ? "Assigned on save · YYYY-MM-####" : undefined} value={values[key]} onChange={(e) => setValues({ ...values, [key]: e.target.value })} /></div>)}
       <div><label className="field-label" htmlFor="record-status">Case status</label><select id="record-status" className={caseStatusSelectClass(values.status)} value={values.status} onChange={(e) => setValues({ ...values, status: e.target.value })}><option value="">—</option>{statuses.map((status) => <option key={status}>{status}</option>)}</select></div>
       <div><label className="field-label" htmlFor="record-notes">Notes</label><textarea id="record-notes" className="field-input min-h-20" value={values.notes} onChange={(e) => setValues({ ...values, notes: e.target.value })} /></div>
       <div className="flex justify-end gap-2"><Button variant="outline" type="button" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Saving…" : record ? "Save changes" : "Add record"}</Button></div>
