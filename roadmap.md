@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add country code and area code/number phone entry with Somalia auto-selection; verify saving and legacy preservation.
+
 - [x] Expand profile criminal-record search to case number, offense, open, under investigation, pending and closed cases; 34 tests passed, saved closed-case/number/offense matches and other-status empty results verified with Enter/Search, mobile layout checked, no runtime errors and build OK. Under investigation search matches saved values if present; existing editors still offer PENDING/OPEN/CLOSED only.
 
 - [x] Prepare privacy-limited renewal receipt and optional printing behind authoritative completion; 32 tests passed, valid public submission shows no false success or receipt, build OK. Successful receipt display/printing remains unverified until the completion service is connected.

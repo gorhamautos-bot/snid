@@ -17,7 +17,7 @@
 - Keep identification dates in a shared browser-safe validation schema and expiry display; derive expiry from the issued date with a shared browser-safe helper (NIRA +10 years, driver license +3 years) and a database trigger for every saved write; reuse staff-only person-files uploads with explicit document types so ID card and license files stay protected.
 - List identification files in a shared browser component and mount the shared viewer only on click, so pending object URLs and saved signed URLs are created on demand; keep separate upload queues per identification type to avoid mixing documents. Use replaced_at on person_files, a serialized replacement trigger and a partial unique index for current identification images; preserve archived file dates as read-only and reuse the shared searchable history on forms and profile pages so replacement never loses old files.
 - Filter identification history and profile document lists through the shared browser-safe identification-search helper with explicit profile/type boundaries and tests; this prevents blank searches and ambiguous filenames from exposing or mixing archived identification images.
-- Use the shared signed-file viewer and removal-request controls for uploaded files; database functions atomically review requests and retain decisions, with reviewer role checks both server-side and in the database.
+- Use shared signed-file viewing and role-checked direct removal; approval queues remain removed.
 - Derive vehicle expiry with a shared browser-safe calendar-year helper for read-only form previews and a database trigger for every saved write; this keeps direct writes consistent with forms and existing audit triggers.
 - Reuse record/vehicle action controls across search, court, case and profile surfaces; load the saved record before editing to avoid overwriting omitted fields.
 - Update family relationships in place using the viewing person's relationship direction and retain saved marriage/divorce dates, so editing never requires deletion.
@@ -34,3 +34,4 @@
 
 - Derive current plate/ID countdowns with shared browser-safe expiry helpers; archived images show overdue days, not renewal prompts.
 - Separate identity, renewal and code functions; test gates and project masked receipts only from confirmed payment and renewal, failing closed otherwise.
+- Shared browser-safe phone helpers store edited international numbers; preserve untouched legacy values to avoid speculative conversion.
