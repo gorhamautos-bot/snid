@@ -16,17 +16,21 @@ const recordFields = [
   ["offense", "Offense", "text"], ["offense_date", "Offense date", "date"], ["case_number", "Case number", "text"], ["jurisdiction", "Court Names", "text"], ["sentence", "Sentence Date (Jail Time)", "text"],
 ] as const;
 
-export function RecordEditForm({ personId, record, open, onClose }: { personId: string; record?: CriminalRecordRow | null; open: boolean; onClose: () => void }) {
+export function RecordEditForm({ personId, record, open, onClose, defaultJurisdiction }: { personId: string; record?: CriminalRecordRow | null; open: boolean; onClose: () => void; defaultJurisdiction?: string }) {
   const { pathname } = useLocation();
   const qc = useQueryClient();
   const add = useServerFn(addCriminalRecord);
   const update = useServerFn(updateCriminalRecord);
+  const loadCourts = useServerFn(listCourts);
+  const { data: savedCourts = [] } = useQuery({ queryKey: ["courts"], queryFn: () => loadCourts(), enabled: open });
   const [values, setValues] = useState(emptyRecord);
   const [busy, setBusy] = useState(false);
+  const [customCourt, setCustomCourt] = useState(false);
+  const courtOptions = [...new Set([...savedCourts.map((c) => c.name), ...BANADIR_CITIES])].sort((a, b) => a.localeCompare(b));
   useEffect(() => {
-    if (!open) return;
-    setValues(record ? { offense: record.offense, offense_date: record.offense_date ?? "", case_number: record.case_number ?? "", jurisdiction: record.jurisdiction ?? "", status: record.status ?? "", sentence: record.sentence ?? "", notes: record.notes ?? "" } : emptyRecord);
-  }, [open, record]);
+    if (!open) { setCustomCourt(false); return; }
+    setValues(record ? { offense: record.offense, offense_date: record.offense_date ?? "", case_number: record.case_number ?? "", jurisdiction: record.jurisdiction ?? "", status: record.status ?? "", sentence: record.sentence ?? "", notes: record.notes ?? "" } : { ...emptyRecord, jurisdiction: defaultJurisdiction ?? "" });
+  }, [open, record, defaultJurisdiction]);
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setBusy(true);
     try {
