@@ -55,4 +55,9 @@ describe("state and city location filter", () => {
   it("shows nothing for a city outside the saved records", () => {
     expect(filterCourtsByLocation(groups, "Banadir", "Waberi")).toEqual([]);
   });
+  it("lists every case in the selected location without a typed search", () => {
+    const selected = filterCourtsByLocation(courts, "Banadir", "");
+    expect(listCourtCases(selected).map((item) => item.id)).toEqual(["case-1", "case-2"]);
+    expect(listCourtCases(filterCourtsByLocation(courts, "Banadir", "Karaan")).map((item) => item.id)).toEqual(["case-2"]);
+  });
 });
