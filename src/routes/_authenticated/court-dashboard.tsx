@@ -116,7 +116,7 @@ function CourtDashboardPage() {
                          All courts
                        </CommandItem>
                       {courts.map((name) => (
-                         <CommandItem key={name} value={name} onSelect={() => { setCourt(name); setQ(""); setSubmittedQ(""); setHasSearched(false); setSelectorOpen(false); }}>
+                         <CommandItem key={name} value={name} onSelect={() => { setCourt(name); setQ(""); setSubmittedQ(""); setHasSearched(true); setSelectorOpen(false); }}>
                           <Check className={court === name ? "size-4" : "size-4 invisible"} />
                           {name}
                         </CommandItem>
