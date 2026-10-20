@@ -3,11 +3,21 @@ export type SearchableRecord = {
   offense: string;
   case_number: string | null;
   jurisdiction: string | null;
+  status?: string | null;
 };
+
+function normalizeStatus(value: string): string {
+  return value.trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+}
+
+function searchedStatus(query: string): string | null {
+  const value = normalizeStatus(query).replace(/ cases?$/, "");
+  return ["open", "under investigation", "pending", "closed"].includes(value) ? value : null;
+}
 
 /**
  * Filter criminal records by court name and/or a free-text term
- * (case number or offense — person pages list one person's cases only,
+ * (case number, offense or status — person pages list one person's cases only,
  * so names are never matched). Mirrors searchCourtCases: an unknown
  * court matches nothing, empty inputs match everything.
  */
@@ -17,11 +27,13 @@ export function searchCriminalRecords<T extends SearchableRecord>(
   query: string,
 ): T[] {
   const term = query.trim().toLowerCase();
+  const status = searchedStatus(query);
   const courtName = court.trim().toLowerCase();
   if (!courtName && !term) return records;
   return records.filter((record) => {
     if (courtName && (record.jurisdiction ?? "").trim().toLowerCase() !== courtName) return false;
     if (!term) return true;
+    if (status) return normalizeStatus(record.status ?? "") === status;
     return [record.offense, record.case_number].some((value) =>
       value?.toLowerCase().includes(term),
     );
