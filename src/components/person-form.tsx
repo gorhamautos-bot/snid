@@ -352,6 +352,7 @@ export function PersonForm({
         .then((res) => {
           if (cancelled) return;
           setWantedLevel(res.person.wanted_level as 1 | 2 | 3 | 4 | 5 | null);
+          setIdType(res.person.national_id ? "nira" : res.person.driver_license_number ? "license" : "");
           setPhoneEntry(splitPhoneEntry(res.person.phone ?? ""));
           setPhoneEdited(false);
           setValues((current) => {
