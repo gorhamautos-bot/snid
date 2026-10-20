@@ -1,7 +1,7 @@
 # Roadmap
 
 - [x] Keep completed-profile deletion off Courts Dashboard and available only on Registry for admins/managers; 25 tests passed, signed-in temporary saved-profile deletion verified after reload and temporary record removed; no browser errors.
-- [ ] Combine Dashboard add/person controls into one button with unified search and retained add/edit actions.
+- [x] Combine Dashboard controls into one Search everything button; search names, DOB and saved case/plate/ID/license/court identifiers; retain all four add actions. 77 tests passed; signed-in saved-name results, add dialogs and mobile fit verified, no browser errors, build OK.
 
 - [x] Enable direct court/person additions and staff person browsing on Courts Dashboard; shared person editor now exposes and saves existing vehicles/criminal records, official details, family and uploads. 65 tests passed; signed-in official save/reload/read-back verified and original value restored; direct court/person/case actions checked, no runtime errors, build OK. Security, validation and automatic identifiers/expiry remain protected.
 
