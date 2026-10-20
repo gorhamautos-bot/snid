@@ -363,7 +363,7 @@ function PersonDetailPage() {
                     <>
                       <span className={`font-semibold text-base ${overdue ? "text-destructive" : "text-foreground"}`}>{value}</span>
                       {(person.national_id_issued_date || person.national_id_expiry_date) && (
-                        <span className="ml-auto flex flex-wrap items-baseline gap-x-4">
+                        <span className="ml-auto mr-24 flex flex-wrap items-baseline gap-x-4">
                           {person.national_id_issued_date && (
                             <span className="font-semibold text-foreground">Issued {person.national_id_issued_date}</span>
                           )}
