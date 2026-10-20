@@ -22,7 +22,7 @@ function expiryLine(date: string | null | undefined): StatusLine {
   return null;
 }
 
-function isActiveCase(status: string | null | undefined): boolean {
+export function isActiveCase(status: string | null | undefined): boolean {
   return (status ?? "").trim().toUpperCase() !== "CLOSED";
 }
 
