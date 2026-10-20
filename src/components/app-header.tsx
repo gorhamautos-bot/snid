@@ -1,7 +1,4 @@
 import { Link, useMatches } from "@tanstack/react-router";
-import { useState } from "react";
-import { Modal, Button } from "@/components/ui-bits";
-import { CourtPersonSearch } from "@/components/court-person-search";
 
 export function AppHeader() {
   const [editing, setEditing] = useState(false);
