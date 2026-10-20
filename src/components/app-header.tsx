@@ -1,7 +1,6 @@
-import { Link, useMatches } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 
 export function AppHeader() {
-  const staffPage = useMatches().some((match) => match.routeId.startsWith("/_authenticated"));
   return (
     <header className="border-b border-border bg-card">
       <div className="page-shell flex flex-wrap items-center gap-4 py-4">
