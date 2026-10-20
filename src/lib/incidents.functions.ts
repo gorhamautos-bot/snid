@@ -1,8 +1,9 @@
+import { activeTicketFilter } from "@/lib/ticket-lifecycle";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { policeReportInputSchema, trafficTicketInputSchema } from "@/lib/incident-input";
-import { matchesTicketFilters, ticketFiltersSchema, ticketRetentionCutoff, ticketUpdateSchema } from "@/lib/ticket-search";
+import { matchesTicketFilters, ticketFiltersSchema, ticketUpdateSchema } from "@/lib/ticket-search";
 import { ticketPaymentSchema, ticketProcessingSchema } from "@/lib/ticket-processing";
 
 export const createTrafficTicket = createServerFn({ method: "POST" })
@@ -28,7 +29,7 @@ export const listPersonIncidents = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ personId: z.string().uuid() }).parse(data))
   .handler(async ({ data, context }) => {
     const [tickets, reports] = await Promise.all([
-      context.supabase.from("traffic_tickets").select("*").eq("person_id", data.personId).gte("created_at", ticketRetentionCutoff(new Date())).order("violation_date", { ascending: false }),
+      context.supabase.from("traffic_tickets").select("*").eq("person_id", data.personId).is("removed_at", null).or(activeTicketFilter(new Date())).order("violation_date", { ascending: false }),
       context.supabase.from("police_reports").select("*").eq("person_id", data.personId).order("incident_date", { ascending: false }),
     ]);
     if (tickets.error) throw new Error(tickets.error.message);
@@ -41,10 +42,10 @@ export const listTrafficTickets = createServerFn({ method: "GET" })
   .inputValidator((data) => ticketFiltersSchema.parse(data))
   .handler(async ({ data, context }) => {
     const tickets = [];
-    const cutoff = ticketRetentionCutoff(new Date());
+    const lifecycle = activeTicketFilter(new Date());
     for (let offset = 0; ; offset += 500) {
       const { data: rows, error } = await context.supabase.from("traffic_tickets")
-        .select("*, people!inner(full_name), ticket_payments(id, amount, payment_date, reference, created_at)").gte("created_at", cutoff)
+        .select("*, people!inner(full_name), ticket_payments(id, amount, payment_date, reference, created_at)").is("removed_at", null).or(lifecycle)
         .order("created_at", { ascending: false }).order("id").range(offset, offset + 499);
       if (error) throw new Error(error.message);
       tickets.push(...(rows ?? []));
@@ -62,7 +63,7 @@ export const updateTrafficTicket = createServerFn({ method: "POST" })
     if (permissionError || !allowed) throw new Error("Only admins, managers and supervisors may process tickets");
     const { data: row, error } = await context.supabase.from("traffic_tickets")
       .update({ status: data.status, officer_name: data.officer_name })
-      .eq("id", data.id).eq("person_id", data.personId).gte("created_at", ticketRetentionCutoff(new Date()))
+      .eq("id", data.id).eq("person_id", data.personId).is("removed_at", null).or(activeTicketFilter(new Date()))
       .select("id").single();
     if (error) throw new Error(error.message);
     return row;
@@ -91,7 +92,7 @@ export const processTrafficTicket = createServerFn({ method: "POST" })
     if (data.assigned_officer_id && !officer) throw new Error("Choose an approved officer");
     const { data: row, error } = await context.supabase.from("traffic_tickets")
       .update({ status: data.status, due_date: data.due_date, assigned_officer_id: data.assigned_officer_id, officer_name: officer?.name ?? null })
-      .eq("id", data.id).eq("person_id", data.personId).gte("created_at", ticketRetentionCutoff(new Date())).select("id").single();
+      .eq("id", data.id).eq("person_id", data.personId).is("removed_at", null).or(activeTicketFilter(new Date())).select("id").single();
     if (error) throw new Error(error.message);
     return row;
   });

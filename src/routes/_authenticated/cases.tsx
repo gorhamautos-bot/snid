@@ -1,3 +1,4 @@
+import { TicketRetentionNotice } from "@/components/ticket-retention-notice";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -49,6 +50,7 @@ function CasesPage() {
         <h1 className="text-2xl font-bold tracking-tight">Cases</h1>
         <div className="mt-4"><AddRecordActions /></div>
         <p className="mt-1 text-sm text-muted-foreground">Track every criminal case in one place.</p>
+        <TicketRetentionNotice />
         <CasesSection />
       </main>
     </div>
