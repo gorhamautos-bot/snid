@@ -1,6 +1,6 @@
 import { getCountries, getCountryCallingCode, parsePhoneNumberFromString } from "libphonenumber-js";
 export type PhoneEntryValue = { countryCode: string; number: string };
-const callingCodes = new Set(getCountries().map(getCountryCallingCode));
+const callingCodes = new Set(getCountries().map((country) => getCountryCallingCode(country)));
 export function splitPhoneEntry(phone: string): PhoneEntryValue {
   if (phone.trim().startsWith("+")) {
     const parsed = parsePhoneNumberFromString(phone);
