@@ -604,7 +604,7 @@ export const updateRelationship = createServerFn({ method: "POST" })
 export const listPeopleOptions = createServerFn({ method: "GET" }).handler(async () => {
   const { data, error } = await getSupabase()
     .from("people")
-    .select("id, full_name, first_name, middle_name, last_name, date_of_birth, national_id, driver_license_number, vehicles(plate_number)")
+    .select("id, full_name, first_name, middle_name, last_name, date_of_birth, national_id, driver_license_number, vehicles(plate_number), criminal_records(case_number)")
     .order("full_name")
     .limit(1000);
   if (error) throw error;

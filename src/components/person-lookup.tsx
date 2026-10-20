@@ -5,7 +5,7 @@ import { listPeopleOptions } from "@/lib/people.functions";
 import { Button } from "@/components/ui-bits";
 import { completePersonLookup, emptyPersonLookup, findPersonByFullDetails, findPersonByIdentityDetails, type PersonLookup } from "@/lib/person-option-search";
 
-export function PersonLookupForm({ identityOnly = true, onSelect }: { identityOnly?: boolean; onSelect: (id: string) => void }) {
+export function PersonLookupForm({ onSelect }: { onSelect: (id: string) => void }) {
   const [details, setDetails] = useState(emptyPersonLookup);
   const [submitted, setSubmitted] = useState<PersonLookup | null>(null);
   const [personId, setPersonId] = useState("");
@@ -16,8 +16,8 @@ export function PersonLookupForm({ identityOnly = true, onSelect }: { identityOn
   return <>
     <form className="mb-4 space-y-3" onSubmit={(e) => { e.preventDefault(); if (completePersonLookup(details)) setSubmitted({ ...details }); setPersonId(""); }}>
       <div className="grid gap-3 sm:grid-cols-2">{([["first_name", "First name"], ["middle_name", "MIDDLE NAME"], ["last_name", "Last name"], ["date_of_birth", "Date of birth"]] as const).map(([key, label]) => <div key={key}><label className="field-label" htmlFor={`person-find-${key}`}>{label}</label><input id={`person-find-${key}`} className="field-input" type={key === "date_of_birth" ? "date" : "text"} required={key !== "middle_name"} value={details[key]} onChange={(e) => change(key, e.target.value)} /></div>)}</div>
-      <div><label className="field-label" htmlFor="person-find-type">Identification type</label><select id="person-find-type" className="field-input" value={details.identifier_type} onChange={(e) => { change("identifier_type", e.target.value); change("identifier", ""); }}><option value="national_id">ID Number (NIRA)</option><option value="driver_license_number">Driver License Number</option>{!identityOnly && <><option value="plate_number">Plate number</option><option value="registration_number">Registration number</option></>}</select></div>
-      <div><label className="field-label" htmlFor="person-find-identifier">{details.identifier_type === "national_id" ? "ID Number (NIRA)" : details.identifier_type === "driver_license_number" ? "Driver License Number" : details.identifier_type === "plate_number" ? "Plate number" : "Registration number"}</label><input id="person-find-identifier" required className="field-input" value={details.identifier} onChange={(e) => change("identifier", e.target.value)} /></div>
+      <div><label className="field-label" htmlFor="person-find-type">Identification type</label><select id="person-find-type" className="field-input" value={details.identifier_type} onChange={(e) => { change("identifier_type", e.target.value); change("identifier", ""); }}><option value="national_id">ID Number (NIRA)</option><option value="driver_license_number">Driver License Number</option><option value="case_number">Case Number</option><option value="plate_number">Plate Number</option><option value="registration_number">Registration Number</option></select></div>
+      <div><label className="field-label" htmlFor="person-find-identifier">{details.identifier_type === "national_id" ? "ID Number (NIRA)" : details.identifier_type === "driver_license_number" ? "Driver License Number" : details.identifier_type === "case_number" ? "Case Number" : details.identifier_type === "plate_number" ? "Plate Number" : "Registration Number"}</label><input id="person-find-identifier" required className="field-input" value={details.identifier} onChange={(e) => change("identifier", e.target.value)} /></div>
       <Button type="submit" disabled={!completePersonLookup(details) || isFetching}>Search</Button>
     </form>
     {error && <p role="alert" className="mb-3 text-sm text-destructive">Could not load people. Close and try again.</p>}

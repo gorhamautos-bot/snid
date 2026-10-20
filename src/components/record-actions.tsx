@@ -18,7 +18,7 @@ export function AddRecordActions() {
   return <>
     <div className="flex flex-wrap gap-2">{officialEditable && <Button onClick={() => setKind("case")}>+ Add criminal record</Button>}<Button variant="outline" onClick={() => setKind("vehicle")}>+ Add vehicle</Button></div>
     <Modal open={kind !== null && !ready} title="Select person" onClose={close}>
-      <PersonLookupForm identityOnly={kind === "case"} onSelect={(id) => { setPersonId(id); setReady(true); }} />
+      <PersonLookupForm onSelect={(id) => { setPersonId(id); setReady(true); }} />
     </Modal>
     {ready && kind === "case" && <RecordEditForm personId={personId} open onClose={close} />}
     {ready && kind === "vehicle" && <VehicleEditForm personId={personId} open onClose={close} />}
