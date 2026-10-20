@@ -97,7 +97,6 @@ export const processTrafficTicket = createServerFn({ method: "POST" })
     return row;
   });
 
-export const recordTicketPayment = createServerFn({ method: "POST" })
 export const assignTrafficTicket = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => ticketProcessingSchema.omit({ status: true }).parse(data))

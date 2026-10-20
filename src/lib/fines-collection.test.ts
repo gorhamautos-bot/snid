@@ -1,6 +1,18 @@
 import { describe, it, expect } from "vitest";
 import { finesCollectionTotals } from "./fines-collection";
 import { ticketTemplateDefaults, ticketTemplateSchema } from "./ticket-templates";
+import { isTicketCourtPage } from "./ticket-location";
+import { ticketProcessingSchema } from "./ticket-processing";
+
+it("allows payments and disposition only on court pages", () => {
+  expect(isTicketCourtPage("/search")).toBe(false);
+  expect(isTicketCourtPage("/court-dashboard")).toBe(true);
+  expect(isTicketCourtPage("/fines-collection")).toBe(true);
+});
+it("assignment input cannot change ticket status", () => {
+  const data = ticketProcessingSchema.omit({ status: true }).parse({ id: "11111111-1111-4111-8111-111111111111", personId: "22222222-2222-4222-8222-222222222222", status: "paid", assigned_officer_id: "", due_date: "" });
+  expect(data).not.toHaveProperty("status");
+});
 
 describe("fines collection", () => {
   it("deducts partial payments from outstanding unpaid fines", () => {
