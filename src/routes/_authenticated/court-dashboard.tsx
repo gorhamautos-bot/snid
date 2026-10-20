@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, ChevronsUpDown, Search, Plus, UserRound, Landmark, FileText, Car, X } from "lucide-react";
+import { Check, ChevronsUpDown, Search, UserRound, Landmark, FileText, Car, X } from "lucide-react";
 import { queryOptions, useSuspenseQuery, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listCourts } from "@/lib/courts.functions";
