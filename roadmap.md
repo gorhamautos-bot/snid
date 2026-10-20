@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Make the Add criminal record/Add vehicle person selector searchable by first, middle and last names, birth date, NIRA, driver license and plate/registration number; keep selection on the same page.
+
 - [x] Add same-page person editing across staff search/results and restrict existing criminal, marriage and military editors to Courts Dashboard; initial entries remain available, official fields excluded from ordinary updates. 74 tests passed; same-page name/status save and read-back verified, test values restored, case-page controls removed and build OK. Public pages remain read-only.
 
 - [x] Expand all profiles’ old-vehicle search by plate/registration, color, make, model and year; 47 search/history tests passed, signed-in saved old vehicle matched by plate and make, unmatched search empty, no browser errors. Saved deleted example has no color/model/year; those fields verified by helper tests.
