@@ -11,7 +11,7 @@
 
 - Use tested browser-safe, person-scoped search helpers: statuses match saved status exactly; vehicle searches include saved/deleted vehicles by plate/registration, color, make, model and year.
 - Preserve database/server deletion role guards and hide unavailable actions. Whole-profile controls use the Registry-only location helper; linked-record scope stays unchanged.
-- Audit writes via immutable triggers with actor and before/after values.
+- Audit immutable writes with actor and before/after values.
 - Reuse inline person dialogs; gate official editors to Courts Dashboard. Ordinary updates exclude official fields; separate staff-validated functions save them.
 - Validate vehicle plate dates in a browser-safe shared schema and persist nullable date columns; retain deprecated insurance data rather than converting free text into dates.
 - Keep identification dates in a shared browser-safe validation schema and expiry display; derive expiry from the issued date with a shared browser-safe helper (NIRA +10 years, driver license +3 years) and a database trigger for every saved write; reuse staff-only person-files uploads with explicit document types so ID card and license files stay protected.
@@ -29,11 +29,11 @@
 - Records are staff-only: pages under `src/routes/_authenticated/` require a signed-in account with an approved staff role, and database policies on all app tables (people, criminal_records, family_relationships, vehicles, case_status_history, person_files, courts) and the person-files storage bucket allow only staff via `is_staff(auth.uid())`. Do not reintroduce open (anon) policies on those tables.
 - Public exception (user-approved): the `/explore` page lets signed-out visitors browse a limited, read-only directory through the `public_directory_people`, `public_directory_cases` and `public_directory_vehicles` views (names, city, photo, wanted level, case offense/status/court/plate only — no IDs, addresses, contacts, family links, notes or documents) and read profile-photo files via the "Public read profile photos" storage policy. Keep those views narrow; never widen them to full table rows or non-photo files. All writes stay staff-only.
 
-- Tickets use authenticated linked reads/shared filters and system-only daily retention; preserve audits/deletion guards.
+- Tickets share authenticated filters/processing and system-only retention; assignments/payments use guarded DB writes and immutable audits.
 
 - Derive current plate/ID countdowns with shared browser-safe expiry helpers; archived images show overdue days, not renewal prompts.
 - Separate identity, renewal and code functions; test gates and project masked receipts only from confirmed payment and renewal, failing closed otherwise.
-- Preserve international phones via shared helpers.
+- Preserve international phones with shared helpers.
 - Lazy-load browser OCR; never store scans. Use staff-validated type-scoped ID saves/matches; retain court filters.
 
 - Share person-status validation/filtering across staff forms and dashboard people/cases; manual/scanned matches agree, case status and public views unchanged.
