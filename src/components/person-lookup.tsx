@@ -28,10 +28,10 @@ export function PersonLookupForm({ onSelect }: { onSelect: (id: string) => void 
     </form>}
     {error && <p role="alert" className="mb-3 text-sm text-destructive">Could not load people. Close and try again.</p>}
     {isFetching && <p role="status" className="mb-3 text-sm text-muted-foreground">Loading people…</p>}
-    {(browse || submitted) && !isFetching && <p role="status" className="mb-3 text-sm text-muted-foreground">{matches.length} matching {matches.length === 1 ? "person" : "people"}</p>}
+    {searched && <>{(browse || submitted) && !isFetching && <p role="status" className="mb-3 text-sm text-muted-foreground">{matches.length} matching {matches.length === 1 ? "person" : "people"}</p>}
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (matches.some((p) => p.id === personId)) onSelect(personId); }}>
       <div className="max-h-64 space-y-2 overflow-y-auto">{matches.map((p) => <label key={p.id} className="flex cursor-pointer items-start gap-3 rounded-md border border-border p-3"><input type="radio" name="selected-person" value={p.id} checked={personId === p.id} onChange={() => setPersonId(p.id)} className="mt-1" /><span className="min-w-0"><span className="block break-words font-semibold">{p.full_name}</span><span className="block text-xs text-muted-foreground">{p.date_of_birth}</span></span></label>)}</div>
       <Button type="submit" disabled={!personId || isFetching || Boolean(error)}>Continue</Button>
-    </form>
+    </form></>}
   </>;
 }
