@@ -1,3 +1,4 @@
+import { TicketRetentionNotice } from "@/components/ticket-retention-notice";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, ChevronsUpDown, Search, ScanLine, ContactRound, UserRound, Landmark, FileText, Car, X, Ticket, ClipboardList } from "lucide-react";
@@ -212,6 +213,7 @@ function CourtDashboardPage() {
           </ul>
           </div>
         )}
+        <TicketRetentionNotice />
         <TicketRegister />
       </main>
       {incident && <IncidentAddFlow kind={incident} onClose={() => setIncident(null)} />}

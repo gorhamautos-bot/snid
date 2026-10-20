@@ -1,3 +1,4 @@
+import { TicketRetentionNotice } from "@/components/ticket-retention-notice";
 // ============= Full file contents =============
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -126,6 +127,7 @@ function PublicRecordsPage() {
         </section>
 
         <section className="page-shell py-10">
+          <TicketRetentionNotice publicPage />
           {loading && <p className="text-sm text-muted-foreground">Loading people…</p>}
           {error && (
             <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
