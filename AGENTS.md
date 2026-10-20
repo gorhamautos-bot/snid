@@ -18,7 +18,7 @@
 - List identification files in a shared browser component; mount the shared viewer only on click so pending object URLs and saved signed URLs are created on demand; keep separate upload queues per identification type to avoid mixing documents. Use replaced_at on person_files, a serialized replacement trigger and a partial unique index for current identification images; preserve archived file dates as read-only and reuse the shared searchable history on forms and profile pages so replacement never loses old files.
 - Filter identification history and profile document lists through the shared browser-safe identification-search helper with explicit profile/type boundaries and tests, so blank searches and ambiguous filenames never expose archived identification images.
 - Use shared signed-file viewing and role-checked direct removal; approval queues remain removed.
-- Derive vehicle expiry with a shared browser-safe calendar-year helper for read-only form previews and a database trigger for every saved write; this keeps direct writes consistent with forms and existing audit triggers.
+- Derive vehicle expiry through one browser-safe calendar-year helper and database trigger; forms and writes stay consistent.
 - Saved editors load full rows. Dashboard uses inline unified search and shared person/record editors; person lookup browses there, requires full name, DOB and an identifier elsewhere. Search court prefixes/IDs and registration as saved plates.
 - Update family relationships in place using the viewing person's relationship direction and retain saved marriage/divorce dates, so editing never requires deletion.
 - Build case-page vehicle timelines from saved vehicles, immutable audit snapshots (including deleted vehicles), and matching case statuses in a tested browser-safe helper; never infer a case link without a matching saved case number or present current status as historical status.
@@ -29,9 +29,11 @@
 - Records are staff-only: pages under `src/routes/_authenticated/` require a signed-in account with an approved staff role, and database policies on all app tables (people, criminal_records, family_relationships, vehicles, case_status_history, person_files, courts) and the person-files storage bucket allow only staff via `is_staff(auth.uid())`. Do not reintroduce open (anon) policies on those tables.
 - Public exception (user-approved): the `/explore` page lets signed-out visitors browse a limited, read-only directory through the `public_directory_people`, `public_directory_cases` and `public_directory_vehicles` views (names, city, photo, wanted level, case offense/status/court/plate only — no IDs, addresses, contacts, family links, notes or documents) and read profile-photo files via the "Public read profile photos" storage policy. Keep those views narrow; never widen them to full table rows or non-photo files. All writes stay staff-only.
 
-- Profile/photo/document edits apply directly; deletion stays role-checked and change history immutable, preserving the removed approval workflow.
+- Apply edits directly; retain role-checked deletion and immutable history.
 
 - Derive current plate/ID countdowns with shared browser-safe expiry helpers; archived images show overdue days, not renewal prompts.
 - Separate identity, renewal and code functions; test gates and project masked receipts only from confirmed payment and renewal, failing closed otherwise.
 - Preserve international phone values via shared helpers.
 - Lazy-load browser OCR; never store scans. Use staff-validated type-scoped ID saves/matches; retain court filters.
+
+- Share person-status validation/filtering across staff forms and dashboard people/cases, keeping manual/scanned matches consistent without changing case status or public views.

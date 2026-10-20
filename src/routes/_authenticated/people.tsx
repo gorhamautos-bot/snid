@@ -207,9 +207,8 @@ function PeoplePage() {
                   <td className="px-4 py-3 font-medium">
                     {row.last_name ?? "—"}
                   </td>
+                  <td className="px-4 py-3 text-muted-foreground">{personStatusLabel(row.person_status)}</td>
                   <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">
-                    {formatDate(row.date_of_birth)}
-                  </td>
                     {formatDate(row.date_of_birth)}
                   </td>
                   <td className="hidden px-4 py-3 text-muted-foreground sm:table-cell">
