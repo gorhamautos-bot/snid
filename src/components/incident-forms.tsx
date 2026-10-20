@@ -31,7 +31,7 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
         const r = await saveReport({ data: { ...f, person_id: personId } as never });
         toast.success(`Police report ${r.report_number} filed`);
       }
-      await Promise.all(["incidents", "person", "record-changes"].map((k) => qc.invalidateQueries({ queryKey: [k] })));
+      await Promise.all(["incidents", "traffic-tickets", "person", "record-changes"].map((k) => qc.invalidateQueries({ queryKey: [k] })));
       onClose();
     } catch (err) { toast.error(err instanceof Error ? err.message : "Could not save"); }
     finally { setBusy(false); }

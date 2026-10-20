@@ -902,6 +902,7 @@ export type Database = {
     Functions: {
       can_delete_records: { Args: { _user_id: string }; Returns: boolean }
       claim_first_admin: { Args: never; Returns: undefined }
+      cleanup_expired_traffic_tickets: { Args: never; Returns: number }
       grant_staff_access: { Args: { _target: string }; Returns: undefined }
       has_role: {
         Args: {
