@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
-import { searchCourtCases } from "@/lib/court-search";
+import { BANADIR_CITIES, BANADIR_STATE, filterCourtsByLocation, searchCourtCases } from "@/lib/court-search";
 import { searchPersonOptions } from "@/lib/person-option-search";
 
 import { listPeopleOptions } from "@/lib/people.functions";
@@ -47,8 +47,10 @@ function CourtDashboardPage() {
   const [q, setQ] = useState("");
   const [submittedQ, setSubmittedQ] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
-  const [court, setCourt] = useState("");
-  const [selectorOpen, setSelectorOpen] = useState(false);
+  const [state, setState] = useState("");
+  const [city, setCity] = useState("");
+  const [stateOpen, setStateOpen] = useState(false);
+  const [cityOpen, setCityOpen] = useState(false);
   const [courtForm, setCourtForm] = useState<"add" | "edit" | null>(null);
   const [addPersonOpen, setAddPersonOpen] = useState(false);
   const [addKind, setAddKind] = useState<"case" | "vehicle" | null>(null);
@@ -58,12 +60,13 @@ function CourtDashboardPage() {
   const { data: savedCourts = [] } = useQuery({ queryKey: ["courts"], queryFn: () => loadCourts() });
   const loadPeople = useServerFn(listPeopleOptions);
   const { data: people = [], isFetching: peopleLoading, error: peopleError } = useQuery({ queryKey: ["people-options"], queryFn: () => loadPeople(), enabled: hasSearched });
-  const selectedCourt = savedCourts.find((c) => c.name === court);
-  const courts = [...new Set([...data.map((group) => group.court), ...savedCourts.map((c) => c.name)])].sort((a, b) => a.localeCompare(b));
-  const results = searchCourtCases(data, court, submittedQ);
-  const personResults = searchPersonOptions(people, submittedQ).filter((person) => !results.some((record) => record.person_id === person.id) && (!court || data.some((group) => group.court === court && [...group.pending, ...group.open, ...group.closed].some((record) => record.person_id === person.id))));
-  const courtResults = savedCourts.filter((item) => submittedQ.trim() && (!court || item.name === court) && [item.name, item.case_prefix, item.id].some((value) => value.toLowerCase().includes(submittedQ.trim().toLowerCase())));
+  const selectedCourt = savedCourts.find((c) => c.name.toLowerCase() === city.toLowerCase());
+  const locationGroups = filterCourtsByLocation(data, state, city);
+  const results = searchCourtCases(locationGroups, "", submittedQ);
+  const personResults = searchPersonOptions(people, submittedQ).filter((person) => !results.some((record) => record.person_id === person.id) && (!state && !city || locationGroups.some((group) => [...group.pending, ...group.open, ...group.closed].some((record) => record.person_id === person.id))));
+  const courtResults = savedCourts.filter((item) => submittedQ.trim() && filterCourtsByLocation([{ court: item.name }], state, city).length > 0 && [item.name, item.case_prefix, item.id].some((value) => value.toLowerCase().includes(submittedQ.trim().toLowerCase())));
   const resultCount = results.length + personResults.length + courtResults.length;
+  const locationLabel = city || state;
   return (
     <div className="min-h-screen bg-background">
       <AppHeader />
