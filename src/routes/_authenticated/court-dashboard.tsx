@@ -51,7 +51,6 @@ function CourtDashboardPage() {
   const [selectorOpen, setSelectorOpen] = useState(false);
   const [courtForm, setCourtForm] = useState<"add" | "edit" | null>(null);
   const [addPersonOpen, setAddPersonOpen] = useState(false);
-  const [actionsOpen, setActionsOpen] = useState(false);
   const [addKind, setAddKind] = useState<"case" | "vehicle" | null>(null);
   const [addRecordPerson, setAddRecordPerson] = useState("");
   const closeRecord = () => { setAddKind(null); setAddRecordPerson(""); };
@@ -97,7 +96,7 @@ function CourtDashboardPage() {
             <Button type="submit" size="icon" className="shrink-0 rounded-full" aria-label="Search" disabled={!court && !q.trim()}><Search className="size-4" /></Button>
           </form>
           <div className="mt-3 text-center text-xs leading-6 text-muted-foreground">Name · Date of birth · Case · Registration · Plate · NIRA ID · Driver license · Court</div>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2">
             <Popover open={selectorOpen} onOpenChange={setSelectorOpen}>
               <PopoverTrigger asChild>
                 <Button id="court-selector" variant="ghost" role="combobox" aria-expanded={selectorOpen} aria-label="Court Names" className="max-w-full gap-2 rounded-md text-muted-foreground">
@@ -128,17 +127,13 @@ function CourtDashboardPage() {
               </PopoverContent>
             </Popover>
             <span className="h-4 border-l border-border" aria-hidden="true" />
-            <Popover open={actionsOpen} onOpenChange={setActionsOpen}>
-              <PopoverTrigger asChild><Button variant="ghost" className="rounded-md text-muted-foreground"><Plus className="size-4" />Add new<ChevronsUpDown className="size-3" /></Button></PopoverTrigger>
-              <PopoverContent className="w-60 p-1" align="center">
-                <Button variant="ghost" className="w-full justify-start rounded-md" onClick={() => { setActionsOpen(false); setAddPersonOpen(true); }}><UserRound className="size-4" />Add person</Button>
-                <Button variant="ghost" className="w-full justify-start rounded-md" onClick={() => { setActionsOpen(false); setCourtForm("add"); }}><Landmark className="size-4" />Add court</Button>
-                <Button variant="ghost" className="w-full justify-start rounded-md" onClick={() => { setActionsOpen(false); setAddKind("case"); }}><FileText className="size-4" />Add criminal record</Button>
-                <Button variant="ghost" className="w-full justify-start rounded-md" onClick={() => { setActionsOpen(false); setAddKind("vehicle"); }}><Car className="size-4" />Add vehicle</Button>
-                {selectedCourt && <Button variant="ghost" className="w-full justify-start rounded-md" onClick={() => { setActionsOpen(false); setCourtForm("edit"); }}>Edit court</Button>}
-              </PopoverContent>
-            </Popover>
+            <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setCourtForm("add")}><Plus className="size-4" />Add court</Button>
+            <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setAddKind("case")}><FileText className="size-4" />Add criminal record</Button>
+            <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setAddPersonOpen(true)}><UserRound className="size-4" />Add person</Button>
+            <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setAddKind("vehicle")}><Car className="size-4" />Add vehicle</Button>
+            {selectedCourt && <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setCourtForm("edit")}><Landmark className="size-4" />Edit court</Button>}
           </div>
+          <div className="mt-4 border-t border-border pt-2" aria-hidden="true" />
         </section>
         {hasSearched && (
           <div className="border-t border-border pt-6">
