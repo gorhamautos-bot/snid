@@ -10,7 +10,7 @@
 <!-- LOVABLE:END -->
 
 - Use tested browser-safe, person-scoped search helpers: statuses match saved status exactly; vehicle searches include saved/deleted vehicles by plate/registration, color, make, model and year.
-- Enforce saved-record deletion through database restrictions and server-side role checks; shared permission controls hide unavailable actions so direct calls cannot bypass the UI.
+- Preserve database/server deletion role guards and hide unavailable actions. Whole-profile controls use the Registry-only location helper; linked-record scope stays unchanged.
 - Audit every write through immutable database history triggers with actor and before/after values.
 - Reuse inline person dialogs; gate official editors to Courts Dashboard. Ordinary updates exclude official fields; separate staff-validated functions save them.
 - Validate vehicle plate dates in a browser-safe shared schema and persist nullable date columns; retain deprecated insurance data rather than converting free text into dates.

@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useLocation } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
@@ -12,6 +12,7 @@ import { PersonPhoto } from "@/components/person-photo";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 import { formatProfilePhone } from "@/lib/phone-entry";
+import { canDeleteProfiles, personRefreshKeys } from "@/lib/editing-location";
 
 type PeopleSearch = { q?: string | undefined; page?: number | undefined };
 
@@ -67,6 +68,8 @@ function PeoplePage() {
   const page = routeSearch.page ?? 1;
   const navigate = useNavigate();
   const { canDelete } = useRecordPermissions();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const canDeleteProfile = canDeleteProfiles(pathname, canDelete);
   const queryClient = useQueryClient();
   const fetchPeople = useServerFn(listPeople);
   const removePerson = useServerFn(deletePerson);
@@ -96,11 +99,12 @@ function PeoplePage() {
   }
 
   async function handleDelete(id: string) {
+    if (!canDeleteProfile) return;
     if (!window.confirm("Delete this person and all attached files? This cannot be undone.")) return;
     setDeleting(true);
     try {
       await removePerson({ data: { id } });
-      await queryClient.invalidateQueries({ queryKey: ["people"] });
+      await Promise.all(personRefreshKeys.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
       toast.success("Entry deleted");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not delete the entry");
@@ -222,7 +226,7 @@ function PeoplePage() {
                       >
                         Edit
                       </Button>
-                      {canDelete && <Button
+                      {canDeleteProfile && <Button
                         variant="destructive"
                         disabled={deleting}
                         onClick={() => handleDelete(row.id)}
