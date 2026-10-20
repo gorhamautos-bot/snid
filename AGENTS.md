@@ -33,4 +33,5 @@
 
 - Derive current plate/ID countdowns with shared browser-safe expiry helpers; archived images show overdue days, not renewal prompts.
 - Separate identity, renewal and code functions; test gates and project masked receipts only from confirmed payment and renewal, failing closed otherwise.
-- Shared phone helpers store international numbers; preserve values unless replacement is requested.
+- Preserve international phone values via shared helpers.
+- Lazy-load browser OCR; never store scans. Review exact type-scoped ID matches; retain court filters.

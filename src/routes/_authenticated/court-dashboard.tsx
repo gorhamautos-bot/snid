@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, ChevronsUpDown, Search, UserRound, Landmark, FileText, Car, X } from "lucide-react";
+import { Check, ChevronsUpDown, Search, ScanLine, UserRound, Landmark, FileText, Car, X } from "lucide-react";
 import { queryOptions, useSuspenseQuery, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listCourts } from "@/lib/courts.functions";
@@ -20,6 +20,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
 import { BANADIR_CITIES, BANADIR_STATE, filterCourtsByLocation, listCourtCases, searchCourtCases } from "@/lib/court-search";
 import { searchPersonOptions } from "@/lib/person-option-search";
+import { matchesScannedIdentifier, type ScanIdentificationType } from "@/lib/identification-scan";
+import { IdentificationScanDialog } from "@/components/identification-scan-dialog";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 import { listPeopleOptions } from "@/lib/people.functions";
 
@@ -47,6 +50,8 @@ function CourtDashboardPage() {
   const [q, setQ] = useState("");
   const [submittedQ, setSubmittedQ] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
+  const [scanSearch, setScanSearch] = useState<{ type: ScanIdentificationType; number: string } | null>(null);
   const [state, setState] = useState("");
   const [city, setCity] = useState("");
   const [locationOpen, setLocationOpen] = useState(false);
@@ -61,9 +66,11 @@ function CourtDashboardPage() {
   const { data: people = [], isFetching: peopleLoading, error: peopleError } = useQuery({ queryKey: ["people-options"], queryFn: () => loadPeople(), enabled: hasSearched });
   const selectedCourt = savedCourts.find((c) => c.name.toLowerCase() === city.toLowerCase());
   const locationGroups = filterCourtsByLocation(data, state, city);
-  const results = submittedQ.trim() ? searchCourtCases(locationGroups, "", submittedQ) : state || city ? listCourtCases(locationGroups) : [];
-  const personResults = searchPersonOptions(people, submittedQ).filter((person) => !results.some((record) => record.person_id === person.id) && (!state && !city || locationGroups.some((group) => [...group.pending, ...group.open, ...group.closed].some((record) => record.person_id === person.id))));
-  const courtResults = savedCourts.filter((item) => submittedQ.trim() && filterCourtsByLocation([{ court: item.name }], state, city).length > 0 && [item.name, item.case_prefix, item.id].some((value) => value.toLowerCase().includes(submittedQ.trim().toLowerCase())));
+  const activeScan = scanSearch?.number === submittedQ ? scanSearch : null;
+  const results = activeScan ? listCourtCases(locationGroups).filter((record) => matchesScannedIdentifier(record, activeScan.type, activeScan.number)) : submittedQ.trim() ? searchCourtCases(locationGroups, "", submittedQ) : state || city ? listCourtCases(locationGroups) : [];
+  const matchedPeople = activeScan ? people.filter((person) => matchesScannedIdentifier(person, activeScan.type, activeScan.number)) : searchPersonOptions(people, submittedQ);
+  const personResults = matchedPeople.filter((person) => !results.some((record) => record.person_id === person.id) && (!state && !city || locationGroups.some((group) => [...group.pending, ...group.open, ...group.closed].some((record) => record.person_id === person.id))));
+  const courtResults = savedCourts.filter((item) => !activeScan && submittedQ.trim() && filterCourtsByLocation([{ court: item.name }], state, city).length > 0 && [item.name, item.case_prefix, item.id].some((value) => value.toLowerCase().includes(submittedQ.trim().toLowerCase())));
   const resultCount = results.length + personResults.length + courtResults.length;
   const locationLabel = city || state;
   return (
@@ -80,6 +87,7 @@ function CourtDashboardPage() {
             className="flex min-h-14 items-center gap-2 rounded-full border border-input bg-card px-4 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20 sm:px-5"
             onSubmit={(e) => {
               e.preventDefault();
+              setScanSearch(null);
               setSubmittedQ(q);
               setHasSearched(Boolean(state || city || q.trim()));
             }}
@@ -95,6 +103,7 @@ function CourtDashboardPage() {
               className="h-12 min-w-0 flex-1 border-0 bg-transparent px-1 shadow-none focus-visible:ring-0 [&::-webkit-search-cancel-button]:hidden"
             />
             {q && <Button type="button" variant="ghost" size="icon" className="shrink-0 rounded-full" aria-label="Clear search" onClick={() => { setQ(""); setSubmittedQ(""); setHasSearched(Boolean(state || city)); }}><X className="size-4" /></Button>}
+            <Tooltip><TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="shrink-0 rounded-full" aria-label="Scan Driver License or NIRA" onClick={() => setScanOpen(true)}><ScanLine className="size-5" /></Button></TooltipTrigger><TooltipContent>Scan Driver License / NIRA</TooltipContent></Tooltip>
             <Button type="submit" size="icon" className="shrink-0 rounded-full" aria-label="Search" disabled={!state && !city && !q.trim()}><Search className="size-4" /></Button>
           </form>
           <div className="mt-3 text-center text-xs leading-6 text-muted-foreground">Find anyone or anything — people, cases, vehicles and courts, all in one search</div>
@@ -186,6 +195,7 @@ function CourtDashboardPage() {
           </div>
         )}
       </main>
+      {scanOpen && <IdentificationScanDialog onClose={() => setScanOpen(false)} onSearch={(type, number) => { setQ(number); setSubmittedQ(number); setScanSearch({ type, number }); setHasSearched(true); setScanOpen(false); }} />}
       <CourtEditForm open={courtForm !== null} court={courtForm === "edit" ? selectedCourt : undefined} onClose={() => setCourtForm(null)} />
       {addPersonOpen && <PersonForm open person={null} onClose={() => setAddPersonOpen(false)} />}
       <Modal open={addKind !== null && !addRecordPerson} title="Select person" onClose={closeRecord}>
