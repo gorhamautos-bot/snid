@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Replace all existing profiles' phone numbers with last-digit variations of the Somalia example and show country code, area code and number.
+
 - [x] Add country code and area code/number phone entry with Somalia auto-selection; seven tests passed, +252 and manual +1 saved/read back after reload, missing code blocks saving, mobile contact checked, original phone restored, no runtime errors and build OK. Untouched legacy numbers remain unchanged.
 
 - [x] Expand profile criminal-record search to case number, offense, open, under investigation, pending and closed cases; 34 tests passed, saved closed-case/number/offense matches and other-status empty results verified with Enter/Search, mobile layout checked, no runtime errors and build OK. Under investigation search matches saved values if present; existing editors still offer PENDING/OPEN/CLOSED only.
