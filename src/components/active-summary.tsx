@@ -70,13 +70,12 @@ export function ActiveSummary({
               vehicles.map((v) => {
                 const name = [v.year, v.make, v.model].filter(Boolean).join(" ") || "Vehicle";
                 const plateStatus = expiryLine(v.plate_expiry_date);
-                const expiredDays = daysSincePlateExpired(v.plate_expiry_date);
                 const expired = isPlateExpired(v.plate_expiry_date);
                 return (
                   <span key={v.id} className="flex flex-wrap items-baseline gap-x-3">
                     <span className="font-semibold">{name}</span>
                     {v.plate_number && <span className="text-muted-foreground">Plate {v.plate_number}</span>}
-                    {plateStatus && <span className={`font-medium ${plateStatus.className}`}>{expired ? `Plate ${plateStatus.text}${expiredDays === 1 ? "" : ""}` : `Plate ${plateStatus.text}`}</span>}
+                    {plateStatus && <span className={`font-medium ${plateStatus.className}`}>{expired ? "Plate" : "Plate"} {plateStatus.text}</span>}
                     {!plateStatus && <span className="text-muted-foreground">No plate expiry date set</span>}
                   </span>
                 );
