@@ -191,7 +191,7 @@ function CourtDashboardPage() {
       <Modal open={addKind !== null && !addRecordPerson} title="Select person" onClose={closeRecord}>
         <PersonLookupForm onSelect={setAddRecordPerson} />
       </Modal>
-      {addKind === "case" && addRecordPerson && <RecordEditForm open personId={addRecordPerson} onClose={closeRecord} />}
+      {addKind === "case" && addRecordPerson && <RecordEditForm open personId={addRecordPerson} defaultJurisdiction={city} onClose={closeRecord} />}
       {addKind === "vehicle" && addRecordPerson && <VehicleEditForm open personId={addRecordPerson} onClose={closeRecord} />}
     </div>
   );
