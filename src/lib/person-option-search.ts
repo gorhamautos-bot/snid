@@ -41,7 +41,9 @@ export function findPersonByFullDetails<T extends SearchPersonOption>(people: T[
   const normalize = (value: string | null | undefined) => (value ?? "").trim().toLowerCase().replace(/\s+/g, " ");
   return people.filter((p) => {
     if (normalize(p.first_name) !== normalize(input.first_name) || normalize(p.middle_name) !== normalize(input.middle_name) || normalize(p.last_name) !== normalize(input.last_name) || p.date_of_birth !== input.date_of_birth) return false;
-    const identifiers = input.identifier_type === "plate_number" || input.identifier_type === "registration_number" ? (p.vehicles ?? []).map((v) => v.plate_number) : [p[input.identifier_type]];
+    const identifiers = input.identifier_type === "plate_number" || input.identifier_type === "registration_number" ? (p.vehicles ?? []).map((v) => v.plate_number)
+      : input.identifier_type === "case_number" ? (p.criminal_records ?? []).map((r) => r.case_number)
+      : [p[input.identifier_type]];
     return identifiers.some((id) => normalize(id) === normalize(input.identifier));
   });
 }
