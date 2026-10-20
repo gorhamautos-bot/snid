@@ -341,12 +341,11 @@ function PersonDetailPage() {
       <dl className="mt-8 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
         {rows.map(([label, value]) => {
           const isNira = label === "ID Number (NIRA)";
-          const isExpiry = label === "Driver license expire date";
-          const overdue = isExpiry
-            ? identificationExpiryLabel(value)
-            : isNira
-              ? identificationExpiryLabel(person.national_id_expiry_date)
-              : null;
+          const isLicense = label === "Driver License Number";
+          const isIdentification = isNira || isLicense;
+          const identificationIssued = isNira ? person.national_id_issued_date : person.driver_license_issued_date;
+          const identificationExpiry = isNira ? person.national_id_expiry_date : person.driver_license_expiry_date;
+          const overdue = isIdentification ? identificationExpiryLabel(identificationExpiry) : null;
           return (
             <div
               key={label}
@@ -355,19 +354,19 @@ function PersonDetailPage() {
               <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:pt-0.5">
                 {label}
               </dt>
-              <dd className={isNira ? "flex flex-wrap items-baseline gap-x-3 text-sm" : "whitespace-pre-wrap text-sm"}>
+              <dd className={isIdentification ? "flex flex-wrap items-baseline gap-x-3 text-sm" : "whitespace-pre-wrap text-sm"}>
                 {value ? (
-                  isNira ? (
+                  isIdentification ? (
                     <>
                       <span className={`font-semibold text-base ${overdue ? "text-destructive" : "text-foreground"}`}>{value}</span>
-                      {(person.national_id_issued_date || person.national_id_expiry_date) && (
+                      {(identificationIssued || identificationExpiry) && (
                         <span className="ml-auto mr-24 flex flex-wrap items-baseline gap-x-4">
-                          {person.national_id_issued_date && (
-                            <span className="font-semibold text-foreground">Issued {person.national_id_issued_date}</span>
+                          {identificationIssued && (
+                            <span className="font-semibold text-foreground">Issued {identificationIssued}</span>
                           )}
-                          {person.national_id_expiry_date && (
+                          {identificationExpiry && (
                             <span className={`font-semibold ${overdue ? "text-destructive" : "text-foreground"}`}>
-                              Expires {person.national_id_expiry_date}
+                              Expires {identificationExpiry}
                             </span>
                           )}
                           {overdue && <span className="font-semibold text-destructive">{overdue}</span>}
