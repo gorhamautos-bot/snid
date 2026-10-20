@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Add camera/photo scanning for NIRA and driver licenses to the dashboard search, review recognized numbers, and find saved people and linked cases without storing scanned images.
+- [x] Add camera/photo scanning for NIRA and driver licenses to dashboard search with number review and no scan storage. Signed-in photo OCR returned a saved case; wrong identification type returned no results; camera preview/cancellation and mobile fit verified, no runtime errors, 68 tests passed and build OK.
 
 - [x] Add State Name (Banadir) then City Name selectors with the 17 Banadir districts and All options on Courts Dashboard; selecting a location immediately shows only its cases. 23 court-search tests passed; signed-in Banadir (4 results), Karaan (1 result), city-All and state-All reset verified, city disabled until state picked, no browser errors, build OK.
 
