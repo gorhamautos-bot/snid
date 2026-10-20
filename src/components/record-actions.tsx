@@ -5,8 +5,12 @@ import { toast } from "sonner";
 import { getPerson, listPeopleOptions, type CriminalRecordRow, type VehicleRow } from "@/lib/people.functions";
 import { Button, Modal } from "@/components/ui-bits";
 import { RecordEditForm, VehicleEditForm } from "@/components/record-edit-form";
+import { useLocation } from "@tanstack/react-router";
+import { canEditOfficialDetails } from "@/lib/editing-location";
 
 export function AddRecordActions() {
+  const { pathname } = useLocation();
+  const officialEditable = canEditOfficialDetails(pathname);
   const [kind, setKind] = useState<"case" | "vehicle" | null>(null);
   const [personId, setPersonId] = useState("");
   const [ready, setReady] = useState(false);
@@ -14,7 +18,7 @@ export function AddRecordActions() {
   const { data: people = [] } = useQuery({ queryKey: ["people-options"], queryFn: () => load(), enabled: kind !== null });
   const close = () => { setKind(null); setReady(false); setPersonId(""); };
   return <>
-    <div className="flex flex-wrap gap-2"><Button onClick={() => setKind("case")}>+ Add criminal record</Button><Button variant="outline" onClick={() => setKind("vehicle")}>+ Add vehicle</Button></div>
+    <div className="flex flex-wrap gap-2">{officialEditable && <Button onClick={() => setKind("case")}>+ Add criminal record</Button>}<Button variant="outline" onClick={() => setKind("vehicle")}>+ Add vehicle</Button></div>
     <Modal open={kind !== null && !ready} title="Select person" onClose={close}>
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (personId) setReady(true); }}>
         <label className="field-label" htmlFor="new-record-person">Person</label>
@@ -28,6 +32,7 @@ export function AddRecordActions() {
 }
 
 export function SavedRecordEditButton({ personId, recordId, kind }: { personId: string; recordId: string; kind: "case" | "vehicle" }) {
+  const { pathname } = useLocation();
   const load = useServerFn(getPerson);
   const [record, setRecord] = useState<CriminalRecordRow | null>(null);
   const [vehicle, setVehicle] = useState<VehicleRow | null>(null);
@@ -41,5 +46,6 @@ export function SavedRecordEditButton({ personId, recordId, kind }: { personId: 
     } catch (err) { toast.error(err instanceof Error ? err.message : "Could not open record"); }
     finally { setBusy(false); }
   }
+  if (kind === "case" && !canEditOfficialDetails(pathname)) return null;
   return <><Button variant="outline" disabled={busy} onClick={edit}>Edit</Button>{record && <RecordEditForm personId={personId} record={record} open onClose={() => setRecord(null)} />}{vehicle && <VehicleEditForm personId={personId} vehicle={vehicle} open onClose={() => setVehicle(null)} />}</>;
 }

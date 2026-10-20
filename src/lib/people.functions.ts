@@ -7,6 +7,7 @@ import { relationshipInputSchema } from "@/lib/relationship-input";
 import { omitUndefined, vehicleFieldsSchema } from "@/lib/vehicle-input";
 import { identificationFieldsSchema } from "@/lib/identification";
 import { isSingleIdentificationType, validateIdentificationUploads } from "@/lib/identification-upload";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export { vehicleFieldsSchema } from "@/lib/vehicle-input";
 
 import { getSupabase, requireRecordDeletion } from "@/lib/supabase-user.server";
@@ -37,6 +38,8 @@ export const personInputSchema = z.object({
   driver_license_number: optionalText(80),
   address: optionalText(500),
   notes: optionalText(2000),
+  marital_status: optionalText(80),
+  military_status: optionalText(120),
 });
 
 function withFullName(v: PersonInput) {
@@ -137,12 +140,26 @@ export const createPerson = createServerFn({ method: "POST" })
 
 export const updatePerson = createServerFn({ method: "POST" })
   .inputValidator((data) =>
-    z.object({ id: z.string().uuid(), photo_path: z.string().max(600).optional() }).extend(personInputSchema.shape).parse(data),
+    z.object({ id: z.string().uuid(), photo_path: z.string().max(600).optional() }).extend(personInputSchema.omit({ marital_status: true, military_status: true }).shape).parse(data),
   )
   .handler(async ({ data }) => {
     const supabase = getSupabase();
     const { id, photo_path, ...values } = data;
     const { error } = await supabase.from("people").update({ ...withFullName(values), ...(photo_path ? { photo_path } : {}) }).eq("id", id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+// Official status writes are separate from ordinary profile edits, staff-validated,
+// and invoked only by the Courts Dashboard editor.
+export const updateOfficialPerson = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({ id: z.string().uuid(), marital_status: optionalText(80), military_status: optionalText(120) }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { data: staff, error: roleError } = await context.supabase.rpc("is_staff", { _user_id: context.userId });
+    if (roleError || staff !== true) throw new Error("Only approved staff can update official details");
+    const { id, ...values } = data;
+    const { error } = await context.supabase.from("people").update(omitUndefined(values)).eq("id", id).select("id").single();
     if (error) throw error;
     return { ok: true };
   });
@@ -248,6 +265,8 @@ export type PersonRow = {
   driver_license_expiry_date: string | null;
   photo_path: string | null;
   wanted_level: number | null;
+  marital_status: string | null;
+  military_status: string | null;
   created_at: string;
 };
 

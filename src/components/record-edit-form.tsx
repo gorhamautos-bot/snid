@@ -6,6 +6,8 @@ import { addCriminalRecord, updateCriminalRecord, addVehicle, updateVehicle, typ
 import { Button, Modal } from "@/components/ui-bits";
 import { caseStatusSelectClass } from "@/lib/utils";
 import { plateExpiryFromRenewal } from "@/lib/vehicle-input";
+import { useLocation } from "@tanstack/react-router";
+import { canEditOfficialDetails, personRefreshKeys } from "@/lib/editing-location";
 
 const emptyRecord = { offense: "", offense_date: "", case_number: "", jurisdiction: "", status: "PENDING", sentence: "", notes: "" };
 const recordFields = [
@@ -13,6 +15,7 @@ const recordFields = [
 ] as const;
 
 export function RecordEditForm({ personId, record, open, onClose }: { personId: string; record?: CriminalRecordRow | null; open: boolean; onClose: () => void }) {
+  const { pathname } = useLocation();
   const qc = useQueryClient();
   const add = useServerFn(addCriminalRecord);
   const update = useServerFn(updateCriminalRecord);
@@ -34,6 +37,7 @@ export function RecordEditForm({ personId, record, open, onClose }: { personId: 
     finally { setBusy(false); }
   }
   const statuses = [...new Set(["PENDING", "OPEN", "CLOSED", ...(values.status ? [values.status] : [])])];
+  if (!canEditOfficialDetails(pathname)) return null;
   return <Modal open={open} title={record ? "Edit criminal record" : "Add criminal record"} onClose={onClose}>
     <form onSubmit={submit} className="space-y-4">
       {recordFields.map(([key, label, type]) => <div key={key}><label className="field-label" htmlFor={`record-${key}`}>{label}</label><input id={`record-${key}`} className="field-input" type={type} required={key === "offense"} readOnly={key === "case_number"} placeholder={key === "case_number" ? "Assigned on save · YYYY-MM-####" : undefined} value={values[key]} onChange={(e) => setValues({ ...values, [key]: e.target.value })} /></div>)}
@@ -58,7 +62,7 @@ export function VehicleEditForm({ personId, vehicle, open, onClose }: { personId
     try {
       if (vehicle) await update({ data: { id: vehicle.id, ...values } });
       else await add({ data: { person_id: personId, ...values } });
-      await Promise.all([qc.invalidateQueries({ queryKey: ["person", personId] }), qc.invalidateQueries({ queryKey: ["record-changes"] })]);
+      await Promise.all(personRefreshKeys.map((key) => qc.invalidateQueries({ queryKey: [key] })));
       await qc.invalidateQueries({ queryKey: ["global-search"] });
       toast.success(vehicle ? "Vehicle updated" : "Vehicle added"); onClose();
     } catch (err) { toast.error(err instanceof Error ? err.message : "Could not save vehicle"); }
