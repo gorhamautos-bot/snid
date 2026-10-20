@@ -5,7 +5,10 @@ import { queryOptions, useSuspenseQuery, useQuery } from "@tanstack/react-query"
 import { useServerFn } from "@tanstack/react-start";
 import { listCourts } from "@/lib/courts.functions";
 import { CourtEditForm } from "@/components/court-edit-form";
-import { AddRecordActions } from "@/components/record-actions";
+import { PersonEditButton } from "@/components/person-edit-button";
+import { CourtPersonSearch } from "@/components/court-person-search";
+import { CourtCaseActions } from "@/components/court-case-actions";
+import { AddRecordActions, SavedRecordEditButton } from "@/components/record-actions";
 import { getCourtDashboard } from "@/lib/cases.functions";
 import { AppHeader } from "@/components/app-header";
 import { Input } from "@/components/ui/input";
@@ -53,6 +56,7 @@ function CourtDashboardPage() {
       <main className="page-shell py-8">
         <h1 className="text-2xl font-bold tracking-tight">Courts dashboard</h1>
         <div className="mt-4 flex flex-wrap gap-2"><Button onClick={() => setCourtForm("add")}>+ Add court</Button>{selectedCourt && <Button variant="outline" onClick={() => setCourtForm("edit")}>Edit court</Button>}<AddRecordActions /></div>
+        <CourtPersonSearch />
         <div className="mt-6 grid max-w-3xl gap-4 sm:grid-cols-2">
           <div className="min-w-0 space-y-2">
             <Label htmlFor="court-selector">Court Names</Label>
@@ -129,6 +133,7 @@ function CourtDashboardPage() {
                   </div>
                   <span className={`badge-status-${record.status} rounded-md px-2 py-1 text-xs font-medium`}>{record.status.toUpperCase()}</span>
                 </Link>
+                <div className="flex flex-wrap gap-2 pb-4"><SavedRecordEditButton personId={record.person_id} recordId={record.id} kind="case" /><PersonEditButton personId={record.person_id} label="Edit profile / official details" /><CourtCaseActions caseId={record.id} /></div>
               </li>
             ))}
           </ul>

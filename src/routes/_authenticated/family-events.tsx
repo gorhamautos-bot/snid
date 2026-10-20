@@ -60,7 +60,7 @@ function FamilyEventsPage() {
       <AppHeader />
       <main className="page-shell flex-1">
         <h1 className="text-2xl font-bold tracking-tight">Family events</h1>
-        <div className="mt-4"><Button onClick={() => setAdding(true)}>+ Add marriage / family relationship</Button></div>
+        <div className="mt-4"><Link to="/court-dashboard" className="font-medium text-primary hover:underline">Courts Dashboard</Link></div>
         <p className="mt-1 text-sm text-muted-foreground">
           Births and deaths come from each person's dates; marriages come from spouse links.
         </p>
@@ -99,7 +99,7 @@ function FamilyEventsPage() {
                         </span>
                       ))}
                     </p>
-                    {e.people[0] && <Button variant="outline" onClick={() => { const first = e.people[0]; if (first) void edit(first.id); }}>Edit {e.type === "Marriage" ? "marriage" : "person"}</Button>}
+                    {e.people[0] && <Button variant="outline" onClick={() => { const first = e.people[0]; if (first) void edit(first.id); }}>Edit profile</Button>}
                     {e.relatives.length > 0 && (
                       <p className="text-xs text-muted-foreground">
                         {e.relatives.map((r, i) => (

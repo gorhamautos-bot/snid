@@ -332,7 +332,7 @@ export const listExpiringCourtDocs = createServerFn({ method: "GET" })
     }));
   });
 
-export type CourtDashCase = { id: string; offense: string; case_number: string | null; offense_date: string | null; person_name: string };
+export type CourtDashCase = { person_id: string; id: string; offense: string; case_number: string | null; offense_date: string | null; person_name: string };
 export type CourtDashDoc = { id: string; file_name: string; document_type: string | null; expiry_date: string | null; expired: boolean; case_id: string };
 export type CourtDash = { court: string; pending: CourtDashCase[]; open: CourtDashCase[]; closed: CourtDashCase[]; docs: CourtDashDoc[] };
 
@@ -340,7 +340,7 @@ export const getCourtDashboard = createServerFn({ method: "GET" }).handler(async
   const sb = getSupabase();
   const { data: recs, error } = await sb
     .from("criminal_records")
-    .select("id, offense, case_number, offense_date, status, jurisdiction, people(full_name)")
+    .select("id, person_id, offense, case_number, offense_date, status, jurisdiction, people(full_name)")
     .order("offense_date", { ascending: false, nullsFirst: false });
   if (error) throw error;
   const ids = (recs ?? []).map((r) => r.id);
@@ -355,9 +355,10 @@ export const getCourtDashboard = createServerFn({ method: "GET" }).handler(async
     const court = r.jurisdiction?.trim() || "No court entered";
     courtOf.set(r.id, court);
     if (!map.has(court)) map.set(court, { court, pending: [], open: [], closed: [], docs: [] });
-    const g = map.get(court)!;
+    const g = map.get(court);
+    if (!g) continue;
     const c: CourtDashCase = {
-      id: r.id, offense: r.offense, case_number: r.case_number, offense_date: r.offense_date,
+      person_id: r.person_id, id: r.id, offense: r.offense, case_number: r.case_number, offense_date: r.offense_date,
       person_name: (r.people as { full_name: string } | null)?.full_name ?? "Unknown",
     };
     const s = (r.status ?? "").trim().toUpperCase();
@@ -366,10 +367,11 @@ export const getCourtDashboard = createServerFn({ method: "GET" }).handler(async
     else g.pending.push(c);
   }
   for (const f of files ?? []) {
-    const g = map.get(courtOf.get(f.criminal_record_id!) ?? "");
+    if (!f.criminal_record_id) continue;
+    const g = map.get(courtOf.get(f.criminal_record_id) ?? "");
     if (!g) continue;
     g.docs.push({ id: f.id, file_name: f.file_name, document_type: f.document_type, expiry_date: f.expiry_date,
-      expired: !!f.expiry_date && f.expiry_date < today, case_id: f.criminal_record_id! });
+      expired: !!f.expiry_date && f.expiry_date < today, case_id: f.criminal_record_id });
   }
   const out = [...map.values()];
   for (const g of out) g.docs.sort((a, b) => (a.expiry_date ?? "9999").localeCompare(b.expiry_date ?? "9999"));

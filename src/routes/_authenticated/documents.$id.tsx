@@ -12,6 +12,7 @@ import { IdentificationExpiry } from "@/components/identification-expiry";
 import { identificationExpiryLabel } from "@/lib/identification";
 import { DOCUMENT_TYPES } from "@/components/person-form";
 import { FileViewer } from "@/components/file-viewer";
+import { PersonEditButton } from "@/components/person-edit-button";
 import { FileRemovalControls } from "@/components/file-removal-controls";
 
 export const Route = createFileRoute("/_authenticated/documents/$id")({
@@ -99,6 +100,7 @@ function DocumentPage() {
             ← Back to {person.full_name}
           </Link>
         )}
+        <div className="mt-4"><PersonEditButton personId={file.person_id} /></div>
         <h1 className="mt-4 break-all text-2xl font-bold tracking-tight">{file.file_name}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Uploaded {new Date(file.created_at).toLocaleDateString()}
@@ -160,6 +162,7 @@ function DocumentPage() {
             <div>
               <label className="field-label" htmlFor="doc-status">Case</label>
               <select
+                disabled
                 id="doc-status"
                 className={`field-input ${caseStatusSelectClass(form.case_status)}`}
                 value={form.case_status}
@@ -176,7 +179,7 @@ function DocumentPage() {
               <select
                 id="doc-case"
                 className="field-input"
-                disabled={form.person_id !== file.person_id}
+                disabled
                 value={form.criminal_record_id}
                 onChange={(e) => setForm({ ...form, criminal_record_id: e.target.value })}
               >

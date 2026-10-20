@@ -68,40 +68,7 @@ function CloseCasePage() {
           {data.record.case_number ? ` · Case ${data.record.case_number}` : ""}
           {data.person ? ` · ${data.person.full_name}` : ""}
         </p>
-        {data.record.closed_at ? (
-          <p className="mt-6 rounded-xl border border-border bg-card p-4 text-sm">
-            This case was already closed on {data.record.closed_at}.
-          </p>
-        ) : (
-          <form onSubmit={submit} className="mt-6 space-y-4 rounded-xl border border-border bg-card p-5">
-            <div>
-              <label className="field-label" htmlFor="cl-reason">Reason *</label>
-              <select id="cl-reason" required className="field-input" value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })}>
-                <option value="">Choose a reason…</option>
-                {CLOSURE_REASONS.map((r) => (
-                  <option key={r}>{r}</option>
-                ))}
-              </select>
-            </div>
-            {form.reason === "Other" && (
-              <div>
-                <label className="field-label" htmlFor="cl-other">Describe the reason *</label>
-                <input id="cl-other" required className="field-input" value={form.other} onChange={(e) => setForm({ ...form, other: e.target.value })} />
-              </div>
-            )}
-            <div>
-              <label className="field-label" htmlFor="cl-date">Closure date *</label>
-              <input id="cl-date" type="date" required className="field-input" value={form.closed_at} onChange={(e) => setForm({ ...form, closed_at: e.target.value })} />
-            </div>
-            <div>
-              <label className="field-label" htmlFor="cl-notes">Notes</label>
-              <textarea id="cl-notes" className="field-input min-h-24" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
-            </div>
-            <Button type="submit" variant="destructive" disabled={busy}>
-              {busy ? "Closing…" : "Mark case closed"}
-            </Button>
-          </form>
-        )}
+        <Link to="/court-dashboard" className="mt-6 inline-block font-medium text-primary hover:underline">Open Courts Dashboard</Link>
       </main>
     </div>
   );
