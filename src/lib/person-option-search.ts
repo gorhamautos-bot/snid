@@ -26,6 +26,12 @@ export function searchPersonOptions<T extends SearchPersonOption>(people: T[], q
 
 export const emptyPersonLookup = { first_name: "", middle_name: "", last_name: "", date_of_birth: "", identifier_type: "national_id" as "national_id" | "driver_license_number" | "plate_number" | "registration_number", identifier: "" };
 export type PersonLookup = typeof emptyPersonLookup;
+export function isIdentityLookup(input: PersonLookup) {
+  return input.identifier_type === "national_id" || input.identifier_type === "driver_license_number";
+}
+export function findPersonByIdentityDetails<T extends SearchPersonOption>(people: T[], input: PersonLookup) {
+  return isIdentityLookup(input) ? findPersonByFullDetails(people, input) : [];
+}
 export function completePersonLookup(input: PersonLookup) {
   return Boolean(input.first_name.trim() && input.last_name.trim() && /^\d{4}-\d{2}-\d{2}$/.test(input.date_of_birth) && input.identifier.trim());
 }

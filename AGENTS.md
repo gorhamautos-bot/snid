@@ -19,13 +19,12 @@
 - Filter identification history and profile document lists through the shared browser-safe identification-search helper with explicit profile/type boundaries and tests; this prevents blank searches and ambiguous filenames from exposing or mixing archived identification images.
 - Use shared signed-file viewing and role-checked direct removal; approval queues remain removed.
 - Derive vehicle expiry with a shared browser-safe calendar-year helper for read-only form previews and a database trigger for every saved write; this keeps direct writes consistent with forms and existing audit triggers.
-- Record/vehicle dialogs load full saved rows; tested full-detail matching keeps person selection exact.
+- Saved record editors load full rows. Reuse PersonLookupForm: court/criminal/profile lookup accepts NIRA/license; vehicles retain plate options. Search court prefixes/IDs and registration as saved plates.
 - Update family relationships in place using the viewing person's relationship direction and retain saved marriage/divorce dates, so editing never requires deletion.
 - Build case-page vehicle timelines from saved vehicles, immutable audit snapshots (including deleted vehicles), and matching case statuses in a tested browser-safe helper; never infer a case link without a matching saved case number or present current status as historical status.
 - Assign case numbers atomically in a database trigger using a noncycling global sequence; keep inputs read-only and retain original numbers separately so concurrent writes, edits and deletions cannot cause identifier reuse.
 
-- Store wanted marking as a nullable validated level on each person; null preserves unmarked existing records.
-- Use the shared PersonPhoto and wanted helpers for profile imagery across form, registry, detail and family tree so saved levels render consistently.
+- Store validated nullable wanted levels; null preserves unmarked records. Reuse PersonPhoto and wanted helpers across forms, registry, detail and family trees for consistent imagery.
 - Public person detail pages read only explicitly selected fields from the approved public directory views, scoped by the selected person, so opening search results never exposes staff-only records.
 - Records are staff-only: pages under `src/routes/_authenticated/` require a signed-in account with an approved staff role, and database policies on all app tables (people, criminal_records, family_relationships, vehicles, case_status_history, person_files, courts) and the person-files storage bucket allow only staff via `is_staff(auth.uid())`. Do not reintroduce open (anon) policies on those tables.
 - Public exception (user-approved): the `/explore` page lets signed-out visitors browse a limited, read-only directory through the `public_directory_people`, `public_directory_cases` and `public_directory_vehicles` views (names, city, photo, wanted level, case offense/status/court/plate only — no IDs, addresses, contacts, family links, notes or documents) and read profile-photo files via the "Public read profile photos" storage policy. Keep those views narrow; never widen them to full table rows or non-photo files. All writes stay staff-only.
@@ -34,4 +33,4 @@
 
 - Derive current plate/ID countdowns with shared browser-safe expiry helpers; archived images show overdue days, not renewal prompts.
 - Separate identity, renewal and code functions; test gates and project masked receipts only from confirmed payment and renewal, failing closed otherwise.
-- Shared phone helpers store international numbers and display Somalia area codes; preserve saved values unless replacement is explicitly requested.
+- Shared phone helpers store international numbers; preserve values unless replacement is requested.
