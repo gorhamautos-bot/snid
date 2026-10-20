@@ -36,6 +36,8 @@ import { identificationFieldsSchema, identificationExpiryLabel, identificationEx
 import { plateExpiryFromRenewal } from "@/lib/vehicle-input";
 import { IdentificationPictures, type SavedIdentificationPicture } from "@/components/identification-pictures";
 import { validateIdentificationUploads } from "@/lib/identification-upload";
+import { PhoneEntry } from "@/components/phone-entry";
+import { splitPhoneEntry, serializePhoneEntry, type PhoneEntryValue } from "@/lib/phone-entry";
 
 const emptyValues = {
   first_name: "",
@@ -212,6 +214,8 @@ export function PersonForm({
   const updateVehicleFn = useServerFn(updateVehicle);
   const deleteVehicleFn = useServerFn(deleteVehicle);
   const [values, setValues] = useState(emptyValues);
+  const [phoneEntry, setPhoneEntry] = useState<PhoneEntryValue>({ countryCode: "", number: "" });
+  const [phoneEdited, setPhoneEdited] = useState(false);
   const [photo, setPhoto] = useState<File | null>(null);
   const [wantedLevel, setWantedLevel] = useState<1 | 2 | 3 | 4 | 5 | null>(null);
   const [records, setRecords] = useState<RecordEntry[]>([]);
@@ -303,6 +307,8 @@ export function PersonForm({
       next.first_name = src["full_name"] as string;
     }
     setValues(next);
+    setPhoneEntry(splitPhoneEntry(next.phone));
+    setPhoneEdited(false);
     setPhoto(null);
     setWantedLevel(person?.wanted_level !== null && person?.wanted_level !== undefined && person.wanted_level >= 1 && person.wanted_level <= 5 ? (person.wanted_level as 1 | 2 | 3 | 4 | 5) : null);
     setRecords([]);
@@ -332,6 +338,8 @@ export function PersonForm({
         .catch(() => {});
       loadPerson({ data: { id: person.id } })
         .then((res) => {
+          setPhoneEntry(splitPhoneEntry(res.person.phone ?? ""));
+          setPhoneEdited(false);
           setValues((current) => {
             const loaded = { ...current };
             for (const k of Object.keys(emptyValues) as FieldName[]) {
@@ -484,6 +492,7 @@ export function PersonForm({
         return;
       }
       identificationFieldsSchema.parse(values);
+      const savedValues = { ...values, phone: phoneEdited ? serializePhoneEntry(phoneEntry) : values.phone };
       validateIdentificationUploads(savedIdentificationFiles, [
         ...idFiles.map((file) => ({ document_type: "National ID card", mime_type: file.type })),
         ...licenseFiles.map((file) => ({ document_type: "Driver's license", mime_type: file.type })),
@@ -496,7 +505,7 @@ export function PersonForm({
           const { error } = await supabase.storage.from("person-files").upload(photoPath, photo);
           if (error) throw error;
         }
-        await saveExisting({ data: { id: person.id, ...values, wanted_level: wantedLevel, ...(photoPath ? { photo_path: photoPath } : {}) } });
+        await saveExisting({ data: { id: person.id, ...savedValues, wanted_level: wantedLevel, ...(photoPath ? { photo_path: photoPath } : {}) } });
         await saveDocs(person.id);
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: ["person", person.id] }),
@@ -506,7 +515,7 @@ export function PersonForm({
         toast.success("Changes saved");
         onClose();
       } else {
-        const created = await saveNew({ data: { ...values, wanted_level: wantedLevel } });
+        const created = await saveNew({ data: { ...savedValues, wanted_level: wantedLevel } });
         await uploadPhoto(created.id);
         await saveRecords(created.id);
         await saveVehicles(created.id);
@@ -568,10 +577,12 @@ export function PersonForm({
             <div className="grid gap-4 sm:grid-cols-2">
               {section.fields.map((f) => (
                 <div key={f.key} className={f.wide ? "sm:col-span-2" : undefined}>
-                  <label className="field-label" htmlFor={`pf-${f.key}`}>
+                  {f.key !== "phone" && <label className="field-label" htmlFor={`pf-${f.key}`}>
                     {f.label}
-                  </label>
-                  {f.key === "gender" ? (
+                  </label>}
+                  {f.key === "phone" ? (
+                    <PhoneEntry value={phoneEntry} onChange={(entry) => { setPhoneEntry(entry); setPhoneEdited(true); }} />
+                  ) : f.key === "gender" ? (
                     <select
                       id="pf-gender"
                       className="field-input"
