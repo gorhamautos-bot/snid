@@ -660,10 +660,67 @@ export type Database = {
         }
         Relationships: []
       }
+      ticket_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          payment_date: string
+          person_id: string
+          recorded_by: string
+          reference: string
+          ticket_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          payment_date?: string
+          person_id: string
+          recorded_by?: string
+          reference: string
+          ticket_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          payment_date?: string
+          person_id?: string
+          recorded_by?: string
+          reference?: string
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_payments_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ticket_payments_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_directory_people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ticket_payments_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "traffic_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       traffic_tickets: {
         Row: {
+          assigned_officer_id: string | null
           created_at: string
           created_by: string | null
+          due_date: string | null
           fine_amount: number | null
           id: string
           location: string | null
@@ -677,8 +734,10 @@ export type Database = {
           violation_date: string
         }
         Insert: {
+          assigned_officer_id?: string | null
           created_at?: string
           created_by?: string | null
+          due_date?: string | null
           fine_amount?: number | null
           id?: string
           location?: string | null
@@ -692,8 +751,10 @@ export type Database = {
           violation_date?: string
         }
         Update: {
+          assigned_officer_id?: string | null
           created_at?: string
           created_by?: string | null
+          due_date?: string | null
           fine_amount?: number | null
           id?: string
           location?: string | null
@@ -901,6 +962,7 @@ export type Database = {
     }
     Functions: {
       can_delete_records: { Args: { _user_id: string }; Returns: boolean }
+      can_process_tickets: { Args: { _user_id: string }; Returns: boolean }
       claim_first_admin: { Args: never; Returns: undefined }
       cleanup_expired_traffic_tickets: { Args: never; Returns: number }
       grant_staff_access: { Args: { _target: string }; Returns: undefined }
@@ -912,10 +974,27 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      record_ticket_payment: {
+        Args: {
+          _amount: number
+          _payment_date: string
+          _person_id: string
+          _reference: string
+          _ticket_id: string
+        }
+        Returns: string
+      }
       revoke_staff_access: { Args: { _target: string }; Returns: undefined }
+      ticket_officer_options: {
+        Args: never
+        Returns: {
+          id: string
+          name: string
+        }[]
+      }
     }
     Enums: {
-      app_role: "admin" | "user" | "manager"
+      app_role: "admin" | "user" | "manager" | "supervisor"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1043,7 +1122,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user", "manager"],
+      app_role: ["admin", "user", "manager", "supervisor"],
     },
   },
 } as const

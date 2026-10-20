@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_authenticated")({
       .eq("user_id", user.id);
     const list = (roles ?? []).map((r) => r.role);
     const isAdmin = list.includes("admin");
-    if (!isAdmin && !list.includes("manager") && !list.includes("user")) {
+    if (!isAdmin && !list.includes("manager") && !list.includes("supervisor") && !list.includes("user")) {
       throw redirect({ to: "/auth", search: { pending: true } });
     }
     return { userId: user.id, isAdmin };

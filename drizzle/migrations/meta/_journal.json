@@ -225,6 +225,27 @@
       "when": 1792484422188,
       "tag": "0031_enable_ticket_retention_scheduler",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1792484897804,
+      "tag": "0032_ticket_supervisor_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1792484954528,
+      "tag": "0033_ticket_processing",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1792485091474,
+      "tag": "0034_ticket_payment_creation_guard",
+      "breakpoints": true
     }
   ]
 }
