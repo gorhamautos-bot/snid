@@ -8,6 +8,7 @@ type SearchPersonOption = {
   id: string; full_name: string; first_name?: string | null; middle_name?: string | null; last_name?: string | null;
   date_of_birth: string | null; national_id?: string | null; driver_license_number?: string | null;
   vehicles?: { plate_number: string | null }[] | null;
+  criminal_records?: { case_number: string | null }[] | null;
 };
 
 export function searchPersonOptions<T extends SearchPersonOption>(people: T[], query: string, field: PersonSearchField = "all") {
@@ -24,10 +25,10 @@ export function searchPersonOptions<T extends SearchPersonOption>(people: T[], q
   });
 }
 
-export const emptyPersonLookup = { first_name: "", middle_name: "", last_name: "", date_of_birth: "", identifier_type: "national_id" as "national_id" | "driver_license_number" | "plate_number" | "registration_number", identifier: "" };
+export const emptyPersonLookup = { first_name: "", middle_name: "", last_name: "", date_of_birth: "", identifier_type: "national_id" as "national_id" | "driver_license_number" | "case_number" | "plate_number" | "registration_number", identifier: "" };
 export type PersonLookup = typeof emptyPersonLookup;
 export function isIdentityLookup(input: PersonLookup) {
-  return input.identifier_type === "national_id" || input.identifier_type === "driver_license_number";
+  return ["national_id", "driver_license_number", "case_number", "plate_number", "registration_number"].includes(input.identifier_type);
 }
 export function findPersonByIdentityDetails<T extends SearchPersonOption>(people: T[], input: PersonLookup) {
   return isIdentityLookup(input) ? findPersonByFullDetails(people, input) : [];
