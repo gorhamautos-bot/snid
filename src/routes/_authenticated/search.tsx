@@ -6,6 +6,7 @@ import { Search, ShieldCheck, LockKeyhole, FolderSearch, UsersRound, Files, Car,
 
 import { AppHeader } from "@/components/app-header";
 import { PersonPhoto } from "@/components/person-photo";
+import emblemUrl from "@/assets/search-gate-emblem.png";
 import { Button } from "@/components/ui-bits";
 import { globalSearch } from "@/lib/search.functions";
 import { caseStatusBadgeClass } from "@/lib/utils";
@@ -60,7 +61,22 @@ function SearchPage() {
     queryFn: () => fetchSearch({ data: { q, scope } }),
   });
 
+  const [agreed, setAgreed] = useState(
+    () => typeof window !== "undefined" && window.sessionStorage.getItem("snid-search-agreed") === "1",
+  );
+
   const total = data.people.length + data.cases.length + data.vehicles.length + data.documents.length;
+
+  if (!agreed) {
+    return (
+      <SearchGate
+        onAgree={() => {
+          window.sessionStorage.setItem("snid-search-agreed", "1");
+          setAgreed(true);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="police-lookup flex min-h-screen flex-col bg-background">
@@ -253,6 +269,46 @@ function SearchPage() {
               </ResultSection>
             </div>
           )}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function SearchGate({ onAgree }: { onAgree: () => void }) {
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <AppHeader />
+      <main className="flex flex-1 items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-lg">
+          <img
+            src={emblemUrl}
+            alt="SNID Records Bureau emblem"
+            width={816}
+            height={816}
+            className="mx-auto size-36 sm:size-44"
+          />
+          <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            SNID · Records bureau
+          </p>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight">Police records lookup</h1>
+          <div className="mt-5 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-left">
+            <p className="flex items-center gap-2 text-sm font-semibold text-destructive">
+              <LockKeyhole className="size-4 shrink-0" aria-hidden="true" /> Restricted system — warning
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              This system contains confidential person, case, vehicle and document records. Access is
+              limited to authorized staff. Every search is recorded, and misuse may lead to
+              disciplinary or legal action.
+            </p>
+          </div>
+          <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+            By continuing you confirm you are authorized staff and agree to use these records only
+            for official duties.
+          </p>
+          <Button type="button" className="mt-6 w-full" onClick={onAgree} autoFocus>
+            <ShieldCheck className="size-4" aria-hidden="true" /> I agree — enter records lookup
+          </Button>
         </div>
       </main>
     </div>
