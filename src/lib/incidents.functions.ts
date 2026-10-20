@@ -98,6 +98,24 @@ export const processTrafficTicket = createServerFn({ method: "POST" })
   });
 
 export const recordTicketPayment = createServerFn({ method: "POST" })
+export const assignTrafficTicket = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => ticketProcessingSchema.omit({ status: true }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { data: allowed, error: permissionError } = await context.supabase.rpc("can_process_tickets", { _user_id: context.userId });
+    if (permissionError || !allowed) throw new Error("Only admins, managers and supervisors may assign tickets");
+    const { data: officers, error: officerError } = await context.supabase.rpc("ticket_officer_options");
+    if (officerError) throw new Error(officerError.message);
+    const officer = officers?.find((o) => o.id === data.assigned_officer_id);
+    if (data.assigned_officer_id && !officer) throw new Error("Choose an approved officer");
+    const { data: row, error } = await context.supabase.from("traffic_tickets")
+      .update({ due_date: data.due_date, assigned_officer_id: data.assigned_officer_id, officer_name: officer?.name ?? null })
+      .eq("id", data.id).eq("person_id", data.personId).is("removed_at", null).or(activeTicketFilter(new Date())).select("id").single();
+    if (error) throw new Error(error.message);
+    return row;
+  });
+
+export const recordTicketPayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => ticketPaymentSchema.parse(data))
   .handler(async ({ data, context }) => {
