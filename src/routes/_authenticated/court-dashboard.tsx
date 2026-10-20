@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, ChevronsUpDown, Search, ScanLine, UserRound, Landmark, FileText, Car, X } from "lucide-react";
+import { Check, ChevronsUpDown, Search, ScanLine, ContactRound, UserRound, Landmark, FileText, Car, X } from "lucide-react";
 import { queryOptions, useSuspenseQuery, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listCourts } from "@/lib/courts.functions";
 import { CourtEditForm } from "@/components/court-edit-form";
 import { PersonForm } from "@/components/person-form";
 import { PersonEditButton } from "@/components/person-edit-button";
+import { PersonIdentificationForm } from "@/components/person-identification-form";
 import { PersonLookupForm } from "@/components/person-lookup";
 import { RecordEditForm, VehicleEditForm } from "@/components/record-edit-form";
 import { Modal } from "@/components/ui-bits";
@@ -57,6 +58,7 @@ function CourtDashboardPage() {
   const [locationOpen, setLocationOpen] = useState(false);
   const [courtForm, setCourtForm] = useState<"add" | "edit" | null>(null);
   const [addPersonOpen, setAddPersonOpen] = useState(false);
+  const [identificationOpen, setIdentificationOpen] = useState(false);
   const [addKind, setAddKind] = useState<"case" | "vehicle" | null>(null);
   const [addRecordPerson, setAddRecordPerson] = useState("");
   const closeRecord = () => { setAddKind(null); setAddRecordPerson(""); };
@@ -161,6 +163,7 @@ function CourtDashboardPage() {
             <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setAddKind("case")}><FileText className="size-4" />Add criminal record</Button>
             <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setAddPersonOpen(true)}><UserRound className="size-4" />Add person</Button>
             <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setAddKind("vehicle")}><Car className="size-4" />Add vehicle</Button>
+            <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setIdentificationOpen(true)}><ContactRound className="size-4" />Record identification</Button>
             {selectedCourt && <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-muted-foreground" onClick={() => setCourtForm("edit")}><Landmark className="size-4" />Edit court</Button>}
           </div>
           <div className="mt-4 border-t border-border pt-2" aria-hidden="true" />
@@ -195,6 +198,7 @@ function CourtDashboardPage() {
           </div>
         )}
       </main>
+      {identificationOpen && <PersonIdentificationForm onClose={() => setIdentificationOpen(false)} />}
       {scanOpen && <IdentificationScanDialog onClose={() => setScanOpen(false)} onSearch={(type, number) => { setQ(number); setSubmittedQ(number); setScanSearch({ type, number }); setHasSearched(true); setScanOpen(false); }} />}
       <CourtEditForm open={courtForm !== null} court={courtForm === "edit" ? selectedCourt : undefined} onClose={() => setCourtForm(null)} />
       {addPersonOpen && <PersonForm open person={null} onClose={() => setAddPersonOpen(false)} />}

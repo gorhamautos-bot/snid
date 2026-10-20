@@ -11,7 +11,7 @@
 
 - Use tested browser-safe, person-scoped search helpers: statuses match saved status exactly; vehicle searches include saved/deleted vehicles by plate/registration, color, make, model and year.
 - Preserve database/server deletion role guards and hide unavailable actions. Whole-profile controls use the Registry-only location helper; linked-record scope stays unchanged.
-- Audit every write through immutable database history triggers with actor and before/after values.
+- Audit writes via immutable database triggers with actor and before/after values.
 - Reuse inline person dialogs; gate official editors to Courts Dashboard. Ordinary updates exclude official fields; separate staff-validated functions save them.
 - Validate vehicle plate dates in a browser-safe shared schema and persist nullable date columns; retain deprecated insurance data rather than converting free text into dates.
 - Keep identification dates in a shared browser-safe validation schema and expiry display; derive expiry from the issued date with a shared browser-safe helper (NIRA +10 years, driver license +3 years) and a database trigger for every saved write; reuse staff-only person-files uploads with explicit document types so ID card and license files stay protected.
@@ -34,4 +34,4 @@
 - Derive current plate/ID countdowns with shared browser-safe expiry helpers; archived images show overdue days, not renewal prompts.
 - Separate identity, renewal and code functions; test gates and project masked receipts only from confirmed payment and renewal, failing closed otherwise.
 - Preserve international phone values via shared helpers.
-- Lazy-load browser OCR; never store scans. Review exact type-scoped ID matches; retain court filters.
+- Lazy-load browser OCR; never store scans. Use staff-validated type-scoped ID saves/matches; retain court filters.
