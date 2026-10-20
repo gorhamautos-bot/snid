@@ -430,8 +430,8 @@ function PersonDetailPage() {
             setVehicleSubmitted({ court: "", q: "", ownership: o });
           }}
           onSubmit={() => setVehicleSubmitted({ court: vehicleSearchCourt, q: vehicleSearchQ, ownership: vehicleOwnership })}
-          queryLabel="Make, model, registration or case number"
-          queryPlaceholder="Search make, model, registration or case…"
+          queryLabel="Plate / registration number, color, make, model, year or case number"
+          queryPlaceholder="Search plate / registration, color, make, model or year…"
           idPrefix="vehicle"
           showCourtSelector={false}
         />

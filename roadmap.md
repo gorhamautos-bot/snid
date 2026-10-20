@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Expand all profiles’ old-vehicle search by plate/registration, color, make, model and year; verify tests and signed-in history searches.
+
 - [x] Replace all seven existing profiles' phone numbers with last-digit variations of the Somalia example; saved audit entries retained, nine phone tests passed and signed-in profile/list verified with unique +252 061 5232320–6 numbers. Sample numbers are not guaranteed unused; no messages sent.
 
 - [x] Add country code and area code/number phone entry with Somalia auto-selection; seven tests passed, +252 and manual +1 saved/read back after reload, missing code blocks saving, mobile contact checked, original phone restored, no runtime errors and build OK. Untouched legacy numbers remain unchanged.

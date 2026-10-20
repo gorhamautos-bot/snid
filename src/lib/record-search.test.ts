@@ -91,6 +91,24 @@ describe("vehicle ownership filter (Current / Previous Vehicle)", () => {
 });
 
 describe("vehicle search", () => {
+  const previousVehicles = [
+    { ...vehicles[2], color: "Silver", year: "2018" },
+    { ...vehicles[1], deleted: true, color: "Red", year: "2020" },
+  ];
+  it.each([
+    ["plate / registration", "sn-303"],
+    ["color", " SILVER "],
+    ["make", "nissan"],
+    ["model", "patrol"],
+    ["year", "2018"],
+  ])("finds an old vehicle by %s", (_field, query) => {
+    expect(searchVehicles(previousVehicles, "", query).map((v) => v.id)).toEqual(["v3"]);
+  });
+  it("keeps old-vehicle results profile-scoped and respects ownership and court", () => {
+    expect(searchVehicles([previousVehicles[0]], "", "2020")).toEqual([]);
+    expect(searchVehicles(previousVehicles, "", "silver", "current")).toEqual([]);
+    expect(searchVehicles(previousVehicles, "Karaan", "silver", "previous")).toEqual([]);
+  });
   it("returns all vehicles when nothing is entered", () => {
     expect(searchVehicles(vehicles, "", " ")).toEqual(vehicles);
   });
