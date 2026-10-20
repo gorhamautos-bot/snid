@@ -6,7 +6,8 @@ import { Search, ShieldCheck, LockKeyhole, FolderSearch, UsersRound, Files, Car,
 
 import { AppHeader } from "@/components/app-header";
 import { PersonPhoto } from "@/components/person-photo";
-import emblemUrl from "@/assets/search-gate-emblem.png";
+import somaliPoliceForceAsset from "@/assets/somali-police-force.png.asset.json";
+const emblemUrl = somaliPoliceForceAsset.url;
 import { Button } from "@/components/ui-bits";
 import { globalSearch } from "@/lib/search.functions";
 import { caseStatusBadgeClass } from "@/lib/utils";
@@ -277,16 +278,16 @@ function SearchPage() {
 
 function SearchGate({ onAgree }: { onAgree: () => void }) {
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-screen flex-col bg-neutral-800">
       <AppHeader />
       <main className="flex flex-1 items-center justify-center px-4 py-12">
         <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-lg">
           <img
             src={emblemUrl}
-            alt="SNID Records Bureau emblem"
-            width={816}
-            height={816}
-            className="mx-auto size-36 sm:size-44"
+            alt="Somali Police Force emblem"
+            width={422}
+            height={473}
+            className="mx-auto h-36 w-auto sm:h-44"
           />
           <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             SOMALIA POLICE FORCE
