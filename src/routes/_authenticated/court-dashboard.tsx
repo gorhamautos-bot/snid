@@ -128,6 +128,9 @@ function CourtDashboardPage() {
                       <CommandList>
                         <CommandEmpty>No cities found.</CommandEmpty>
                         <CommandGroup heading={`${state} · City name`}>
+                          <CommandItem value="Change state" onSelect={() => { setState(""); setCity(""); }}>
+                            ← Change state
+                          </CommandItem>
                           <CommandItem value="All cities" onSelect={() => { setCity(""); setQ(""); setSubmittedQ(""); setHasSearched(true); setLocationOpen(false); }}>
                             <Check className={!city ? "size-4" : "size-4 invisible"} />
                             All cities
