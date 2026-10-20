@@ -82,7 +82,7 @@ function CourtDashboardPage() {
             onSubmit={(e) => {
               e.preventDefault();
               setSubmittedQ(q);
-              setHasSearched(Boolean(court || q.trim()));
+              setHasSearched(Boolean(state || city || q.trim()));
             }}
           >
             <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -95,8 +95,8 @@ function CourtDashboardPage() {
               placeholder="Search everything…"
               className="h-12 min-w-0 flex-1 border-0 bg-transparent px-1 shadow-none focus-visible:ring-0 [&::-webkit-search-cancel-button]:hidden"
             />
-            {q && <Button type="button" variant="ghost" size="icon" className="shrink-0 rounded-full" aria-label="Clear search" onClick={() => { setQ(""); setSubmittedQ(""); setHasSearched(false); }}><X className="size-4" /></Button>}
-            <Button type="submit" size="icon" className="shrink-0 rounded-full" aria-label="Search" disabled={!court && !q.trim()}><Search className="size-4" /></Button>
+            {q && <Button type="button" variant="ghost" size="icon" className="shrink-0 rounded-full" aria-label="Clear search" onClick={() => { setQ(""); setSubmittedQ(""); setHasSearched(Boolean(state || city)); }}><X className="size-4" /></Button>}
+            <Button type="submit" size="icon" className="shrink-0 rounded-full" aria-label="Search" disabled={!state && !city && !q.trim()}><Search className="size-4" /></Button>
           </form>
           <div className="mt-3 text-center text-xs leading-6 text-muted-foreground">Find anyone or anything — people, cases, vehicles and courts, all in one search</div>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2">
