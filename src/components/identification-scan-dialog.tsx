@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { extractIdentificationCandidates, type ScanIdentificationType } from "@/lib/identification-scan";
 
-export function IdentificationScanDialog({ onClose, onSearch }: { onClose: () => void; onSearch: (type: ScanIdentificationType, number: string) => void }) {
+export function IdentificationScanDialog({ onClose, onSearch, mode = "search" }: { onClose: () => void; onSearch: (type: ScanIdentificationType, number: string) => void; mode?: "search" | "fill" }) {
   const [type, setType] = useState<ScanIdentificationType>("national_id");
   const [number, setNumber] = useState("");
   const [candidates, setCandidates] = useState<string[]>([]);
@@ -90,7 +90,7 @@ export function IdentificationScanDialog({ onClose, onSearch }: { onClose: () =>
       {candidates.length > 1 && <div className="space-y-1"><label htmlFor="scanned-candidates" className="text-sm font-medium">Detected numbers</label><select id="scanned-candidates" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={candidates.includes(number) ? number : ""} onChange={(event) => setNumber(event.target.value)}><option value="" disabled>Choose number</option>{candidates.map((value) => <option key={value} value={value}>{value}</option>)}</select></div>}
       <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); if (number.trim() && !busy) onSearch(type, number.trim()); }}>
         <div className="space-y-1"><label htmlFor="scanned-identification-number" className="text-sm font-medium">{type === "national_id" ? "ID Number (NIRA)" : "Driver License Number"}</label><Input id="scanned-identification-number" value={number} onChange={(event) => setNumber(event.target.value)} disabled={busy} autoComplete="off" /></div>
-        <Button type="submit" className="w-full" disabled={busy || !number.trim()}><Search className="size-4" />Search people and cases</Button>
+        <Button type="submit" className="w-full" disabled={busy || !number.trim()}><Search className="size-4" />{mode === "fill" ? "Use this number" : "Search people and cases"}</Button>
       </form>
     </DialogContent>
   </Dialog>;
