@@ -1,5 +1,4 @@
 import { expiryStatus } from "@/lib/expiry-status";
-import { isPlateExpired } from "@/lib/plate-status";
 import { caseStatusBadgeClass } from "@/lib/utils";
 import type { CriminalRecordRow, VehicleRow } from "@/lib/people.functions";
 
@@ -70,7 +69,6 @@ export function ActiveSummary({
               vehicles.map((v) => {
                 const name = [v.year, v.make, v.model].filter(Boolean).join(" ") || "Vehicle";
                 const plateStatus = expiryLine(v.plate_expiry_date);
-                const expired = isPlateExpired(v.plate_expiry_date);
                 return (
                   <span key={v.id} className="flex flex-wrap items-baseline gap-x-3">
                     <span className="font-semibold">{name}</span>
