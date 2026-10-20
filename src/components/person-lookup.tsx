@@ -16,7 +16,8 @@ export function PersonLookupForm({ onSelect }: { onSelect: (id: string) => void 
   const [personId, setPersonId] = useState("");
   const load = useServerFn(listPeopleOptions);
   const { data: people = [], isFetching, error } = useQuery({ queryKey: ["people-options"], queryFn: () => load() });
-  const matches = browse ? (query.trim() ? searchPersonOptions(people, query) : people) : submitted ? findPersonByFullDetails(people, submitted) : [];
+  const matches = browse ? (query.trim() ? searchPersonOptions(people, query) : []) : submitted ? findPersonByFullDetails(people, submitted) : [];
+  const searched = browse ? Boolean(query.trim()) : Boolean(submitted);
   const change = (key: keyof PersonLookup, value: string) => { setDetails((current) => ({ ...current, [key]: value })); setSubmitted(null); setPersonId(""); };
   return <>
     {browse ? <div className="mb-4"><label className="field-label" htmlFor="person-browse-search">Search people</label><input id="person-browse-search" type="search" className="field-input" placeholder="Name, birth date, ID, license or plate…" value={query} onChange={(e) => { setQuery(e.target.value); setPersonId(""); }} /></div> : <form className="mb-4 space-y-3" onSubmit={(e) => { e.preventDefault(); if (completePersonLookup(details)) setSubmitted({ ...details }); setPersonId(""); }}>
