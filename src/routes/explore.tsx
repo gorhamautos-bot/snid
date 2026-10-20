@@ -44,8 +44,6 @@ function PublicRecordsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [term, setTerm] = useState("");
-  const [wantedFilter, setWantedFilter] = useState("all");
 
   useEffect(() => {
     let active = true;
@@ -74,12 +72,10 @@ function PublicRecordsPage() {
   const filteredPeople = useMemo(
     () =>
       people.filter((p) => {
-        if (wantedFilter === "none" && p.wanted_level != null) return false;
-        if (wantedFilter !== "all" && wantedFilter !== "none" && String(p.wanted_level ?? "") !== wantedFilter) return false;
         if (!q) return true;
         return [p.full_name, p.city].some((v) => (v ?? "").toLowerCase().includes(q));
       }),
-    [people, q, wantedFilter],
+    [people, q],
   );
 
   const nothing = !loading && !error && filteredPeople.length === 0;
@@ -123,20 +119,6 @@ function PublicRecordsPage() {
                 placeholder="Search person by name or city…"
                 className="h-10 w-full max-w-md rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
               />
-              <select
-                value={wantedFilter}
-                onChange={(e) => setWantedFilter(e.target.value)}
-                className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
-                aria-label="Filter by wanted level"
-              >
-                <option value="all">All wanted levels</option>
-                <option value="1">Level 1 · Red (most wanted)</option>
-                <option value="2">Level 2 · Orange</option>
-                <option value="3">Level 3 · Yellow</option>
-                <option value="4">Level 4 · Maroon</option>
-                <option value="5">Level 5 · Purple (least wanted)</option>
-                <option value="none">Not marked</option>
-              </select>
             </div>
           </div>
         </section>
@@ -150,7 +132,7 @@ function PublicRecordsPage() {
           )}
           {nothing && (
             <p className="text-sm text-muted-foreground">
-              No people match your search or filter.
+              No people match your search.
             </p>
           )}
 
