@@ -95,7 +95,7 @@ function CourtDashboardPage() {
             {q && <Button type="button" variant="ghost" size="icon" className="shrink-0 rounded-full" aria-label="Clear search" onClick={() => { setQ(""); setSubmittedQ(""); setHasSearched(false); }}><X className="size-4" /></Button>}
             <Button type="submit" size="icon" className="shrink-0 rounded-full" aria-label="Search" disabled={!court && !q.trim()}><Search className="size-4" /></Button>
           </form>
-          <div className="mt-3 text-center text-xs leading-6 text-muted-foreground">Name · Date of birth · Case · Registration · Plate · NIRA ID · Driver license · Court</div>
+          <div className="mt-3 text-center text-xs leading-6 text-muted-foreground">Find anyone or anything — people, cases, vehicles and courts, all in one search</div>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2">
             <Popover open={selectorOpen} onOpenChange={setSelectorOpen}>
               <PopoverTrigger asChild>
