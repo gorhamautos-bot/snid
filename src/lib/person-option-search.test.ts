@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { searchPersonOptions, findPersonByFullDetails, emptyPersonLookup, type PersonSearchField } from "./person-option-search";
+import { searchPersonOptions, findPersonByFullDetails, findPersonByIdentityDetails, emptyPersonLookup, type PersonSearchField } from "./person-option-search";
 const person = { id: "one", full_name: "Ahmed Ali Waafle", first_name: "Ahmed", middle_name: "Ali", last_name: "Waafle", date_of_birth: "2000-12-31", national_id: "NIRA-123", driver_license_number: "DL-456", vehicles: [{ plate_number: "ABC-789" }] };
 const other = { ...person, id: "two", first_name: "Farax", full_name: "Farax Bunow Mohamed", middle_name: "Bunow", last_name: "Mohamed", national_id: "NIRA-999", driver_license_number: "DL-999", date_of_birth: "1993-01-01", vehicles: [{ plate_number: "XYZ-000" }] };
 describe("person selection search", () => {
@@ -21,4 +21,11 @@ describe("full-detail person matching", () => {
   it("rejects partial names", () => { expect(findPersonByFullDetails([person], { ...input, first_name: "Ah" })).toEqual([]); });
   it("rejects an identifier from another person", () => { expect(findPersonByFullDetails([person, other], { ...input, identifier: "NIRA-999" })).toEqual([]); });
   it.each(["driver_license_number", "plate_number", "registration_number"] as const)("accepts %s with matching full details", (type) => { expect(findPersonByFullDetails([person, other], { ...input, identifier_type: type, identifier: type === "driver_license_number" ? "DL-456" : "ABC-789" }).map((p) => p.id)).toEqual(["one"]); });
+});
+describe("identity-only lookup for court, criminal record and find person", () => {
+  const input = { ...emptyPersonLookup, first_name: "Ahmed", middle_name: "Ali", last_name: "Waafle", date_of_birth: "2000-12-31", identifier: "NIRA-123" };
+  it("accepts NIRA with full details", () => { expect(findPersonByIdentityDetails([person], input).map((p) => p.id)).toEqual(["one"]); });
+  it("accepts license with full details", () => { expect(findPersonByIdentityDetails([person], { ...input, identifier_type: "driver_license_number", identifier: "DL-456" }).map((p) => p.id)).toEqual(["one"]); });
+  it.each(["plate_number", "registration_number"] as const)("rejects %s", (type) => { expect(findPersonByIdentityDetails([person], { ...input, identifier_type: type, identifier: "ABC-789" })).toEqual([]); });
+  it.each(["first_name", "middle_name", "last_name", "date_of_birth", "identifier"] as const)("requires saved %s", (field) => { expect(findPersonByIdentityDetails([person], { ...input, [field]: "" })).toEqual([]); });
 });

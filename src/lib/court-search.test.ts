@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { searchCourtCases } from "./court-search";
+import { searchCourtCases, searchCourtPeople } from "./court-search";
 
 const record = { id: "case-1", person_name: "Ahmed Ali", case_number: "2026-123", offense: "Example offense" };
 const courts = [
@@ -29,4 +29,12 @@ describe("court case search", () => {
   it("does not broaden an unknown court to all courts", () => {
     expect(searchCourtCases(courts, "Unknown court", "Ahmed")).toEqual([]);
   });
+});
+describe("combined number search", () => {
+  const groups = [{ court: "Banadir", court_number: "COURT-12", pending: [{ ...record, national_id: "NIRA-13", driver_license_number: "DL-14", plate_numbers: ["REG-15"] }], open: [], closed: [] }];
+  it.each(["2026-123", "NIRA-13", "DL-14", "REG-15", "COURT-12"])("finds cases by %s", (query) => { expect(searchCourtCases(groups, "", query).map((item) => item.id)).toEqual(["case-1"]); });
+  it("keeps number search inside selected court", () => { expect(searchCourtCases(groups, "Karaan", "NIRA-13")).toEqual([]); });
+  const people = [{ id: "one", national_id: "NIRA-13", driver_license_number: "DL-14", vehicles: [{ plate_number: "REG-15" }] }, { id: "two", national_id: "NIRA-99", driver_license_number: null, vehicles: [] }];
+  it.each(["NIRA-13", "DL-14", "REG-15"])("finds people without cases by %s", (query) => { expect(searchCourtPeople(people, query).map((p) => p.id)).toEqual(["one"]); });
+  it("does not return people for empty or unrelated searches", () => { expect(searchCourtPeople(people, "")).toEqual([]); expect(searchCourtPeople(people, "unknown")).toEqual([]); });
 });

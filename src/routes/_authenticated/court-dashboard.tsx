@@ -16,7 +16,9 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
-import { searchCourtCases } from "@/lib/court-search";
+import { searchCourtPeople, searchCourtCases } from "@/lib/court-search";
+
+import { listPeopleOptions } from "@/lib/people.functions";
 
 const dashQuery = () => queryOptions({ queryKey: ["court-dashboard"], queryFn: () => getCourtDashboard() });
 
@@ -47,16 +49,20 @@ function CourtDashboardPage() {
   const [courtForm, setCourtForm] = useState<"add" | "edit" | null>(null);
   const loadCourts = useServerFn(listCourts);
   const { data: savedCourts = [] } = useQuery({ queryKey: ["courts"], queryFn: () => loadCourts() });
+  const loadPeople = useServerFn(listPeopleOptions);
+  const { data: people = [], isFetching: peopleLoading, error: peopleError } = useQuery({ queryKey: ["people-options"], queryFn: () => loadPeople(), enabled: hasSearched });
   const selectedCourt = savedCourts.find((c) => c.name === court);
   const courts = [...new Set([...data.map((group) => group.court), ...savedCourts.map((c) => c.name)])].sort((a, b) => a.localeCompare(b));
   const results = searchCourtCases(data, court, submittedQ);
+  const personResults = searchCourtPeople(people, submittedQ).filter((person) => !results.some((record) => record.person_id === person.id) && (!court || data.some((group) => group.court === court && [...group.pending, ...group.open, ...group.closed].some((record) => record.person_id === person.id))));
+  const courtResults = savedCourts.filter((item) => submittedQ.trim() && (!court || item.name === court) && [item.case_prefix, item.id].some((value) => value.toLowerCase().includes(submittedQ.trim().toLowerCase())));
+  const resultCount = results.length + personResults.length + courtResults.length;
   return (
     <div className="min-h-screen bg-background">
       <AppHeader />
       <main className="page-shell py-8">
         <h1 className="text-2xl font-bold tracking-tight">Courts dashboard</h1>
-        <div className="mt-4 flex flex-wrap gap-2"><Button onClick={() => setCourtForm("add")}>+ Add court</Button>{selectedCourt && <Button variant="outline" onClick={() => setCourtForm("edit")}>Edit court</Button>}<AddRecordActions /></div>
-        <CourtPersonSearch />
+        <div className="mt-4 flex flex-wrap gap-2"><CourtPersonSearch label="+ Add court" onSelect={() => setCourtForm("add")} />{selectedCourt && <Button variant="outline" onClick={() => setCourtForm("edit")}>Edit court</Button>}<AddRecordActions /><CourtPersonSearch /></div>
         <div className="mt-6 grid max-w-3xl gap-4 sm:grid-cols-2">
           <div className="min-w-0 space-y-2">
             <Label htmlFor="court-selector">Court Names</Label>
@@ -90,7 +96,7 @@ function CourtDashboardPage() {
             </Popover>
           </div>
           <div className="min-w-0 space-y-2">
-            <Label htmlFor="court-case-search">Person name or case number</Label>
+            <Label htmlFor="court-case-search">Search record numbers</Label>
             <form
               className="flex gap-2"
               onSubmit={(e) => {
@@ -104,7 +110,7 @@ function CourtDashboardPage() {
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Search person name or case number…"
+                placeholder="Case, registration, plate, ID, license or court number…"
               />
               <Button type="submit" disabled={!court && !q.trim()}>
                 Search
@@ -115,10 +121,12 @@ function CourtDashboardPage() {
         {hasSearched && (
           <div className="mt-6">
           <p role="status" className="text-sm text-muted-foreground">
-            {results.length > 0
-              ? `${results.length} result${results.length === 1 ? "" : "s"} found for “${submittedQ.trim() || court}”.`
+            {peopleLoading ? "Searching…" : resultCount > 0
+              ? `${resultCount} result${resultCount === 1 ? "" : "s"} found for “${submittedQ.trim() || court}”.`
               : `No results found for “${submittedQ.trim() || court}”.`}
           </p>
+          {peopleError && <p role="alert" className="mt-3 text-sm text-destructive">Could not search people. Try again.</p>}
+          <ul className="mt-3 divide-y divide-border">{courtResults.map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span>{item.name} · {item.case_prefix}</span><Button variant="outline" onClick={() => { setCourt(item.name); setCourtForm("edit"); }}>Edit court</Button></li>)}{personResults.map((person) => <li key={person.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span className="min-w-0 break-words font-medium">{person.full_name}</span><PersonEditButton personId={person.id} /></li>)}</ul>
           <ul className="mt-3 divide-y divide-border">
             {results.map((record) => (
               <li key={record.id} className="overflow-hidden">
