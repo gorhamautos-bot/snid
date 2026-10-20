@@ -261,8 +261,6 @@ function PersonDetailPage() {
     ["Date of birth", person.date_of_birth],
     ["Date of death", person.date_of_death],
     ["ID Number (NIRA)", person.national_id],
-    ["NIRA issued date", person.national_id_issued_date],
-    ["NIRA expire date", person.national_id_expiry_date],
     ["Driver License Number", person.driver_license_number],
     ["Driver license issued date", person.driver_license_issued_date],
     ["Driver license expire date", person.driver_license_expiry_date],
