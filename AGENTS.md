@@ -36,4 +36,4 @@
 - Preserve international phone values via shared helpers.
 - Lazy-load browser OCR; never store scans. Use staff-validated type-scoped ID saves/matches; retain court filters.
 
-- Share person-status validation/filtering across staff forms and dashboard people/cases; manual/scanned matches stay consistent, case status and public views unchanged.
+- Share person-status validation/filtering across staff forms and dashboard people/cases; manual/scanned matches agree, case status and public views unchanged.
