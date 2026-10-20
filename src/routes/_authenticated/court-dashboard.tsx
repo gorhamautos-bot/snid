@@ -49,8 +49,7 @@ function CourtDashboardPage() {
   const [hasSearched, setHasSearched] = useState(false);
   const [state, setState] = useState("");
   const [city, setCity] = useState("");
-  const [stateOpen, setStateOpen] = useState(false);
-  const [cityOpen, setCityOpen] = useState(false);
+  const [locationOpen, setLocationOpen] = useState(false);
   const [courtForm, setCourtForm] = useState<"add" | "edit" | null>(null);
   const [addPersonOpen, setAddPersonOpen] = useState(false);
   const [addKind, setAddKind] = useState<"case" | "vehicle" | null>(null);
