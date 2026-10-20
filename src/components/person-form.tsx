@@ -576,7 +576,7 @@ export function PersonForm({
             </legend>
             <div className="grid gap-4 sm:grid-cols-2">
               {section.fields.map((f) => (
-                <div key={f.key} className={f.wide ? "sm:col-span-2" : undefined}>
+                <div key={f.key} className={f.wide || f.key === "phone" ? "sm:col-span-2" : undefined}>
                   {f.key !== "phone" && <label className="field-label" htmlFor={`pf-${f.key}`}>
                     {f.label}
                   </label>}
