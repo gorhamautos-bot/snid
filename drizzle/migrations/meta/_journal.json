@@ -218,6 +218,13 @@
       "when": 1792484375906,
       "tag": "0030_ticket_register_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1792484422188,
+      "tag": "0031_enable_ticket_retention_scheduler",
+      "breakpoints": true
     }
   ]
 }
