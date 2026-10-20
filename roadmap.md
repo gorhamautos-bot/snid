@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add camera/photo scanning for NIRA and driver licenses to the dashboard search, review recognized numbers, and find saved people and linked cases without storing scanned images.
+
 - [x] Add State Name (Banadir) then City Name selectors with the 17 Banadir districts and All options on Courts Dashboard; selecting a location immediately shows only its cases. 23 court-search tests passed; signed-in Banadir (4 results), Karaan (1 result), city-All and state-All reset verified, city disabled until state picked, no browser errors, build OK.
 
 - [x] Restyle Courts Dashboard as an inline search engine; preserve existing matching, adding, editing and deletion restrictions. 77 tests passed; signed-in saved-name search returned two cases with existing edit actions, all four add menu options visible, Add court opened, mobile had no overflow, build OK.
