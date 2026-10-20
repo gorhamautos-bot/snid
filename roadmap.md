@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Require full-detail NIRA/license person lookup before Add court, Add criminal record and Find person; combine case, registration, plate, ID, license and court-number search on Courts Dashboard.
+
 - [x] Require full name, DOB and one selected NIRA/license/plate-registration identifier in Add record/vehicle person selection. Match all details exactly, require saved middle name, hide results until Search. 24 tests passed; saved matching person selected and Continue opened the record form on Courts Dashboard; mismatched ID blocked continuation; build OK.
 
 - [x] Add same-page person editing across staff search/results and restrict existing criminal, marriage and military editors to Courts Dashboard; initial entries remain available, official fields excluded from ordinary updates. 74 tests passed; same-page name/status save and read-back verified, test values restored, case-page controls removed and build OK. Public pages remain read-only.
