@@ -22,7 +22,7 @@ import { BANADIR_CITIES, BANADIR_STATE, filterCourtsByLocation, listCourtCases, 
 import { searchPersonOptions } from "@/lib/person-option-search";
 import { matchesScannedIdentifier, type ScanIdentificationType } from "@/lib/identification-scan";
 import { IdentificationScanDialog } from "@/components/identification-scan-dialog";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 
 import { listPeopleOptions } from "@/lib/people.functions";
 
@@ -103,7 +103,7 @@ function CourtDashboardPage() {
               className="h-12 min-w-0 flex-1 border-0 bg-transparent px-1 shadow-none focus-visible:ring-0 [&::-webkit-search-cancel-button]:hidden"
             />
             {q && <Button type="button" variant="ghost" size="icon" className="shrink-0 rounded-full" aria-label="Clear search" onClick={() => { setQ(""); setSubmittedQ(""); setHasSearched(Boolean(state || city)); }}><X className="size-4" /></Button>}
-            <Tooltip><TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="shrink-0 rounded-full" aria-label="Scan Driver License or NIRA" onClick={() => setScanOpen(true)}><ScanLine className="size-5" /></Button></TooltipTrigger><TooltipContent>Scan Driver License / NIRA</TooltipContent></Tooltip>
+            <TooltipProvider><Tooltip><TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="shrink-0 rounded-full" aria-label="Scan Driver License or NIRA" onClick={() => setScanOpen(true)}><ScanLine className="size-5" /></Button></TooltipTrigger><TooltipContent>Scan Driver License / NIRA</TooltipContent></Tooltip></TooltipProvider>
             <Button type="submit" size="icon" className="shrink-0 rounded-full" aria-label="Search" disabled={!state && !city && !q.trim()}><Search className="size-4" /></Button>
           </form>
           <div className="mt-3 text-center text-xs leading-6 text-muted-foreground">Find anyone or anything — people, cases, vehicles and courts, all in one search</div>
