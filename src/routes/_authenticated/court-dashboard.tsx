@@ -5,6 +5,7 @@ import { queryOptions, useSuspenseQuery, useQuery } from "@tanstack/react-query"
 import { useServerFn } from "@tanstack/react-start";
 import { listCourts } from "@/lib/courts.functions";
 import { CourtEditForm } from "@/components/court-edit-form";
+import { PersonForm } from "@/components/person-form";
 import { PersonEditButton } from "@/components/person-edit-button";
 import { CourtPersonSearch } from "@/components/court-person-search";
 import { CourtCaseActions } from "@/components/court-case-actions";
@@ -47,6 +48,7 @@ function CourtDashboardPage() {
   const [court, setCourt] = useState("");
   const [selectorOpen, setSelectorOpen] = useState(false);
   const [courtForm, setCourtForm] = useState<"add" | "edit" | null>(null);
+  const [addPersonOpen, setAddPersonOpen] = useState(false);
   const loadCourts = useServerFn(listCourts);
   const { data: savedCourts = [] } = useQuery({ queryKey: ["courts"], queryFn: () => loadCourts() });
   const loadPeople = useServerFn(listPeopleOptions);
@@ -62,7 +64,7 @@ function CourtDashboardPage() {
       <AppHeader />
       <main className="page-shell py-8">
         <h1 className="text-2xl font-bold tracking-tight">Courts dashboard</h1>
-        <div className="mt-4 flex flex-wrap gap-2"><CourtPersonSearch label="+ Add court" onSelect={() => setCourtForm("add")} />{selectedCourt && <Button variant="outline" onClick={() => setCourtForm("edit")}>Edit court</Button>}<AddRecordActions /><CourtPersonSearch /></div>
+        <div className="mt-4 flex flex-wrap gap-2"><Button onClick={() => setAddPersonOpen(true)}>+ Add person</Button><Button variant="outline" onClick={() => setCourtForm("add")}>+ Add court</Button>{selectedCourt && <Button variant="outline" onClick={() => setCourtForm("edit")}>Edit court</Button>}<AddRecordActions /><CourtPersonSearch label="Find / edit person" /></div>
         <div className="mt-6 grid max-w-3xl gap-4 sm:grid-cols-2">
           <div className="min-w-0 space-y-2">
             <Label htmlFor="court-selector">Court Names</Label>
@@ -149,6 +151,7 @@ function CourtDashboardPage() {
         )}
       </main>
       <CourtEditForm open={courtForm !== null} court={courtForm === "edit" ? selectedCourt : undefined} onClose={() => setCourtForm(null)} />
+      {addPersonOpen && <PersonForm open person={null} onClose={() => setAddPersonOpen(false)} />}
     </div>
   );
 }

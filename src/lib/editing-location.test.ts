@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { canEditOfficialDetails } from "./editing-location";
+import { canEditOfficialDetails, canBrowsePeopleWithoutLookup } from "./editing-location";
 
 describe("official editing location", () => {
+  it("allows direct person selection on Courts Dashboard", () => {
+    expect(canBrowsePeopleWithoutLookup("/court-dashboard")).toBe(true);
+  });
+  it.each(["/people", "/cases", "/explore"])("keeps full-detail lookup outside the dashboard on %s", (path) => {
+    expect(canBrowsePeopleWithoutLookup(path)).toBe(false);
+  });
   it("allows existing official details on Courts Dashboard", () => {
     expect(canEditOfficialDetails("/court-dashboard")).toBe(true);
   });
