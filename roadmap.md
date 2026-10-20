@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Restyle Courts Dashboard as an inline search engine; preserve existing matching, adding, editing and deletion restrictions; verify signed-in search and add menu.
+- [x] Restyle Courts Dashboard as an inline search engine; preserve existing matching, adding, editing and deletion restrictions. 77 tests passed; signed-in saved-name search returned two cases with existing edit actions, all four add menu options visible, Add court opened, mobile had no overflow, build OK.
 
 - [x] Keep completed-profile deletion off Courts Dashboard and available only on Registry for admins/managers; 25 tests passed, signed-in temporary saved-profile deletion verified after reload and temporary record removed; no browser errors.
 - [x] Combine Dashboard controls into one Search everything button; search names, DOB and saved case/plate/ID/license/court identifiers; retain all four add actions. 77 tests passed; signed-in saved-name results, add dialogs and mobile fit verified, no browser errors, build OK.
