@@ -36,4 +36,4 @@
 - Share phone helpers.
 - Lazy-load browser OCR; never store scans. Use staff-validated type-scoped ID saves/matches; retain court filters.
 
-- Share person-status validation/filtering across staff forms and dashboard people/cases; manual/scanned matches agree, case status and public views unchanged.
+- Share tested browser-safe person-status and search-category helpers so manual/scanned filters, URL scopes and returned results agree; case status and public views stay unchanged.
