@@ -15,6 +15,23 @@ export const createTrafficTicket = createServerFn({ method: "POST" })
     return row;
   });
 
+/** Officer details for the signed-in user plus the person's saved vehicles, to prefill the ticket form. */
+export const ticketFormDefaults = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({ personId: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const [profile, vehicles] = await Promise.all([
+      context.supabase.from("profiles").select("full_name, email, badge_number").eq("id", context.userId).single(),
+      context.supabase.from("vehicles").select("id, make, model, year, color, plate_number").eq("person_id", data.personId).order("created_at", { ascending: false }),
+    ]);
+    const p = profile.data;
+    return {
+      officer_name: p?.full_name?.trim() || p?.email || "",
+      officer_badge: p?.badge_number ?? "",
+      vehicles: vehicles.data ?? [],
+    };
+  });
+
 export const createPoliceReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => policeReportInputSchema.parse(data))
