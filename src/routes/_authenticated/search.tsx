@@ -57,6 +57,7 @@ export const Route = createFileRoute("/_authenticated/search")({
 
 function SearchPage() {
   const [incident, setIncident] = useState<"ticket" | "report" | null>(null);
+  const [personIncident, setPersonIncident] = useState<{ kind: "ticket" | "report"; personId: string } | null>(null);
   const { q = "", scope = "all" } = Route.useSearch();
   const fetchSearch = useServerFn(globalSearch);
   const [input, setInput] = useState(q);
@@ -193,7 +194,11 @@ function SearchPage() {
                       </span>
                     </span>
                   </Link>
-                  <PersonEditButton personId={p.id} />
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" variant="outline" onClick={() => setPersonIncident({ kind: "ticket", personId: p.id })}>Give ticket</Button>
+                    <Button type="button" variant="outline" onClick={() => setPersonIncident({ kind: "report", personId: p.id })}>Police report</Button>
+                    <PersonEditButton personId={p.id} />
+                  </div>
                   </div>
                 ))}
               </ResultSection>
@@ -305,6 +310,9 @@ function SearchPage() {
           <TicketRegister />
         </div>
       </main>
+      {personIncident && (
+        <IncidentAddFlow kind={personIncident.kind} personId={personIncident.personId} onClose={() => setPersonIncident(null)} />
+      )}
       {scanOpen && (
         <IdentificationScanDialog
           mode="search"
