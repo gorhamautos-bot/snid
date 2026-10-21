@@ -124,3 +124,6 @@
 
 ## Case form for dashboard results
 - [x] Build a case form on Courts Dashboard that saves a full case record (person, offense, court/state/city, status, dates) to criminal_records so dashboard results are not empty.
+
+## Ticket numbers
+- [ ] Auto ticket numbers in YYYY-MM-#### style (like case numbers), searchable by ticket number to find the person

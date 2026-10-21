@@ -9,6 +9,7 @@ import { PersonLookupForm } from "@/components/person-lookup";
 import { createPoliceReport, createTrafficTicket, listPersonIncidents, ticketFormDefaults } from "@/lib/incidents.functions";
 import { combineAmPm, incidentLabel, isSpeedingViolation, REPORT_ROLES, REPORT_STATUSES, REPORT_TYPES, TICKET_ENHANCEMENTS, TICKET_STATUSES, toTimeAmPm, TRAFFIC_VIOLATIONS } from "@/lib/incident-input";
 import { BANADIR_CITIES, BANADIR_STATE } from "@/lib/court-search";
+import somaliPoliceForceAsset from "@/assets/somali-police-force.png.asset.json";
 
 type Kind = "ticket" | "report";
 const today = () => new Date().toISOString().slice(0, 10);
@@ -25,6 +26,13 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 type PrintedTicket = {
   ticket_number: string;
   person_name: string;
+  first_name: string;
+  middle_name: string;
+  last_name: string;
+  date_of_birth: string;
+  address: string;
+  national_id: string;
+  driver_license_number: string;
   violation: string;
   violation_date: string;
   violation_time: string;
@@ -43,9 +51,17 @@ type PrintedTicket = {
 };
 
 function TicketPrintView({ ticket, onClose }: { ticket: PrintedTicket; onClose: () => void }) {
-  const rows: [string, string][] = [
+  const personRows: [string, string][] = [
+    ["First name", ticket.first_name],
+    ["Middle name", ticket.middle_name],
+    ["Last name", ticket.last_name],
+    ["Date of birth", ticket.date_of_birth],
+    ["Address", ticket.address],
+    ["ID number (NIRA)", ticket.national_id],
+    ["Driver license number", ticket.driver_license_number],
+  ];
+  const ticketRows: [string, string][] = [
     ["Ticket number", ticket.ticket_number],
-    ["Issued to", ticket.person_name],
     ["Violation", ticket.violation],
     ["Violation date", ticket.violation_date],
     ["Violation time", ticket.violation_time],
@@ -57,23 +73,34 @@ function TicketPrintView({ ticket, onClose }: { ticket: PrintedTicket; onClose: 
     ["Speed limit", ticket.speed_limit ? `${ticket.speed_limit} km/h` : ""],
     ["Recorded speed", ticket.recorded_speed ? `${ticket.recorded_speed} km/h` : ""],
     ["Enhancement", ticket.enhancement],
-    ["Issuing officer", ticket.officer_name],
-    ["Badge number", ticket.officer_badge],
     ["Status", incidentLabel(ticket.status)],
   ];
+  const officerRows: [string, string][] = [
+    ["Issuing officer", ticket.officer_name],
+    ["Badge number", ticket.officer_badge],
+  ];
+  const renderRows = (rows: [string, string][]) => (
+    <dl className="space-y-2 text-sm">
+      {rows.filter(([, v]) => v).map(([label, value]) => (
+        <div key={label} className="flex justify-between gap-4 border-b border-border pb-1.5">
+          <dt className="text-muted-foreground">{label}</dt>
+          <dd className="text-right font-medium">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
   return (
     <Modal open title="Ticket saved" onClose={onClose}>
       <div className="ticket-print rounded-xl border border-border bg-card p-5">
-        <p className="text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground">Somalia Police Force</p>
+        <img src={somaliPoliceForceAsset.url} alt="Somali Police Force emblem" width={422} height={473} className="mx-auto h-24 w-auto" />
+        <p className="mt-2 text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground">Somalia Police Force</p>
         <h3 className="mt-1 text-center text-lg font-bold">Traffic ticket {ticket.ticket_number}</h3>
-        <dl className="mt-4 space-y-2 text-sm">
-          {rows.filter(([, v]) => v).map(([label, value]) => (
-            <div key={label} className="flex justify-between gap-4 border-b border-border pb-1.5">
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="text-right font-medium">{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Person issued the ticket</p>
+        <div className="mt-2">{renderRows(personRows)}</div>
+        <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Violation — reason for the ticket</p>
+        <div className="mt-2">{renderRows(ticketRows)}</div>
+        <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Issuing officer</p>
+        <div className="mt-2">{renderRows(officerRows)}</div>
         {ticket.notes && <p className="mt-3 whitespace-pre-wrap text-sm"><span className="text-muted-foreground">Notes: </span>{ticket.notes}</p>}
         <p className="mt-4 text-xs text-muted-foreground">This ticket is attached to the person's record. Payment is made at the court.</p>
       </div>
@@ -106,10 +133,18 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
         const violation_time = combineAmPm(f["violation_hour"] ?? "", f["violation_minute"] ?? "", f["violation_ampm"] ?? "");
         const r = await saveTicket({ data: { location, ...f, violation_time, person_id: personId } as never });
         toast.success(`Traffic ticket ${r.ticket_number} issued`);
-        const { data: person } = await supabase.from("people").select("full_name").eq("id", personId).single();
+        const { data: person } = await supabase.from("people").select("full_name, first_name, middle_name, last_name, date_of_birth, address, city, state, zip_code, country, national_id, driver_license_number").eq("id", personId).single();
+        const address = [person?.address, person?.city, person?.state, person?.zip_code, person?.country].filter(Boolean).join(", ");
         setPrinted({
           ticket_number: r.ticket_number,
           person_name: person?.full_name ?? "",
+          first_name: person?.first_name ?? "",
+          middle_name: person?.middle_name ?? "",
+          last_name: person?.last_name ?? "",
+          date_of_birth: person?.date_of_birth ?? "",
+          address,
+          national_id: person?.national_id ?? "",
+          driver_license_number: person?.driver_license_number ?? "",
           violation: f["violation"] ?? "",
           violation_date: f["violation_date"] ?? "",
           violation_time: toTimeAmPm(violation_time) ?? "",

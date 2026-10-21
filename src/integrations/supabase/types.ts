@@ -830,7 +830,7 @@ export type Database = {
           restored_at?: string | null
           speed_limit?: number | null
           status?: string
-          ticket_number?: string
+          ticket_number: string
           violation: string
           violation_date?: string
           violation_time?: string | null
