@@ -33,8 +33,8 @@ export const combineAmPm = (hour: string, minute: string, period: string) => {
 /** Display a saved "HH:MM" time as "h:MM AM/PM". */
 export const toTimeAmPm = (time: string | null | undefined) => {
   if (!time) return null;
-  const [h, m] = time.split(":").map(Number);
-  if (!Number.isFinite(h) || !Number.isFinite(m) || h > 23 || m > 59) return null;
+  const [h = -1, m = -1] = time.split(":").map(Number);
+  if (h < 0 || h > 23 || m < 0 || m > 59) return null;
   return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 };
 
