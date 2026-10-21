@@ -110,7 +110,7 @@ export const globalSearch = createServerFn({ method: "GET" })
       : ["driver license", "drivers license", "driver license number", "drivers license number", "driving license"].includes(typeTerm) ? "Driver's license" : term;
     const documentLike = `%${escapeLike(documentTerm)}%`;
     const documentSelect = "id, person_id, file_name, document_type, replaced_at, people(full_name, national_id, driver_license_number)" as const;
-    const [peopleRes, casesRes, vehiclesRes, docsRes, numberOwnersRes, reportsRes] = await Promise.all([
+    const [peopleRes, casesRes, vehiclesRes, docsRes, numberOwnersRes, reportsRes, ticketsRes] = await Promise.all([
       supabase
         .from("people")
         .select("id, full_name, city, national_id, wanted_level, photo_path")
@@ -144,6 +144,12 @@ export const globalSearch = createServerFn({ method: "GET" })
         .or(`report_number.ilike.${like},report_type.ilike.${like},location.ilike.${like},officer_name.ilike.${like},summary.ilike.${like}`)
         .order("incident_date", { ascending: false, nullsFirst: false })
         .limit(25),
+      supabase
+        .from("traffic_tickets")
+        .select("id, person_id, ticket_number, violation, violation_date, location, plate_number, officer_name, status, people(full_name)")
+        .or(`ticket_number.ilike.${like},violation.ilike.${like},plate_number.ilike.${like},officer_name.ilike.${like}`)
+        .order("violation_date", { ascending: false, nullsFirst: false })
+        .limit(25),
     ]);
 
     if (peopleRes.error) throw peopleRes.error;
@@ -152,6 +158,7 @@ export const globalSearch = createServerFn({ method: "GET" })
     if (docsRes.error) throw docsRes.error;
     if (numberOwnersRes.error) throw numberOwnersRes.error;
     if (reportsRes.error) throw reportsRes.error;
+    if (ticketsRes.error) throw ticketsRes.error;
     const ownerIds = (numberOwnersRes.data ?? []).map((owner) => owner.id);
     const numberDocsRes = ownerIds.length
       ? await supabase.from("person_files").select(documentSelect).in("person_id", ownerIds)
