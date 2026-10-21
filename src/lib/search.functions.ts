@@ -46,11 +46,24 @@ export type SearchVehicle = {
   driver_license_expiry_date: string | null;
 };
 
+export type SearchReport = {
+  id: string;
+  report_number: string;
+  report_type: string;
+  incident_date: string | null;
+  location: string | null;
+  officer_name: string | null;
+  status: string | null;
+  person_id: string;
+  person_name: string;
+};
+
 export type GlobalSearchResults = {
   people: SearchPerson[];
   cases: SearchCase[];
   vehicles: SearchVehicle[];
   documents: SearchDocument[];
+  reports: SearchReport[];
 };
 
 const escapeLike = (term: string) => term.replace(/[%_,()]/g, " ");
@@ -59,7 +72,7 @@ export const globalSearch = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ q: z.string().trim().max(120).default(""), scope: z.enum(["all", "vehicles"]).default("all") }).parse(data))
   .handler(async ({ data }): Promise<GlobalSearchResults> => {
     const term = data.q.trim();
-    if (!term) return { people: [], cases: [], vehicles: [], documents: [] };
+    if (!term) return { people: [], cases: [], vehicles: [], documents: [], reports: [] };
 
     const supabase = getSupabase();
     const like = `%${escapeLike(term)}%`;
@@ -70,7 +83,7 @@ export const globalSearch = createServerFn({ method: "GET" })
         .or(`plate_number.ilike.${like},make.ilike.${like},model.ilike.${like}`)
         .order("created_at", { ascending: false }).limit(25);
       if (error) throw error;
-      return { people: [], cases: [], documents: [], vehicles: (rows ?? []).map(({ people: owner, ...vehicle }) => ({
+      return { people: [], cases: [], documents: [], reports: [], vehicles: (rows ?? []).map(({ people: owner, ...vehicle }) => ({
         ...vehicle, person_name: owner?.full_name ?? "Unknown", photo_path: owner?.photo_path ?? null,
         wanted_level: owner?.wanted_level ?? null, national_id_expiry_date: owner?.national_id_expiry_date ?? null,
         driver_license_expiry_date: owner?.driver_license_expiry_date ?? null,
@@ -83,7 +96,7 @@ export const globalSearch = createServerFn({ method: "GET" })
       : ["driver license", "drivers license", "driver license number", "drivers license number", "driving license"].includes(typeTerm) ? "Driver's license" : term;
     const documentLike = `%${escapeLike(documentTerm)}%`;
     const documentSelect = "id, person_id, file_name, document_type, replaced_at, people(full_name, national_id, driver_license_number)" as const;
-    const [peopleRes, casesRes, vehiclesRes, docsRes, numberOwnersRes] = await Promise.all([
+    const [peopleRes, casesRes, vehiclesRes, docsRes, numberOwnersRes, reportsRes] = await Promise.all([
       supabase
         .from("people")
         .select("id, full_name, city, national_id, wanted_level, photo_path")
@@ -111,6 +124,12 @@ export const globalSearch = createServerFn({ method: "GET" })
         .order("created_at", { ascending: false })
         .limit(25),
       supabase.from("people").select("id").or(`national_id.ilike.${like},driver_license_number.ilike.${like}`).limit(25),
+      supabase
+        .from("police_reports")
+        .select("id, person_id, report_number, report_type, incident_date, location, officer_name, status, people(full_name)")
+        .or(`report_number.ilike.${like},report_type.ilike.${like},location.ilike.${like},officer_name.ilike.${like},summary.ilike.${like}`)
+        .order("incident_date", { ascending: false, nullsFirst: false })
+        .limit(25),
     ]);
 
     if (peopleRes.error) throw peopleRes.error;
@@ -118,6 +137,7 @@ export const globalSearch = createServerFn({ method: "GET" })
     if (vehiclesRes.error) throw vehiclesRes.error;
     if (docsRes.error) throw docsRes.error;
     if (numberOwnersRes.error) throw numberOwnersRes.error;
+    if (reportsRes.error) throw reportsRes.error;
     const ownerIds = (numberOwnersRes.data ?? []).map((owner) => owner.id);
     const numberDocsRes = ownerIds.length
       ? await supabase.from("person_files").select(documentSelect).in("person_id", ownerIds)
@@ -165,10 +185,23 @@ export const globalSearch = createServerFn({ method: "GET" })
       person_name: (d.people as { full_name: string } | null)?.full_name ?? "Unknown",
     }));
 
+    const reports: SearchReport[] = (reportsRes.data ?? []).map((r) => ({
+      id: r.id,
+      report_number: r.report_number,
+      report_type: r.report_type,
+      incident_date: r.incident_date,
+      location: r.location,
+      officer_name: r.officer_name,
+      status: r.status,
+      person_id: r.person_id,
+      person_name: (r.people as { full_name: string } | null)?.full_name ?? "Unknown",
+    }));
+
     return {
       people: (peopleRes.data ?? []) as SearchPerson[],
       cases,
       vehicles,
       documents,
+      reports,
     };
   });
