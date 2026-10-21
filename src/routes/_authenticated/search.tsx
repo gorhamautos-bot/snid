@@ -310,6 +310,9 @@ function SearchPage() {
           <TicketRegister />
         </div>
       </main>
+      {personIncident && (
+        <IncidentAddFlow kind={personIncident.kind} personId={personIncident.personId} onClose={() => setPersonIncident(null)} />
+      )}
       {scanOpen && (
         <IdentificationScanDialog
           mode="search"
