@@ -184,7 +184,10 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
         </> : <>
           <Field label="Report type"><select name="report_type" required className="field-input" defaultValue="">{[<option key="" value="" disabled>— Choose type —</option>, ...REPORT_TYPES.map((v) => <option key={v}>{v}</option>)]}</select></Field>
           <Field label="Incident date"><input name="incident_date" type="date" required defaultValue={today()} className="field-input" /></Field>
-          <Field label="Location"><input name="location" className="field-input" /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="State"><select name="location_state" className="field-input" defaultValue={BANADIR_STATE}><option value={BANADIR_STATE}>{BANADIR_STATE}</option></select></Field>
+            <Field label="City"><select name="location_city" required className="field-input" defaultValue="">{[<option key="" value="" disabled>— Choose city —</option>, ...BANADIR_CITIES.map((c) => <option key={c} value={c}>{c}</option>)]}</select></Field>
+          </div>
           <Field label="Person's role"><select name="person_role" className="field-input" defaultValue="subject">{REPORT_ROLES.map((s) => <option key={s} value={s}>{incidentLabel(s)}</option>)}</select></Field>
           <Field label="Summary of incident"><textarea name="summary" required rows={5} className="field-input" /></Field>
           <Field label="Reporting officer"><input name="officer_name" className="field-input" /></Field>
