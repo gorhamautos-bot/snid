@@ -430,6 +430,7 @@ export type VehicleRow = {
   year: string | null;
   color: string | null;
   plate_number: string | null;
+  registration_number: string | null;
   insurance: string | null;
   plate_renew_date: string | null;
   plate_expiry_date: string | null;

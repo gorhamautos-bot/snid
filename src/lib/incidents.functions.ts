@@ -25,7 +25,7 @@ export const ticketFormDefaults = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     const [profile, vehicles] = await Promise.all([
       context.supabase.from("profiles").select("full_name, email, badge_number").eq("id", context.userId).single(),
-      context.supabase.from("vehicles").select("id, make, model, year, color, plate_number").eq("person_id", data.personId).order("created_at", { ascending: false }),
+      context.supabase.from("vehicles").select("id, make, model, year, color, plate_number, registration_number").eq("person_id", data.personId).order("created_at", { ascending: false }),
     ]);
     const p = profile.data;
     return {

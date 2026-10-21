@@ -800,6 +800,7 @@ export type Database = {
           person_id: string
           plate_number: string | null
           recorded_speed: number | null
+          registration_number: string | null
           removed_at: string | null
           restored_at: string | null
           speed_limit: number | null
@@ -823,6 +824,7 @@ export type Database = {
           person_id: string
           plate_number?: string | null
           recorded_speed?: number | null
+          registration_number?: string | null
           removed_at?: string | null
           restored_at?: string | null
           speed_limit?: number | null
@@ -846,6 +848,7 @@ export type Database = {
           person_id?: string
           plate_number?: string | null
           recorded_speed?: number | null
+          registration_number?: string | null
           removed_at?: string | null
           restored_at?: string | null
           speed_limit?: number | null
@@ -903,6 +906,7 @@ export type Database = {
           plate_expiry_date: string | null
           plate_number: string | null
           plate_renew_date: string | null
+          registration_number: string | null
           year: string | null
         }
         Insert: {
@@ -918,6 +922,7 @@ export type Database = {
           plate_expiry_date?: string | null
           plate_number?: string | null
           plate_renew_date?: string | null
+          registration_number?: string | null
           year?: string | null
         }
         Update: {
@@ -933,6 +938,7 @@ export type Database = {
           plate_expiry_date?: string | null
           plate_number?: string | null
           plate_renew_date?: string | null
+          registration_number?: string | null
           year?: string | null
         }
         Relationships: [
