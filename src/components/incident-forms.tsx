@@ -2,12 +2,13 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Printer } from "lucide-react";
+import { Plus, Printer, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button, Modal } from "@/components/ui-bits";
 import { PersonLookupForm } from "@/components/person-lookup";
 import { createPoliceReport, createTrafficTicket, listPersonIncidents, ticketFormDefaults } from "@/lib/incidents.functions";
-import { combineAmPm, incidentLabel, isSpeedingViolation, REPORT_ROLES, REPORT_STATUSES, REPORT_TYPES, TICKET_ENHANCEMENTS, toTimeAmPm, TRAFFIC_VIOLATIONS } from "@/lib/incident-input";
+import { combineAmPm, incidentLabel, isSpeedingViolation, MAX_TICKET_VIOLATIONS, REPORT_ROLES, REPORT_STATUSES, REPORT_TYPES, TICKET_ENHANCEMENTS, toTimeAmPm, TRAFFIC_VIOLATIONS } from "@/lib/incident-input";
+import type { TicketViolation } from "@/lib/incident-input";
 import { BANADIR_CITIES, BANADIR_STATE } from "@/lib/court-search";
 import somaliPoliceForceAsset from "@/assets/somali-police-force.png.asset.json";
 
@@ -24,6 +25,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 type PrintedTicket = {
+  violations: TicketViolation[];
   ticket_number: string;
   person_name: string;
   first_name: string;
@@ -99,6 +101,11 @@ function TicketPrintView({ ticket, onClose }: { ticket: PrintedTicket; onClose: 
         <div className="mt-2">{renderRows(personRows)}</div>
         <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Violation — reason for the ticket</p>
         <div className="mt-2">{renderRows(ticketRows)}</div>
+        <ol className="mt-4 space-y-3">{ticket.violations.map((v, i) => <li key={i} className="border-b border-border pb-2 text-sm">
+          <p className="font-semibold">{i + 1}. {v.violation}</p>
+          {v.speed_limit != null && <p>Speed limit: {v.speed_limit} km/h · Driver's speed: {v.recorded_speed} km/h</p>}
+          {v.enhancement && <p>Enhanced: {v.enhancement}</p>}
+        </li>)}</ol>
         <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Issuing officer</p>
         <div className="mt-2">{renderRows(officerRows)}</div>
         {ticket.notes && <p className="mt-3 whitespace-pre-wrap text-sm"><span className="text-muted-foreground">Notes: </span>{ticket.notes}</p>}
@@ -119,8 +126,11 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
   const [busy, setBusy] = useState(false);
   const [printed, setPrinted] = useState<PrintedTicket | null>(null);
   const [vehicleDesc, setVehicleDesc] = useState("");
-  const [violation, setViolation] = useState("");
-  const [enhanced, setEnhanced] = useState(false);
+  const [violationRows, setViolationRows] = useState([{ id: 0, violation: "", enhanced: false }]);
+  const [nextViolationId, setNextViolationId] = useState(1);
+  function updateViolation(id: number, change: { violation?: string; enhanced?: boolean }) {
+    setViolationRows(rows => rows.map(row => row.id === id ? { ...row, ...change } : row));
+  }
   const loadDefaults = useServerFn(ticketFormDefaults);
   const { data: defaults } = useQuery({ queryKey: ["ticket-defaults", personId], queryFn: () => loadDefaults({ data: { personId } }), enabled: kind === "ticket" });
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -131,11 +141,18 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
     try {
       if (kind === "ticket") {
         const violation_time = combineAmPm(f["violation_hour"] ?? "", f["violation_minute"] ?? "", f["violation_ampm"] ?? "");
-        const r = await saveTicket({ data: { location, ...f, violation_time, person_id: personId } as never });
+        const violations = violationRows.map(row => ({
+          violation: row.violation,
+          speed_limit: isSpeedingViolation(row.violation) ? f[`speed_limit_${row.id}`] : undefined,
+          recorded_speed: isSpeedingViolation(row.violation) ? f[`recorded_speed_${row.id}`] : undefined,
+          enhancement: row.enhanced ? f[`enhancement_${row.id}`] : undefined,
+        }));
+        const r = await saveTicket({ data: { location, ...f, violations, violation_time, person_id: personId } as never });
         toast.success(`Traffic ticket ${r.ticket_number} issued`);
         const { data: person } = await supabase.from("people").select("full_name, first_name, middle_name, last_name, date_of_birth, address, city, state, zip_code, country, national_id, driver_license_number").eq("id", personId).single();
         const address = [person?.address, person?.city, person?.state, person?.zip_code, person?.country].filter(Boolean).join(", ");
         setPrinted({
+          violations: r.violations,
           ticket_number: r.ticket_number,
           person_name: person?.full_name ?? "",
           first_name: person?.first_name ?? "",
@@ -145,7 +162,7 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
           address,
           national_id: person?.national_id ?? "",
           driver_license_number: person?.driver_license_number ?? "",
-          violation: f["violation"] ?? "",
+          violation: r.violations.map(v => v.violation).join("; "),
           violation_date: f["violation_date"] ?? "",
           violation_time: toTimeAmPm(violation_time) ?? "",
           location,
@@ -154,9 +171,9 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
           fine_amount: f["fine_amount"] ?? "",
           officer_name: f["officer_name"] ?? "",
           officer_badge: f["officer_badge"] ?? "",
-          speed_limit: f["speed_limit"] ?? "",
-          recorded_speed: f["recorded_speed"] ?? "",
-          enhancement: enhanced ? (f["enhancement"] ?? "") : "",
+          speed_limit: "",
+          recorded_speed: "",
+          enhancement: "",
           vehicle: vehicleDesc,
           status: f["status"] ?? "unpaid",
           notes: f["notes"] ?? "",
@@ -175,13 +192,25 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
     <Modal open title={kind === "ticket" ? "Issue traffic ticket" : "File police report"} onClose={onClose}>
       <form className="space-y-3" onSubmit={submit}>
         {kind === "ticket" ? <>
-          <Field label="Violation"><input name="violation" list="traffic-violation-options" required maxLength={200} className="field-input" onChange={(e) => setViolation(e.target.value)} /><datalist id="traffic-violation-options">{TRAFFIC_VIOLATIONS.map(v => <option key={v} value={v} />)}</datalist></Field>
-          {isSpeedingViolation(violation) && <div className="grid grid-cols-2 gap-3">
-            <Field label="Speed limit (km/h)"><input name="speed_limit" type="number" min="1" max="400" step="1" required className="field-input" placeholder="Posted limit" /></Field>
-            <Field label="Driver's speed (km/h)"><input name="recorded_speed" type="number" min="1" max="400" step="1" required className="field-input" placeholder="Measured speed" /></Field>
-          </div>}
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-primary" checked={enhanced} onChange={(e) => setEnhanced(e.target.checked)} /> Enhanced — add a second offense</label>
-          {enhanced && <Field label="Enhancement offense"><select name="enhancement" required className="field-input" defaultValue="">{[<option key="" value="" disabled>— Choose offense —</option>, ...TICKET_ENHANCEMENTS.map((v) => <option key={v}>{v}</option>)]}</select></Field>}
+          <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">Violations</h3><span className="text-sm text-muted-foreground">{violationRows.length} / {MAX_TICKET_VIOLATIONS}</span></div>
+          <datalist id="traffic-violation-options">{TRAFFIC_VIOLATIONS.map(v => <option key={v} value={v} />)}</datalist>
+          {violationRows.map((row, index) => <fieldset key={row.id} className="space-y-3 border-b border-border pb-4">
+            <div className="flex items-center justify-between gap-2"><legend className="text-sm font-medium">Violation {index + 1}</legend>
+              <Button type="button" variant="ghost" aria-label={`Remove violation ${index + 1}`} title="Remove violation" disabled={violationRows.length === 1} onClick={() => setViolationRows(rows => rows.filter(v => v.id !== row.id))}><Trash2 className="size-4" /></Button>
+            </div>
+            <Field label={`Violation ${index + 1}`}><input name={`violation_${row.id}`} list="traffic-violation-options" required maxLength={200} className="field-input" value={row.violation} onChange={e => updateViolation(row.id, { violation: e.target.value })} /></Field>
+            {isSpeedingViolation(row.violation) && <div className="grid grid-cols-2 gap-3">
+              <Field label="Speed limit (km/h)"><input name={`speed_limit_${row.id}`} type="number" min="1" max="400" step="1" required className="field-input" placeholder="Posted limit" /></Field>
+              <Field label="Driver's speed (km/h)"><input name={`recorded_speed_${row.id}`} type="number" min="1" max="400" step="1" required className="field-input" placeholder="Measured speed" /></Field>
+            </div>}
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-primary" checked={row.enhanced} onChange={e => updateViolation(row.id, { enhanced: e.target.checked })} /> Enhanced — add a second offense</label>
+            {row.enhanced && <Field label="Enhancement offense"><select name={`enhancement_${row.id}`} required className="field-input" defaultValue="">{[<option key="" value="" disabled>— Choose offense —</option>, ...TICKET_ENHANCEMENTS.map(v => <option key={v}>{v}</option>)]}</select></Field>}
+          </fieldset>)}
+          <Button type="button" variant="outline" disabled={violationRows.length >= MAX_TICKET_VIOLATIONS} onClick={() => {
+            if (violationRows.length >= MAX_TICKET_VIOLATIONS) return;
+            setViolationRows(rows => [...rows, { id: nextViolationId, violation: "", enhanced: false }]);
+            setNextViolationId(id => id + 1);
+          }}><Plus className="size-4" /> Add violation</Button>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Violation date"><input name="violation_date" type="date" required defaultValue={today()} className="field-input" /></Field>
             <div>
