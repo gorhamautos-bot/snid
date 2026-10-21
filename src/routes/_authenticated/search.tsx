@@ -195,8 +195,8 @@ function SearchPage() {
                     </span>
                   </Link>
                   <div className="flex flex-wrap gap-2">
-                    <Button type="button" variant="outline" size="sm" onClick={() => setPersonIncident({ kind: "ticket", personId: p.id })}>Give ticket</Button>
-                    <Button type="button" variant="outline" size="sm" onClick={() => setPersonIncident({ kind: "report", personId: p.id })}>Police report</Button>
+                    <Button type="button" variant="outline" onClick={() => setPersonIncident({ kind: "ticket", personId: p.id })}>Give ticket</Button>
+                    <Button type="button" variant="outline" onClick={() => setPersonIncident({ kind: "report", personId: p.id })}>Police report</Button>
                     <PersonEditButton personId={p.id} />
                   </div>
                   </div>
