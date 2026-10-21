@@ -7,7 +7,7 @@ export const parseSearchScope = (value: unknown): SearchScope => {
   return parsed.success ? parsed.data : "all";
 };
 
-export function scopeSearchResults<T>(results: { people: T[]; cases: T[]; vehicles: T[]; documents: T[]; reports: T[]; tickets: T[] }, scope: SearchScope) {
+export function scopeSearchResults<T extends { people: unknown[]; cases: unknown[]; vehicles: unknown[]; documents: unknown[]; reports: unknown[]; tickets: unknown[] }>(results: T, scope: SearchScope): T {
   if (scope === "all") return results;
-  return { people: [], cases: [], documents: [], vehicles: scope === "vehicles" ? results.vehicles : [], reports: scope === "reports" ? results.reports : [], tickets: scope === "tickets" ? results.tickets : [] };
+  return { ...results, people: [], cases: [], documents: [], vehicles: scope === "vehicles" ? results.vehicles : [], reports: scope === "reports" ? results.reports : [], tickets: scope === "tickets" ? results.tickets : [] };
 }

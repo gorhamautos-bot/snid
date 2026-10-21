@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { getSupabase } from "@/lib/supabase-user.server";
 import { searchIdentificationDocuments } from "@/lib/identification-search";
+import { searchScopeSchema, scopeSearchResults } from "@/lib/search-scope";
 
 export type SearchPerson = {
   id: string;
@@ -83,7 +84,7 @@ export type GlobalSearchResults = {
 const escapeLike = (term: string) => term.replace(/[%_,()]/g, " ");
 
 export const globalSearch = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.object({ q: z.string().trim().max(120).default(""), scope: z.enum(["all", "vehicles"]).default("all") }).parse(data))
+  .inputValidator((data) => z.object({ q: z.string().trim().max(120).default(""), scope: searchScopeSchema.default("all") }).parse(data))
   .handler(async ({ data }): Promise<GlobalSearchResults> => {
     const term = data.q.trim();
     if (!term) return { people: [], cases: [], vehicles: [], documents: [], reports: [], tickets: [] };
@@ -231,12 +232,12 @@ export const globalSearch = createServerFn({ method: "GET" })
       person_name: (t.people as { full_name: string } | null)?.full_name ?? "Unknown",
     }));
 
-    return {
+    return scopeSearchResults({
       people: (peopleRes.data ?? []) as SearchPerson[],
       cases,
       vehicles,
       documents,
       reports,
       tickets,
-    };
+    }, data.scope);
   });
