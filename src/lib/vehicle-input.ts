@@ -23,6 +23,7 @@ export const vehicleFieldsSchema = z.object({
   year: optionalText(10),
   color: optionalText(60),
   plate_number: optionalText(40),
+  registration_number: optionalText(40),
   plate_renew_date: plateDateSchema,
   plate_expiry_date: plateDateSchema,
   jurisdiction: optionalText(200),

@@ -145,6 +145,7 @@ const emptyVehicle = {
   year: "",
   color: "",
   plate_number: "",
+  registration_number: "",
   plate_renew_date: "",
   plate_expiry_date: "",
 };
@@ -157,6 +158,7 @@ const vehicleFields: { key: keyof VehicleFields; label: string; type?: string; w
   { key: "year", label: "Year" },
   { key: "color", label: "Color" },
   { key: "plate_number", label: "Plate number" },
+  { key: "registration_number", label: "Registration number" },
   { key: "plate_renew_date", label: "Plate Renew Date:", type: "date" },
   { key: "plate_expiry_date", label: "Expiring Date:", type: "date" },
 ];
@@ -392,6 +394,7 @@ export function PersonForm({
               year: v.year ?? "",
               color: v.color ?? "",
               plate_number: v.plate_number ?? "",
+              registration_number: v.registration_number ?? "",
               plate_renew_date: v.plate_renew_date ?? "",
               plate_expiry_date: v.plate_expiry_date ?? "",
             })),
@@ -494,6 +497,7 @@ export function PersonForm({
         year: v.year,
         color: v.color,
         plate_number: v.plate_number,
+        registration_number: v.registration_number,
         plate_renew_date: v.plate_renew_date,
         plate_expiry_date: v.plate_expiry_date,
       };

@@ -25,6 +25,7 @@ export const trafficTicketInputSchema = z.object({
   violation_date: isoDate,
   location: optionalText(200),
   plate_number: optionalText(40),
+  registration_number: optionalText(40),
   fine_amount: z.union([z.number(), z.string()]).optional().transform((v, ctx) => {
     if (v === undefined || v === "") return null;
     const n = typeof v === "number" ? v : Number(v);
