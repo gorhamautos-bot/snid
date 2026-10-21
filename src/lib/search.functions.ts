@@ -58,12 +58,26 @@ export type SearchReport = {
   person_name: string;
 };
 
+export type SearchTicket = {
+  id: string;
+  ticket_number: string;
+  violation: string;
+  violation_date: string | null;
+  location: string | null;
+  plate_number: string | null;
+  officer_name: string | null;
+  status: string | null;
+  person_id: string;
+  person_name: string;
+};
+
 export type GlobalSearchResults = {
   people: SearchPerson[];
   cases: SearchCase[];
   vehicles: SearchVehicle[];
   documents: SearchDocument[];
   reports: SearchReport[];
+  tickets: SearchTicket[];
 };
 
 const escapeLike = (term: string) => term.replace(/[%_,()]/g, " ");
@@ -72,7 +86,7 @@ export const globalSearch = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ q: z.string().trim().max(120).default(""), scope: z.enum(["all", "vehicles"]).default("all") }).parse(data))
   .handler(async ({ data }): Promise<GlobalSearchResults> => {
     const term = data.q.trim();
-    if (!term) return { people: [], cases: [], vehicles: [], documents: [], reports: [] };
+    if (!term) return { people: [], cases: [], vehicles: [], documents: [], reports: [], tickets: [] };
 
     const supabase = getSupabase();
     const like = `%${escapeLike(term)}%`;
@@ -83,7 +97,7 @@ export const globalSearch = createServerFn({ method: "GET" })
         .or(`plate_number.ilike.${like},make.ilike.${like},model.ilike.${like}`)
         .order("created_at", { ascending: false }).limit(25);
       if (error) throw error;
-      return { people: [], cases: [], documents: [], reports: [], vehicles: (rows ?? []).map(({ people: owner, ...vehicle }) => ({
+      return { people: [], cases: [], documents: [], reports: [], tickets: [], vehicles: (rows ?? []).map(({ people: owner, ...vehicle }) => ({
         ...vehicle, person_name: owner?.full_name ?? "Unknown", photo_path: owner?.photo_path ?? null,
         wanted_level: owner?.wanted_level ?? null, national_id_expiry_date: owner?.national_id_expiry_date ?? null,
         driver_license_expiry_date: owner?.driver_license_expiry_date ?? null,
