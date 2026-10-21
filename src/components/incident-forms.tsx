@@ -100,6 +100,8 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
           plate_number: f["plate_number"] ?? "",
           fine_amount: f["fine_amount"] ?? "",
           officer_name: f["officer_name"] ?? "",
+          officer_badge: f["officer_badge"] ?? "",
+          vehicle: vehicleDesc,
           status: f["status"] ?? "unpaid",
           notes: f["notes"] ?? "",
         });
@@ -129,9 +131,18 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
           <Field label="Violation"><input name="violation" list="traffic-violation-options" required maxLength={200} className="field-input" /><datalist id="traffic-violation-options">{TRAFFIC_VIOLATIONS.map(v => <option key={v} value={v} />)}</datalist></Field>
           <Field label="Violation date"><input name="violation_date" type="date" required defaultValue={today()} className="field-input" /></Field>
           <Field label="Location"><input name="location" className="field-input" /></Field>
-          <Field label="Plate number"><input name="plate_number" className="field-input" /></Field>
+          <Field label="Vehicle (saved on profile)"><select aria-label="Vehicle" className="field-input" defaultValue="" onChange={e => {
+            const vehicle = defaults?.vehicles.find(v => v.id === e.target.value);
+            const form = e.currentTarget.form;
+            if (!form) return;
+            const plate = form.elements.namedItem("plate_number");
+            if (plate instanceof HTMLInputElement) plate.value = vehicle?.plate_number ?? "";
+            setVehicleDesc(vehicle ? [vehicle.year, vehicle.make, vehicle.model, vehicle.color].filter(Boolean).join(" ") : "");
+          }}><option value="">No linked vehicle</option>{(defaults?.vehicles ?? []).map(v => <option key={v.id} value={v.id}>{[v.year, v.make, v.model, v.color].filter(Boolean).join(" ")}{v.plate_number ? ` · ${v.plate_number}` : ""}</option>)}</select></Field>
+          <Field label="Plate / registration number"><input name="plate_number" className="field-input" /></Field>
           <Field label="Fine amount ($)"><input name="fine_amount" type="number" min="0" step="0.01" className="field-input" /></Field>
-          <Field label="Issuing officer"><input name="officer_name" className="field-input" /></Field>
+          <Field label="Issuing officer"><input key={defaults?.officer_name ?? "loading"} name="officer_name" className="field-input" defaultValue={defaults?.officer_name ?? ""} /></Field>
+          <Field label="Badge number"><input key={defaults?.officer_badge ?? "loading"} name="officer_badge" className="field-input" defaultValue={defaults?.officer_badge ?? ""} placeholder="Your badge number" /></Field>
           <Field label="Status"><select name="status" className="field-input" defaultValue="unpaid">{TICKET_STATUSES.filter((s) => s !== "paid").map((s) => <option key={s} value={s}>{incidentLabel(s)}</option>)}</select></Field>
           <Field label="Notes"><textarea name="notes" rows={3} className="field-input" /></Field>
         </> : <>
