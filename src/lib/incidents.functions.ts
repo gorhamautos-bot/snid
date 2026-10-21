@@ -12,6 +12,9 @@ export const createTrafficTicket = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: row, error } = await context.supabase.from("traffic_tickets").insert(data).select("id, ticket_number").single();
     if (error) throw new Error(error.message);
+    if (data.officer_badge) {
+      await context.supabase.from("profiles").update({ badge_number: data.officer_badge }).eq("id", context.userId);
+    }
     return row;
   });
 
