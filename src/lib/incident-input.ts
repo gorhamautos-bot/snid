@@ -33,8 +33,16 @@ export const trafficTicketInputSchema = z.object({
   }),
   officer_name: optionalText(120),
   officer_badge: optionalText(40),
+  speed_limit: optionalSpeed,
+  recorded_speed: optionalSpeed,
+  enhancement: z.union([z.enum(TICKET_ENHANCEMENTS), z.literal(""), z.undefined()]).optional().transform((v) => (v ? v : null)),
   status: z.enum(TICKET_STATUSES).default("unpaid"),
   notes: optionalText(2000),
+}).superRefine((data, ctx) => {
+  if (isSpeedingViolation(data.violation)) {
+    if (data.speed_limit == null) ctx.addIssue({ code: "custom", path: ["speed_limit"], message: "Enter the posted speed limit" });
+    if (data.recorded_speed == null) ctx.addIssue({ code: "custom", path: ["recorded_speed"], message: "Enter the speed the driver was going" });
+  }
 });
 
 export const policeReportInputSchema = z.object({
