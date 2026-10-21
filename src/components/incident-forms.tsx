@@ -18,11 +18,50 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   return <label className="block"><span className="field-label">{label}</span>{children}</label>;
 }
 
+type PrintedTicket = { ticket_number: string; person_name: string } & Record<string, string>;
+
+function TicketPrintView({ ticket, onClose }: { ticket: PrintedTicket; onClose: () => void }) {
+  const rows: [string, string][] = [
+    ["Ticket number", ticket.ticket_number],
+    ["Issued to", ticket.person_name],
+    ["Violation", ticket.violation],
+    ["Violation date", ticket.violation_date],
+    ["Location", ticket.location],
+    ["Plate number", ticket.plate_number],
+    ["Fine amount", ticket.fine_amount ? `$${ticket.fine_amount}` : ""],
+    ["Issuing officer", ticket.officer_name],
+    ["Status", incidentLabel(ticket.status)],
+  ];
+  return (
+    <Modal open title="Ticket saved" onClose={onClose}>
+      <div className="ticket-print rounded-xl border border-border bg-card p-5">
+        <p className="text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground">Somalia Police Force</p>
+        <h3 className="mt-1 text-center text-lg font-bold">Traffic ticket {ticket.ticket_number}</h3>
+        <dl className="mt-4 space-y-2 text-sm">
+          {rows.filter(([, v]) => v).map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-4 border-b border-border pb-1.5">
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="text-right font-medium">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {ticket.notes && <p className="mt-3 whitespace-pre-wrap text-sm"><span className="text-muted-foreground">Notes: </span>{ticket.notes}</p>}
+        <p className="mt-4 text-xs text-muted-foreground">This ticket is attached to the person's record. Payment is made at the court.</p>
+      </div>
+      <div className="mt-4 flex justify-end gap-2 print:hidden">
+        <Button type="button" variant="outline" onClick={onClose}>Done</Button>
+        <Button type="button" onClick={() => window.print()}><Printer className="size-4" aria-hidden="true" /> Print ticket</Button>
+      </div>
+    </Modal>
+  );
+}
+
 function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: string; onClose: () => void }) {
   const qc = useQueryClient();
   const saveTicket = useServerFn(createTrafficTicket);
   const saveReport = useServerFn(createPoliceReport);
   const [busy, setBusy] = useState(false);
+  const [printed, setPrinted] = useState<PrintedTicket | null>(null);
   const loadTemplates = useServerFn(listTicketTemplates);
   const { data: templates = [] } = useQuery({ queryKey: ["ticket-templates"], queryFn: () => loadTemplates(), enabled: kind === "ticket" });
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -33,15 +72,18 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
       if (kind === "ticket") {
         const r = await saveTicket({ data: { ...f, person_id: personId } as never });
         toast.success(`Traffic ticket ${r.ticket_number} issued`);
+        const { data: person } = await supabase.from("people").select("full_name").eq("id", personId).single();
+        setPrinted({ ...f, ticket_number: r.ticket_number, person_name: person?.full_name ?? "" });
       } else {
         const r = await saveReport({ data: { ...f, person_id: personId } as never });
         toast.success(`Police report ${r.report_number} filed`);
       }
       await Promise.all(["incidents", "traffic-tickets", "person", "record-changes"].map((k) => qc.invalidateQueries({ queryKey: [k] })));
-      onClose();
+      if (kind !== "ticket") onClose();
     } catch (err) { toast.error(err instanceof Error ? err.message : "Could not save"); }
     finally { setBusy(false); }
   }
+  if (printed) return <TicketPrintView ticket={printed} onClose={onClose} />;
   return (
     <Modal open title={kind === "ticket" ? "Issue traffic ticket" : "File police report"} onClose={onClose}>
       <form className="space-y-3" onSubmit={submit}>
