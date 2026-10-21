@@ -42,7 +42,9 @@ function TicketPrintView({ ticket, onClose }: { ticket: PrintedTicket; onClose: 
     ["Location", ticket.location],
     ["Plate number", ticket.plate_number],
     ["Fine amount", ticket.fine_amount ? `$${ticket.fine_amount}` : ""],
+    ["Vehicle", ticket.vehicle],
     ["Issuing officer", ticket.officer_name],
+    ["Badge number", ticket.officer_badge],
     ["Status", incidentLabel(ticket.status)],
   ];
   return (
@@ -75,8 +77,11 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
   const saveReport = useServerFn(createPoliceReport);
   const [busy, setBusy] = useState(false);
   const [printed, setPrinted] = useState<PrintedTicket | null>(null);
+  const [vehicleDesc, setVehicleDesc] = useState("");
   const loadTemplates = useServerFn(listTicketTemplates);
   const { data: templates = [] } = useQuery({ queryKey: ["ticket-templates"], queryFn: () => loadTemplates(), enabled: kind === "ticket" });
+  const loadDefaults = useServerFn(ticketFormDefaults);
+  const { data: defaults } = useQuery({ queryKey: ["ticket-defaults", personId], queryFn: () => loadDefaults({ data: { personId } }), enabled: kind === "ticket" });
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
