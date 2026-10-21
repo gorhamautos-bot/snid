@@ -158,7 +158,10 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
               </div>
             </div>
           </div>
-          <Field label="Location"><input name="location" className="field-input" /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="State"><select name="location_state" className="field-input" defaultValue={BANADIR_STATE}><option value={BANADIR_STATE}>{BANADIR_STATE}</option></select></Field>
+            <Field label="City"><select name="location_city" required className="field-input" defaultValue="">{[<option key="" value="" disabled>— Choose city —</option>, ...BANADIR_CITIES.map((c) => <option key={c} value={c}>{c}</option>)]}</select></Field>
+          </div>
           <Field label="Vehicle (saved on profile)"><select aria-label="Vehicle" className="field-input" defaultValue="" onChange={e => {
             const vehicle = defaults?.vehicles.find(v => v.id === e.target.value);
             const form = e.currentTarget.form;
