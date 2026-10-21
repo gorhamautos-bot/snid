@@ -10,7 +10,8 @@ export const createTrafficTicket = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => trafficTicketInputSchema.parse(data))
   .handler(async ({ data, context }) => {
-    const { data: row, error } = await context.supabase.from("traffic_tickets").insert(data).select("id, ticket_number").single();
+    // ticket_number is assigned by the assign_ticket_number database trigger; the placeholder is always overwritten.
+    const { data: row, error } = await context.supabase.from("traffic_tickets").insert({ ...data, ticket_number: "auto" }).select("id, ticket_number").single();
     if (error) throw new Error(error.message);
     if (data.officer_badge) {
       await context.supabase.from("profiles").update({ badge_number: data.officer_badge }).eq("id", context.userId);
