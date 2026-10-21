@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { policeReportInputSchema, trafficTicketInputSchema } from "./incident-input";
+import { combineAmPm, policeReportInputSchema, toTimeAmPm, trafficTicketInputSchema } from "./incident-input";
 
 const pid = "7552d402-96ef-4067-bb9c-070acb48c25a";
 
@@ -37,5 +37,31 @@ describe("police report input", () => {
   it("defaults to open with the person as subject", () => {
     const r = policeReportInputSchema.parse({ person_id: pid, report_type: "Theft", incident_date: "2026-10-20", summary: "Stolen phone" });
     expect([r.status, r.person_role]).toEqual(["open", "subject"]);
+  });
+});
+
+describe("violation time", () => {
+  it("saves an AM/PM selection as 24-hour time", () => {
+    expect(combineAmPm("3", "45", "PM")).toBe("15:45");
+    expect(combineAmPm("12", "05", "AM")).toBe("00:05");
+    expect(combineAmPm("12", "00", "PM")).toBe("12:00");
+  });
+  it("rejects an incomplete or out-of-range selection", () => {
+    expect(combineAmPm("", "45", "PM")).toBeNull();
+    expect(combineAmPm("13", "45", "PM")).toBeNull();
+    expect(combineAmPm("3", "5", "PM")).toBeNull();
+  });
+  it("displays a saved time as AM/PM", () => {
+    expect(toTimeAmPm("15:45")).toBe("3:45 PM");
+    expect(toTimeAmPm("00:05")).toBe("12:05 AM");
+    expect(toTimeAmPm("09:07")).toBe("9:07 AM");
+    expect(toTimeAmPm(null)).toBeNull();
+  });
+  it("stores the violation time on a ticket and rejects invalid times", () => {
+    const r = trafficTicketInputSchema.parse({ person_id: pid, violation: "Speeding", violation_date: "2026-10-20", speed_limit: "60", recorded_speed: "95", violation_time: "15:45" });
+    expect(r.violation_time).toBe("15:45");
+    expect(trafficTicketInputSchema.parse({ person_id: pid, violation: "Illegal parking", violation_date: "2026-10-20" }).violation_time).toBeNull();
+    expect(trafficTicketInputSchema.safeParse({ person_id: pid, violation: "Illegal parking", violation_date: "2026-10-20", violation_time: "25:99" }).success).toBe(false);
+    expect(trafficTicketInputSchema.safeParse({ person_id: pid, violation: "Illegal parking", violation_date: "2026-10-20", violation_time: "3:45 PM" }).success).toBe(false);
   });
 });

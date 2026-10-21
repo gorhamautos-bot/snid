@@ -808,6 +808,7 @@ export type Database = {
           ticket_number: string
           violation: string
           violation_date: string
+          violation_time: string | null
         }
         Insert: {
           assigned_officer_id?: string | null
@@ -832,6 +833,7 @@ export type Database = {
           ticket_number?: string
           violation: string
           violation_date?: string
+          violation_time?: string | null
         }
         Update: {
           assigned_officer_id?: string | null
@@ -856,6 +858,7 @@ export type Database = {
           ticket_number?: string
           violation?: string
           violation_date?: string
+          violation_time?: string | null
         }
         Relationships: [
           {
