@@ -261,3 +261,23 @@
   --input: var(--border);
   --secondary: oklch(0.29 0.009 240);
 }
+
+/* Print only the saved ticket, not the whole page. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .ticket-print,
+  .ticket-print * {
+    visibility: visible;
+  }
+  .ticket-print {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    background: #fff;
+    color: #000;
+  }
+}

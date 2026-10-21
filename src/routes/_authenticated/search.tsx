@@ -57,6 +57,7 @@ export const Route = createFileRoute("/_authenticated/search")({
 
 function SearchPage() {
   const [incident, setIncident] = useState<"ticket" | "report" | null>(null);
+  const [personIncident, setPersonIncident] = useState<{ kind: "ticket" | "report"; personId: string } | null>(null);
   const { q = "", scope = "all" } = Route.useSearch();
   const fetchSearch = useServerFn(globalSearch);
   const [input, setInput] = useState(q);
