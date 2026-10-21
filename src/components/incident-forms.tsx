@@ -138,8 +138,15 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
               const field = form.elements.namedItem(name);
               if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement) field.value = value;
             }
+            setViolation(template.violation);
           }}><option value="">No template</option>{templates.filter(t => t.active).map(t => <option key={t.id} value={t.id}>{t.name} · ${Number(t.fine_amount).toFixed(2)}</option>)}</select></Field>
-          <Field label="Violation"><input name="violation" list="traffic-violation-options" required maxLength={200} className="field-input" /><datalist id="traffic-violation-options">{TRAFFIC_VIOLATIONS.map(v => <option key={v} value={v} />)}</datalist></Field>
+          <Field label="Violation"><input name="violation" list="traffic-violation-options" required maxLength={200} className="field-input" onChange={(e) => setViolation(e.target.value)} /><datalist id="traffic-violation-options">{TRAFFIC_VIOLATIONS.map(v => <option key={v} value={v} />)}</datalist></Field>
+          {isSpeedingViolation(violation) && <div className="grid grid-cols-2 gap-3">
+            <Field label="Speed limit (km/h)"><input name="speed_limit" type="number" min="1" max="400" step="1" required className="field-input" placeholder="Posted limit" /></Field>
+            <Field label="Driver's speed (km/h)"><input name="recorded_speed" type="number" min="1" max="400" step="1" required className="field-input" placeholder="Measured speed" /></Field>
+          </div>}
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-primary" checked={enhanced} onChange={(e) => setEnhanced(e.target.checked)} /> Enhanced — add a second offense</label>
+          {enhanced && <Field label="Enhancement offense"><select name="enhancement" required className="field-input" defaultValue="">{[<option key="" value="" disabled>— Choose offense —</option>, ...TICKET_ENHANCEMENTS.map((v) => <option key={v}>{v}</option>)]}</select></Field>}
           <Field label="Violation date"><input name="violation_date" type="date" required defaultValue={today()} className="field-input" /></Field>
           <Field label="Location"><input name="location" className="field-input" /></Field>
           <Field label="Vehicle (saved on profile)"><select aria-label="Vehicle" className="field-input" defaultValue="" onChange={e => {
