@@ -218,11 +218,25 @@ export const globalSearch = createServerFn({ method: "GET" })
       person_name: (r.people as { full_name: string } | null)?.full_name ?? "Unknown",
     }));
 
+    const tickets: SearchTicket[] = (ticketsRes.data ?? []).map((t) => ({
+      id: t.id,
+      ticket_number: t.ticket_number,
+      violation: t.violation,
+      violation_date: t.violation_date,
+      location: t.location,
+      plate_number: t.plate_number,
+      officer_name: t.officer_name,
+      status: t.status,
+      person_id: t.person_id,
+      person_name: (t.people as { full_name: string } | null)?.full_name ?? "Unknown",
+    }));
+
     return {
       people: (peopleRes.data ?? []) as SearchPerson[],
       cases,
       vehicles,
       documents,
       reports,
+      tickets,
     };
   });
