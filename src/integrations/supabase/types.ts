@@ -790,6 +790,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           due_date: string | null
+          enhancement: string | null
           fine_amount: number | null
           id: string
           location: string | null
@@ -798,8 +799,10 @@ export type Database = {
           officer_name: string | null
           person_id: string
           plate_number: string | null
+          recorded_speed: number | null
           removed_at: string | null
           restored_at: string | null
+          speed_limit: number | null
           status: string
           ticket_number: string
           violation: string
@@ -810,6 +813,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           due_date?: string | null
+          enhancement?: string | null
           fine_amount?: number | null
           id?: string
           location?: string | null
@@ -818,8 +822,10 @@ export type Database = {
           officer_name?: string | null
           person_id: string
           plate_number?: string | null
+          recorded_speed?: number | null
           removed_at?: string | null
           restored_at?: string | null
+          speed_limit?: number | null
           status?: string
           ticket_number?: string
           violation: string
@@ -830,6 +836,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           due_date?: string | null
+          enhancement?: string | null
           fine_amount?: number | null
           id?: string
           location?: string | null
@@ -838,8 +845,10 @@ export type Database = {
           officer_name?: string | null
           person_id?: string
           plate_number?: string | null
+          recorded_speed?: number | null
           removed_at?: string | null
           restored_at?: string | null
+          speed_limit?: number | null
           status?: string
           ticket_number?: string
           violation?: string
