@@ -98,11 +98,12 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const location = [f["location_city"], f["location_state"]].filter(Boolean).join(", ");
     setBusy(true);
     try {
       if (kind === "ticket") {
         const violation_time = combineAmPm(f["violation_hour"] ?? "", f["violation_minute"] ?? "", f["violation_ampm"] ?? "");
-        const r = await saveTicket({ data: { ...f, violation_time, person_id: personId } as never });
+        const r = await saveTicket({ data: { location, ...f, violation_time, person_id: personId } as never });
         toast.success(`Traffic ticket ${r.ticket_number} issued`);
         const { data: person } = await supabase.from("people").select("full_name").eq("id", personId).single();
         setPrinted({
@@ -111,7 +112,7 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
           violation: f["violation"] ?? "",
           violation_date: f["violation_date"] ?? "",
           violation_time: toTimeAmPm(violation_time) ?? "",
-          location: f["location"] ?? "",
+          location,
           plate_number: f["plate_number"] ?? "",
           registration_number: f["registration_number"] ?? "",
           fine_amount: f["fine_amount"] ?? "",
@@ -125,7 +126,7 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
           notes: f["notes"] ?? "",
         });
       } else {
-        const r = await saveReport({ data: { ...f, person_id: personId } as never });
+        const r = await saveReport({ data: { location, ...f, person_id: personId } as never });
         toast.success(`Police report ${r.report_number} filed`);
       }
       await Promise.all(["incidents", "traffic-tickets", "person", "record-changes"].map((k) => qc.invalidateQueries({ queryKey: [k] })));
