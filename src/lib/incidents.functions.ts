@@ -16,7 +16,7 @@ export const createTrafficTicket = createServerFn({ method: "POST" })
     if (data.officer_badge) {
       await context.supabase.from("profiles").update({ badge_number: data.officer_badge }).eq("id", context.userId);
     }
-    return row;
+    return { ...row, violations: data.violations };
   });
 
 /** Officer details for the signed-in user plus the person's saved vehicles, to prefill the ticket form. */
