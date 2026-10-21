@@ -9,12 +9,34 @@ export const TICKET_ENHANCEMENTS = ["Reckless driving", "Careless driving", "Dri
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date");
 const optionalText = (max: number) => z.string().trim().max(max).optional().transform((v) => (v ? v : null));
+const optionalTime = z.union([z.string(), z.undefined()]).optional().transform((v, ctx) => {
+  const s = (v ?? "").trim();
+  if (!s) return null;
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(s)) { ctx.addIssue({ code: "custom", message: "Enter a valid time" }); return z.NEVER; }
+  return s;
+});
 const optionalSpeed = z.union([z.number(), z.string()]).optional().transform((v, ctx) => {
   if (v === undefined || v === "") return null;
   const n = typeof v === "number" ? v : Number(v);
   if (!Number.isInteger(n) || n <= 0 || n > 400) { ctx.addIssue({ code: "custom", message: "Speed must be a whole number between 1 and 400" }); return z.NEVER; }
   return n;
 });
+
+/** Combine a 12-hour clock selection (1–12, minutes, AM/PM) into a saved "HH:MM" time. */
+export const combineAmPm = (hour: string, minute: string, period: string) => {
+  if (!hour || !minute || !period) return null;
+  const h = Number(hour);
+  if (!Number.isInteger(h) || h < 1 || h > 12 || !/^\d{2}$/.test(minute)) return null;
+  return `${String((h % 12) + (period === "PM" ? 12 : 0)).padStart(2, "0")}:${minute}`;
+};
+
+/** Display a saved "HH:MM" time as "h:MM AM/PM". */
+export const toTimeAmPm = (time: string | null | undefined) => {
+  if (!time) return null;
+  const [h, m] = time.split(":").map(Number);
+  if (!Number.isFinite(h) || !Number.isFinite(m) || h > 23 || m > 59) return null;
+  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+};
 
 /** Speeding tickets must record both the posted limit and the measured speed. */
 export const isSpeedingViolation = (violation: string) => /^speed/i.test(violation.trim());
@@ -23,6 +45,7 @@ export const trafficTicketInputSchema = z.object({
   person_id: z.string().uuid(),
   violation: z.string().trim().min(1, "Violation is required").max(200),
   violation_date: isoDate,
+  violation_time: optionalTime,
   location: optionalText(200),
   plate_number: optionalText(40),
   registration_number: optionalText(40),
