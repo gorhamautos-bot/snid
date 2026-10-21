@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button, Modal } from "@/components/ui-bits";
 import { PersonLookupForm } from "@/components/person-lookup";
 import { createPoliceReport, createTrafficTicket, listPersonIncidents, ticketFormDefaults } from "@/lib/incidents.functions";
-import { incidentLabel, REPORT_ROLES, REPORT_STATUSES, REPORT_TYPES, TICKET_STATUSES, TRAFFIC_VIOLATIONS } from "@/lib/incident-input";
+import { incidentLabel, isSpeedingViolation, REPORT_ROLES, REPORT_STATUSES, REPORT_TYPES, TICKET_ENHANCEMENTS, TICKET_STATUSES, TRAFFIC_VIOLATIONS } from "@/lib/incident-input";
 import { listTicketTemplates } from "@/lib/ticket-templates.functions";
 import { ticketTemplateDefaults } from "@/lib/ticket-templates";
 
@@ -28,6 +28,9 @@ type PrintedTicket = {
   fine_amount: string;
   officer_name: string;
   officer_badge: string;
+  speed_limit: string;
+  recorded_speed: string;
+  enhancement: string;
   vehicle: string;
   status: string;
   notes: string;
@@ -43,6 +46,9 @@ function TicketPrintView({ ticket, onClose }: { ticket: PrintedTicket; onClose: 
     ["Plate number", ticket.plate_number],
     ["Fine amount", ticket.fine_amount ? `$${ticket.fine_amount}` : ""],
     ["Vehicle", ticket.vehicle],
+    ["Speed limit", ticket.speed_limit ? `${ticket.speed_limit} km/h` : ""],
+    ["Recorded speed", ticket.recorded_speed ? `${ticket.recorded_speed} km/h` : ""],
+    ["Enhancement", ticket.enhancement],
     ["Issuing officer", ticket.officer_name],
     ["Badge number", ticket.officer_badge],
     ["Status", incidentLabel(ticket.status)],
@@ -78,6 +84,8 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
   const [busy, setBusy] = useState(false);
   const [printed, setPrinted] = useState<PrintedTicket | null>(null);
   const [vehicleDesc, setVehicleDesc] = useState("");
+  const [violation, setViolation] = useState("");
+  const [enhanced, setEnhanced] = useState(false);
   const loadTemplates = useServerFn(listTicketTemplates);
   const { data: templates = [] } = useQuery({ queryKey: ["ticket-templates"], queryFn: () => loadTemplates(), enabled: kind === "ticket" });
   const loadDefaults = useServerFn(ticketFormDefaults);
@@ -101,6 +109,9 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
           fine_amount: f["fine_amount"] ?? "",
           officer_name: f["officer_name"] ?? "",
           officer_badge: f["officer_badge"] ?? "",
+          speed_limit: f["speed_limit"] ?? "",
+          recorded_speed: f["recorded_speed"] ?? "",
+          enhancement: enhanced ? (f["enhancement"] ?? "") : "",
           vehicle: vehicleDesc,
           status: f["status"] ?? "unpaid",
           notes: f["notes"] ?? "",
@@ -127,8 +138,15 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
               const field = form.elements.namedItem(name);
               if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement) field.value = value;
             }
+            setViolation(template.violation);
           }}><option value="">No template</option>{templates.filter(t => t.active).map(t => <option key={t.id} value={t.id}>{t.name} · ${Number(t.fine_amount).toFixed(2)}</option>)}</select></Field>
-          <Field label="Violation"><input name="violation" list="traffic-violation-options" required maxLength={200} className="field-input" /><datalist id="traffic-violation-options">{TRAFFIC_VIOLATIONS.map(v => <option key={v} value={v} />)}</datalist></Field>
+          <Field label="Violation"><input name="violation" list="traffic-violation-options" required maxLength={200} className="field-input" onChange={(e) => setViolation(e.target.value)} /><datalist id="traffic-violation-options">{TRAFFIC_VIOLATIONS.map(v => <option key={v} value={v} />)}</datalist></Field>
+          {isSpeedingViolation(violation) && <div className="grid grid-cols-2 gap-3">
+            <Field label="Speed limit (km/h)"><input name="speed_limit" type="number" min="1" max="400" step="1" required className="field-input" placeholder="Posted limit" /></Field>
+            <Field label="Driver's speed (km/h)"><input name="recorded_speed" type="number" min="1" max="400" step="1" required className="field-input" placeholder="Measured speed" /></Field>
+          </div>}
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-primary" checked={enhanced} onChange={(e) => setEnhanced(e.target.checked)} /> Enhanced — add a second offense</label>
+          {enhanced && <Field label="Enhancement offense"><select name="enhancement" required className="field-input" defaultValue="">{[<option key="" value="" disabled>— Choose offense —</option>, ...TICKET_ENHANCEMENTS.map((v) => <option key={v}>{v}</option>)]}</select></Field>}
           <Field label="Violation date"><input name="violation_date" type="date" required defaultValue={today()} className="field-input" /></Field>
           <Field label="Location"><input name="location" className="field-input" /></Field>
           <Field label="Vehicle (saved on profile)"><select aria-label="Vehicle" className="field-input" defaultValue="" onChange={e => {
@@ -174,7 +192,7 @@ export function PersonIncidentSections({ personId }: { personId: string }) {
   return <>
     <section className="mt-8 border-b border-border pb-6">
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Traffic tickets</h2><Button onClick={() => setAdding("ticket")}>+ Issue ticket</Button></div>
-      {data?.tickets.length ? <ul className="mt-3 divide-y divide-border">{data.tickets.map((t) => <li key={t.id} className="py-3 text-sm"><div className="flex flex-wrap justify-between gap-2"><span className="font-medium">{t.ticket_number} · {t.violation}</span><span className="rounded-md bg-secondary px-2 py-0.5 text-xs">{incidentLabel(t.status)}</span></div><p className="text-muted-foreground">{t.violation_date}{t.location ? ` · ${t.location}` : ""}{t.plate_number ? ` · Plate ${t.plate_number}` : ""}{t.fine_amount != null ? ` · $${t.fine_amount}` : ""}{t.officer_name ? ` · Officer ${t.officer_name}` : ""}</p>{t.notes && <p className="mt-1">{t.notes}</p>}</li>)}</ul> : <p className="mt-3 text-sm text-muted-foreground">No traffic tickets.</p>}
+      {data?.tickets.length ? <ul className="mt-3 divide-y divide-border">{data.tickets.map((t) => <li key={t.id} className="py-3 text-sm"><div className="flex flex-wrap justify-between gap-2"><span className="font-medium">{t.ticket_number} · {t.violation}</span><span className="rounded-md bg-secondary px-2 py-0.5 text-xs">{incidentLabel(t.status)}</span></div><p className="text-muted-foreground">{t.violation_date}{t.location ? ` · ${t.location}` : ""}{t.plate_number ? ` · Plate ${t.plate_number}` : ""}{t.fine_amount != null ? ` · $${t.fine_amount}` : ""}{t.officer_name ? ` · Officer ${t.officer_name}` : ""}{t.speed_limit != null && t.recorded_speed != null ? ` · ${t.recorded_speed} in a ${t.speed_limit} km/h zone` : ""}{t.enhancement ? ` · Enhanced: ${t.enhancement}` : ""}</p>{t.notes && <p className="mt-1">{t.notes}</p>}</li>)}</ul> : <p className="mt-3 text-sm text-muted-foreground">No traffic tickets.</p>}
     </section>
     <section className="mt-8 border-b border-border pb-6">
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Police reports</h2><Button onClick={() => setAdding("report")}>+ File report</Button></div>
