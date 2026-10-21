@@ -4,7 +4,7 @@ export const TICKET_STATUSES = ["unpaid", "paid", "contested", "dismissed"] as c
 export const REPORT_STATUSES = ["open", "under_investigation", "closed"] as const;
 export const REPORT_ROLES = ["subject", "suspect", "victim", "witness", "complainant"] as const;
 export const REPORT_TYPES = ["Theft", "Assault", "Traffic accident", "Disturbance", "Missing person", "Fraud", "Property damage", "Other"] as const;
-export const TRAFFIC_VIOLATIONS = ["Speeding", "Running a red light", "No driver license", "Expired plate", "No seat belt", "Reckless driving", "Illegal parking", "Phone use while driving", "Other"] as const;
+export const TRAFFIC_VIOLATIONS = ["Speeding", "Reckless driving", "Careless driving", "Running a red light", "No driver license", "Expired plate", "No seat belt", "Illegal parking", "Phone use while driving", "Driving without insurance", "Overloading", "Other"] as const;
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date");
 const optionalText = (max: number) => z.string().trim().max(max).optional().transform((v) => (v ? v : null));
@@ -22,6 +22,7 @@ export const trafficTicketInputSchema = z.object({
     return Math.round(n * 100) / 100;
   }),
   officer_name: optionalText(120),
+  officer_badge: optionalText(40),
   status: z.enum(TICKET_STATUSES).default("unpaid"),
   notes: optionalText(2000),
 });

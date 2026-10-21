@@ -6,7 +6,7 @@ import { Printer } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button, Modal } from "@/components/ui-bits";
 import { PersonLookupForm } from "@/components/person-lookup";
-import { createPoliceReport, createTrafficTicket, listPersonIncidents } from "@/lib/incidents.functions";
+import { createPoliceReport, createTrafficTicket, listPersonIncidents, ticketFormDefaults } from "@/lib/incidents.functions";
 import { incidentLabel, REPORT_ROLES, REPORT_STATUSES, REPORT_TYPES, TICKET_STATUSES, TRAFFIC_VIOLATIONS } from "@/lib/incident-input";
 import { listTicketTemplates } from "@/lib/ticket-templates.functions";
 import { ticketTemplateDefaults } from "@/lib/ticket-templates";
@@ -27,6 +27,8 @@ type PrintedTicket = {
   plate_number: string;
   fine_amount: string;
   officer_name: string;
+  officer_badge: string;
+  vehicle: string;
   status: string;
   notes: string;
 };
@@ -40,7 +42,9 @@ function TicketPrintView({ ticket, onClose }: { ticket: PrintedTicket; onClose: 
     ["Location", ticket.location],
     ["Plate number", ticket.plate_number],
     ["Fine amount", ticket.fine_amount ? `$${ticket.fine_amount}` : ""],
+    ["Vehicle", ticket.vehicle],
     ["Issuing officer", ticket.officer_name],
+    ["Badge number", ticket.officer_badge],
     ["Status", incidentLabel(ticket.status)],
   ];
   return (
@@ -73,8 +77,11 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
   const saveReport = useServerFn(createPoliceReport);
   const [busy, setBusy] = useState(false);
   const [printed, setPrinted] = useState<PrintedTicket | null>(null);
+  const [vehicleDesc, setVehicleDesc] = useState("");
   const loadTemplates = useServerFn(listTicketTemplates);
   const { data: templates = [] } = useQuery({ queryKey: ["ticket-templates"], queryFn: () => loadTemplates(), enabled: kind === "ticket" });
+  const loadDefaults = useServerFn(ticketFormDefaults);
+  const { data: defaults } = useQuery({ queryKey: ["ticket-defaults", personId], queryFn: () => loadDefaults({ data: { personId } }), enabled: kind === "ticket" });
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
@@ -93,6 +100,8 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
           plate_number: f["plate_number"] ?? "",
           fine_amount: f["fine_amount"] ?? "",
           officer_name: f["officer_name"] ?? "",
+          officer_badge: f["officer_badge"] ?? "",
+          vehicle: vehicleDesc,
           status: f["status"] ?? "unpaid",
           notes: f["notes"] ?? "",
         });
@@ -122,9 +131,18 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
           <Field label="Violation"><input name="violation" list="traffic-violation-options" required maxLength={200} className="field-input" /><datalist id="traffic-violation-options">{TRAFFIC_VIOLATIONS.map(v => <option key={v} value={v} />)}</datalist></Field>
           <Field label="Violation date"><input name="violation_date" type="date" required defaultValue={today()} className="field-input" /></Field>
           <Field label="Location"><input name="location" className="field-input" /></Field>
-          <Field label="Plate number"><input name="plate_number" className="field-input" /></Field>
+          <Field label="Vehicle (saved on profile)"><select aria-label="Vehicle" className="field-input" defaultValue="" onChange={e => {
+            const vehicle = defaults?.vehicles.find(v => v.id === e.target.value);
+            const form = e.currentTarget.form;
+            if (!form) return;
+            const plate = form.elements.namedItem("plate_number");
+            if (plate instanceof HTMLInputElement) plate.value = vehicle?.plate_number ?? "";
+            setVehicleDesc(vehicle ? [vehicle.year, vehicle.make, vehicle.model, vehicle.color].filter(Boolean).join(" ") : "");
+          }}><option value="">No linked vehicle</option>{(defaults?.vehicles ?? []).map(v => <option key={v.id} value={v.id}>{[v.year, v.make, v.model, v.color].filter(Boolean).join(" ")}{v.plate_number ? ` · ${v.plate_number}` : ""}</option>)}</select></Field>
+          <Field label="Plate / registration number"><input name="plate_number" className="field-input" /></Field>
           <Field label="Fine amount ($)"><input name="fine_amount" type="number" min="0" step="0.01" className="field-input" /></Field>
-          <Field label="Issuing officer"><input name="officer_name" className="field-input" /></Field>
+          <Field label="Issuing officer"><input key={defaults?.officer_name ?? "loading"} name="officer_name" className="field-input" defaultValue={defaults?.officer_name ?? ""} /></Field>
+          <Field label="Badge number"><input key={defaults?.officer_badge ?? "loading"} name="officer_badge" className="field-input" defaultValue={defaults?.officer_badge ?? ""} placeholder="Your badge number" /></Field>
           <Field label="Status"><select name="status" className="field-input" defaultValue="unpaid">{TICKET_STATUSES.filter((s) => s !== "paid").map((s) => <option key={s} value={s}>{incidentLabel(s)}</option>)}</select></Field>
           <Field label="Notes"><textarea name="notes" rows={3} className="field-input" /></Field>
         </> : <>

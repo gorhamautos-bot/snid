@@ -12,7 +12,27 @@ export const createTrafficTicket = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: row, error } = await context.supabase.from("traffic_tickets").insert(data).select("id, ticket_number").single();
     if (error) throw new Error(error.message);
+    if (data.officer_badge) {
+      await context.supabase.from("profiles").update({ badge_number: data.officer_badge }).eq("id", context.userId);
+    }
     return row;
+  });
+
+/** Officer details for the signed-in user plus the person's saved vehicles, to prefill the ticket form. */
+export const ticketFormDefaults = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({ personId: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const [profile, vehicles] = await Promise.all([
+      context.supabase.from("profiles").select("full_name, email, badge_number").eq("id", context.userId).single(),
+      context.supabase.from("vehicles").select("id, make, model, year, color, plate_number").eq("person_id", data.personId).order("created_at", { ascending: false }),
+    ]);
+    const p = profile.data;
+    return {
+      officer_name: p?.full_name?.trim() || p?.email || "",
+      officer_badge: p?.badge_number ?? "",
+      vehicles: vehicles.data ?? [],
+    };
   });
 
 export const createPoliceReport = createServerFn({ method: "POST" })
