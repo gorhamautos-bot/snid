@@ -72,7 +72,7 @@ function SearchPage() {
     () => typeof window !== "undefined" && window.sessionStorage.getItem("snid-search-agreed") === "1",
   );
 
-  const total = data.people.length + data.cases.length + data.vehicles.length + data.documents.length;
+  const total = data.people.length + data.cases.length + data.vehicles.length + data.documents.length + data.reports.length;
 
   if (!agreed) {
     return (
@@ -217,6 +217,31 @@ function SearchPage() {
                     {c.status && <span className={caseStatusBadgeClass(c.status)}>{c.status}</span>}
                   </Link>
                   <PersonEditButton personId={c.person_id} />
+                  </div>
+                ))}
+              </ResultSection>
+
+              <ResultSection title="Police reports" count={data.reports.length}>
+                {data.reports.map((r) => (
+                  <div key={r.id} className="flex items-center gap-2">
+                  <Link
+                    key={r.id}
+                    to="/people/$id"
+                    params={{ id: r.person_id }}
+                    className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium">{r.report_number} · {r.report_type}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {r.person_name}
+                        {r.incident_date ? ` · Incident ${r.incident_date}` : ""}
+                        {r.location ? ` · ${r.location}` : ""}
+                        {r.officer_name ? ` · Officer ${r.officer_name}` : ""}
+                      </span>
+                    </span>
+                    {r.status && <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-xs capitalize text-muted-foreground">{r.status.replace(/_/g, " ")}</span>}
+                  </Link>
+                  <PersonEditButton personId={r.person_id} />
                   </div>
                 ))}
               </ResultSection>
