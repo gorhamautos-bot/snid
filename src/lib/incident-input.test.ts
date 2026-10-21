@@ -4,6 +4,28 @@ import { combineAmPm, policeReportInputSchema, toTimeAmPm, trafficTicketInputSch
 const pid = "7552d402-96ef-4067-bb9c-070acb48c25a";
 
 describe("traffic ticket input", () => {
+  it("accepts up to 20 violations under one person and rejects 21", () => {
+    const violations = Array.from({ length: 20 }, (_, i) => ({ violation: `Offense ${i + 1}` }));
+    const base = { person_id: pid, violation_date: "2026-10-21", violations };
+    const ticket = trafficTicketInputSchema.parse(base);
+    expect(ticket.violations).toHaveLength(20);
+    expect(ticket.person_id).toBe(pid);
+    expect(ticket.violation).toContain("Offense 20");
+    expect(trafficTicketInputSchema.safeParse({ ...base, violations: [...violations, { violation: "Offense 21" }] }).success).toBe(false);
+  });
+  it("requires at least one violation", () => {
+    expect(trafficTicketInputSchema.safeParse({ person_id: pid, violation_date: "2026-10-21", violations: [] }).success).toBe(false);
+    expect(trafficTicketInputSchema.safeParse({ person_id: pid, violation_date: "2026-10-21" }).success).toBe(false);
+  });
+  it("validates speeds independently for every violation", () => {
+    const base = { person_id: pid, violation_date: "2026-10-21", violations: [{ violation: "Illegal parking" }, { violation: "Speeding", speed_limit: "60", recorded_speed: "95", enhancement: "Careless driving" }] };
+    expect(trafficTicketInputSchema.parse(base).violations[1]).toEqual({ violation: "Speeding", speed_limit: 60, recorded_speed: 95, enhancement: "Careless driving" });
+    expect(trafficTicketInputSchema.safeParse({ ...base, violations: [{ violation: "Illegal parking" }, { violation: "Speeding" }] }).success).toBe(false);
+  });
+  it("allows repeated ticket input for the same person", () => {
+    const input = { person_id: pid, violation: "Illegal parking", violation_date: "2026-10-21" };
+    expect([trafficTicketInputSchema.parse(input), trafficTicketInputSchema.parse(input)].map(t => t.person_id)).toEqual([pid, pid]);
+  });
   it("defaults a new ticket to unpaid", () => {
     expect(trafficTicketInputSchema.parse({ person_id: pid, violation: "Illegal parking", violation_date: "2026-10-20" }).status).toBe("unpaid");
   });

@@ -41,9 +41,24 @@ export const toTimeAmPm = (time: string | null | undefined) => {
 /** Speeding tickets must record both the posted limit and the measured speed. */
 export const isSpeedingViolation = (violation: string) => /^speed/i.test(violation.trim());
 
+export const MAX_TICKET_VIOLATIONS = 20;
+export const ticketViolationSchema = z.object({
+  violation: z.string().trim().min(1, "Violation is required").max(200),
+  speed_limit: optionalSpeed,
+  recorded_speed: optionalSpeed,
+  enhancement: z.union([z.enum(TICKET_ENHANCEMENTS), z.literal(""), z.undefined()]).optional().transform((v) => (v ? v : null)),
+}).superRefine((data, ctx) => {
+  if (isSpeedingViolation(data.violation)) {
+    if (data.speed_limit == null) ctx.addIssue({ code: "custom", path: ["speed_limit"], message: "Enter the posted speed limit" });
+    if (data.recorded_speed == null) ctx.addIssue({ code: "custom", path: ["recorded_speed"], message: "Enter the speed the driver was going" });
+  }
+});
+export type TicketViolation = z.output<typeof ticketViolationSchema>;
+
 export const trafficTicketInputSchema = z.object({
   person_id: z.string().uuid(),
-  violation: z.string().trim().min(1, "Violation is required").max(200),
+  violation: z.string().trim().min(1, "Violation is required").max(200).optional(),
+  violations: z.array(ticketViolationSchema).min(1).max(MAX_TICKET_VIOLATIONS).optional(),
   violation_date: isoDate,
   violation_time: optionalTime,
   location: optionalText(200),
@@ -63,10 +78,14 @@ export const trafficTicketInputSchema = z.object({
   status: z.enum(TICKET_STATUSES).default("unpaid"),
   notes: optionalText(2000),
 }).superRefine((data, ctx) => {
-  if (isSpeedingViolation(data.violation)) {
-    if (data.speed_limit == null) ctx.addIssue({ code: "custom", path: ["speed_limit"], message: "Enter the posted speed limit" });
-    if (data.recorded_speed == null) ctx.addIssue({ code: "custom", path: ["recorded_speed"], message: "Enter the speed the driver was going" });
+  if (!data.violations) {
+    const result = ticketViolationSchema.safeParse({ ...data, speed_limit: data.speed_limit ?? undefined, recorded_speed: data.recorded_speed ?? undefined, enhancement: data.enhancement ?? undefined });
+    if (!result.success) result.error.issues.forEach((issue) => ctx.addIssue(issue));
   }
+}).transform((data) => {
+  const violations = data.violations ?? [{ violation: data.violation ?? "", speed_limit: data.speed_limit, recorded_speed: data.recorded_speed, enhancement: data.enhancement }];
+  const first = violations[0];
+  return { ...data, violations, violation: violations.map((v) => v.violation).join("; "), speed_limit: first?.speed_limit ?? null, recorded_speed: first?.recorded_speed ?? null, enhancement: first?.enhancement ?? null };
 });
 
 export const policeReportInputSchema = z.object({
