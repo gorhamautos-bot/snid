@@ -8,8 +8,6 @@ import { Button, Modal } from "@/components/ui-bits";
 import { PersonLookupForm } from "@/components/person-lookup";
 import { createPoliceReport, createTrafficTicket, listPersonIncidents, ticketFormDefaults } from "@/lib/incidents.functions";
 import { combineAmPm, incidentLabel, isSpeedingViolation, REPORT_ROLES, REPORT_STATUSES, REPORT_TYPES, TICKET_ENHANCEMENTS, TICKET_STATUSES, toTimeAmPm, TRAFFIC_VIOLATIONS } from "@/lib/incident-input";
-import { listTicketTemplates } from "@/lib/ticket-templates.functions";
-import { ticketTemplateDefaults } from "@/lib/ticket-templates";
 
 type Kind = "ticket" | "report";
 const today = () => new Date().toISOString().slice(0, 10);
@@ -95,8 +93,6 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
   const [vehicleDesc, setVehicleDesc] = useState("");
   const [violation, setViolation] = useState("");
   const [enhanced, setEnhanced] = useState(false);
-  const loadTemplates = useServerFn(listTicketTemplates);
-  const { data: templates = [] } = useQuery({ queryKey: ["ticket-templates"], queryFn: () => loadTemplates(), enabled: kind === "ticket" });
   const loadDefaults = useServerFn(ticketFormDefaults);
   const { data: defaults } = useQuery({ queryKey: ["ticket-defaults", personId], queryFn: () => loadDefaults({ data: { personId } }), enabled: kind === "ticket" });
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -142,16 +138,6 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
     <Modal open title={kind === "ticket" ? "Issue traffic ticket" : "File police report"} onClose={onClose}>
       <form className="space-y-3" onSubmit={submit}>
         {kind === "ticket" ? <>
-          <Field label="Ticket template"><select aria-label="Ticket template" className="field-input" defaultValue="" onChange={e => {
-            const template = templates.find(t => t.id === e.target.value);
-            const form = e.currentTarget.form;
-            if (!template || !form) return;
-            for (const [name, value] of Object.entries(ticketTemplateDefaults(template))) {
-              const field = form.elements.namedItem(name);
-              if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement) field.value = value;
-            }
-            setViolation(template.violation);
-          }}><option value="">No template</option>{templates.filter(t => t.active).map(t => <option key={t.id} value={t.id}>{t.name} · ${Number(t.fine_amount).toFixed(2)}</option>)}</select></Field>
           <Field label="Violation"><input name="violation" list="traffic-violation-options" required maxLength={200} className="field-input" onChange={(e) => setViolation(e.target.value)} /><datalist id="traffic-violation-options">{TRAFFIC_VIOLATIONS.map(v => <option key={v} value={v} />)}</datalist></Field>
           {isSpeedingViolation(violation) && <div className="grid grid-cols-2 gap-3">
             <Field label="Speed limit (km/h)"><input name="speed_limit" type="number" min="1" max="400" step="1" required className="field-input" placeholder="Posted limit" /></Field>
