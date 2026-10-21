@@ -16,20 +16,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { PersonEditButton } from "@/components/person-edit-button";
 import { AddRecordActions, SavedRecordEditButton } from "@/components/record-actions";
 import { IncidentAddFlow } from "@/components/incident-forms";
-import { TicketRegister, ticketAccessQuery, ticketRegisterQuery } from "@/components/ticket-register";
+import { parseSearchScope, type SearchScope } from "@/lib/search-scope";
 import { IdentificationScanDialog } from "@/components/identification-scan-dialog";
 
-type SearchSearch = { q?: string | undefined; scope?: "all" | "vehicles" | undefined };
+type SearchSearch = { q?: string | undefined; scope?: SearchScope | undefined };
 
 export const Route = createFileRoute("/_authenticated/search")({
   validateSearch: (search: Record<string, unknown>): SearchSearch => {
     const q = typeof search["q"] === "string" && search["q"] !== "" ? search["q"] : undefined;
-    const scope = search["scope"] === "vehicles" ? "vehicles" : "all";
+    const scope = parseSearchScope(search["scope"]);
     return { q, scope };
   },
   loaderDeps: ({ search }) => ({ q: search.q ?? "", scope: search.scope ?? "all" }),
   loader: async ({ context, deps }) => {
-    await Promise.all([context.queryClient.ensureQueryData(ticketRegisterQuery()), context.queryClient.ensureQueryData(ticketAccessQuery())]);
     await context.queryClient.ensureQueryData({
       queryKey: ["global-search", deps.q, deps.scope],
       queryFn: () => globalSearch({ data: { q: deps.q, scope: deps.scope } }),
@@ -61,7 +60,7 @@ function SearchPage() {
   const { q = "", scope = "all" } = Route.useSearch();
   const fetchSearch = useServerFn(globalSearch);
   const [input, setInput] = useState(q);
-  const [selectedScope, setSelectedScope] = useState<"all" | "vehicles">(scope);
+  const [selectedScope, setSelectedScope] = useState<SearchScope>(scope);
   const [scanOpen, setScanOpen] = useState(false);
 
   const { data } = useSuspenseQuery({
@@ -116,9 +115,9 @@ function SearchPage() {
           >
             <div className="w-full sm:w-44">
               <label className="field-label" id="record-category-label">Record category</label>
-              <Select value={selectedScope} onValueChange={(value) => setSelectedScope(value === "vehicles" ? "vehicles" : "all")}>
+              <Select value={selectedScope} onValueChange={(value) => setSelectedScope(parseSearchScope(value))}>
                 <SelectTrigger className="h-11 w-full bg-card" aria-label="Search category"><SelectValue /></SelectTrigger>
-                <SelectContent><SelectItem value="all">All records</SelectItem><SelectItem value="vehicles">Vehicles only</SelectItem></SelectContent>
+                <SelectContent><SelectItem value="all">All records</SelectItem><SelectItem value="vehicles">Vehicles only</SelectItem><SelectItem value="reports">Police reports</SelectItem><SelectItem value="tickets">Tickets</SelectItem></SelectContent>
               </Select>
             </div>
             <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
@@ -129,7 +128,7 @@ function SearchPage() {
                   id="police-record-query"
                   className="field-input h-11 pl-10"
                   aria-label={selectedScope === "vehicles" ? "Vehicle make, model or registration number" : "Search registry"}
-                  placeholder={selectedScope === "vehicles" ? "Make, model or registration number" : "Name, NIRA, license, plate, case or document"}
+                  placeholder={selectedScope === "vehicles" ? "Make, model or registration number" : selectedScope === "reports" ? "Report number, type, officer or location" : selectedScope === "tickets" ? "Ticket number, violation, plate or officer" : "Name, NIRA, license, plate, case, report or ticket"}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   autoFocus
@@ -333,7 +332,6 @@ function SearchPage() {
               </ResultSection>
             </div>
           )}
-          <TicketRegister />
         </div>
       </main>
       {personIncident && (
