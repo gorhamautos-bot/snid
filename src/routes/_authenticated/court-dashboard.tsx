@@ -138,6 +138,12 @@ function CourtDashboardPage() {
                           {BANADIR_STATE}
                         </CommandItem>
                       </CommandGroup>
+                      <CommandGroup heading="Manage">
+                        <CommandItem value="Add court" onSelect={() => { setLocationOpen(false); setCourtForm("add"); }}>
+                          <Landmark className="size-4" />
+                          Add court
+                        </CommandItem>
+                      </CommandGroup>
                     </CommandList>
                   ) : (
                     <>
