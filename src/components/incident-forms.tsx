@@ -105,7 +105,8 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
     setBusy(true);
     try {
       if (kind === "ticket") {
-        const r = await saveTicket({ data: { ...f, person_id: personId } as never });
+        const violation_time = combineAmPm(f["violation_hour"] ?? "", f["violation_minute"] ?? "", f["violation_ampm"] ?? "");
+        const r = await saveTicket({ data: { ...f, violation_time, person_id: personId } as never });
         toast.success(`Traffic ticket ${r.ticket_number} issued`);
         const { data: person } = await supabase.from("people").select("full_name").eq("id", personId).single();
         setPrinted({
@@ -113,6 +114,7 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
           person_name: person?.full_name ?? "",
           violation: f["violation"] ?? "",
           violation_date: f["violation_date"] ?? "",
+          violation_time: toTimeAmPm(violation_time) ?? "",
           location: f["location"] ?? "",
           plate_number: f["plate_number"] ?? "",
           registration_number: f["registration_number"] ?? "",
@@ -157,7 +159,17 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
           </div>}
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-primary" checked={enhanced} onChange={(e) => setEnhanced(e.target.checked)} /> Enhanced — add a second offense</label>
           {enhanced && <Field label="Enhancement offense"><select name="enhancement" required className="field-input" defaultValue="">{[<option key="" value="" disabled>— Choose offense —</option>, ...TICKET_ENHANCEMENTS.map((v) => <option key={v}>{v}</option>)]}</select></Field>}
-          <Field label="Violation date"><input name="violation_date" type="date" required defaultValue={today()} className="field-input" /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Violation date"><input name="violation_date" type="date" required defaultValue={today()} className="field-input" /></Field>
+            <div>
+              <span className="field-label">Violation time</span>
+              <div className="grid grid-cols-3 gap-1.5">
+                <select name="violation_hour" aria-label="Violation hour" className="field-input" defaultValue={nowAmPm().hour}>{Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{String(i + 1).padStart(2, "0")}</option>)}</select>
+                <select name="violation_minute" aria-label="Violation minute" className="field-input" defaultValue={nowAmPm().minute}>{Array.from({ length: 60 }, (_, i) => <option key={i} value={String(i).padStart(2, "0")}>{String(i).padStart(2, "0")}</option>)}</select>
+                <select name="violation_ampm" aria-label="AM or PM" className="field-input" defaultValue={nowAmPm().period}><option>AM</option><option>PM</option></select>
+              </div>
+            </div>
+          </div>
           <Field label="Location"><input name="location" className="field-input" /></Field>
           <Field label="Vehicle (saved on profile)"><select aria-label="Vehicle" className="field-input" defaultValue="" onChange={e => {
             const vehicle = defaults?.vehicles.find(v => v.id === e.target.value);
@@ -207,7 +219,7 @@ export function PersonIncidentSections({ personId }: { personId: string }) {
   return <>
     <section className="mt-8 border-b border-border pb-6">
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Traffic tickets</h2><Button onClick={() => setAdding("ticket")}>+ Issue ticket</Button></div>
-      {data?.tickets.length ? <ul className="mt-3 divide-y divide-border">{data.tickets.map((t) => <li key={t.id} className="py-3 text-sm"><div className="flex flex-wrap justify-between gap-2"><span className="font-medium">{t.ticket_number} · {t.violation}</span><span className="rounded-md bg-secondary px-2 py-0.5 text-xs">{incidentLabel(t.status)}</span></div><p className="text-muted-foreground">{t.violation_date}{t.location ? ` · ${t.location}` : ""}{t.plate_number ? ` · Plate ${t.plate_number}` : ""}{t.registration_number ? ` · Reg ${t.registration_number}` : ""}{t.fine_amount != null ? ` · $${t.fine_amount}` : ""}{t.officer_name ? ` · Officer ${t.officer_name}` : ""}{t.speed_limit != null && t.recorded_speed != null ? ` · ${t.recorded_speed} in a ${t.speed_limit} km/h zone` : ""}{t.enhancement ? ` · Enhanced: ${t.enhancement}` : ""}</p>{t.notes && <p className="mt-1">{t.notes}</p>}</li>)}</ul> : <p className="mt-3 text-sm text-muted-foreground">No traffic tickets.</p>}
+      {data?.tickets.length ? <ul className="mt-3 divide-y divide-border">{data.tickets.map((t) => <li key={t.id} className="py-3 text-sm"><div className="flex flex-wrap justify-between gap-2"><span className="font-medium">{t.ticket_number} · {t.violation}</span><span className="rounded-md bg-secondary px-2 py-0.5 text-xs">{incidentLabel(t.status)}</span></div><p className="text-muted-foreground">{t.violation_date}{toTimeAmPm(t.violation_time) ? ` · ${toTimeAmPm(t.violation_time)}` : ""}{t.location ? ` · ${t.location}` : ""}{t.plate_number ? ` · Plate ${t.plate_number}` : ""}{t.registration_number ? ` · Reg ${t.registration_number}` : ""}{t.fine_amount != null ? ` · $${t.fine_amount}` : ""}{t.officer_name ? ` · Officer ${t.officer_name}` : ""}{t.speed_limit != null && t.recorded_speed != null ? ` · ${t.recorded_speed} in a ${t.speed_limit} km/h zone` : ""}{t.enhancement ? ` · Enhanced: ${t.enhancement}` : ""}</p>{t.notes && <p className="mt-1">{t.notes}</p>}</li>)}</ul> : <p className="mt-3 text-sm text-muted-foreground">No traffic tickets.</p>}
     </section>
     <section className="mt-8 border-b border-border pb-6">
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Police reports</h2><Button onClick={() => setAdding("report")}>+ File report</Button></div>
