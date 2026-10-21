@@ -84,6 +84,8 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
   const [busy, setBusy] = useState(false);
   const [printed, setPrinted] = useState<PrintedTicket | null>(null);
   const [vehicleDesc, setVehicleDesc] = useState("");
+  const [violation, setViolation] = useState("");
+  const [enhanced, setEnhanced] = useState(false);
   const loadTemplates = useServerFn(listTicketTemplates);
   const { data: templates = [] } = useQuery({ queryKey: ["ticket-templates"], queryFn: () => loadTemplates(), enabled: kind === "ticket" });
   const loadDefaults = useServerFn(ticketFormDefaults);
@@ -107,6 +109,9 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
           fine_amount: f["fine_amount"] ?? "",
           officer_name: f["officer_name"] ?? "",
           officer_badge: f["officer_badge"] ?? "",
+          speed_limit: f["speed_limit"] ?? "",
+          recorded_speed: f["recorded_speed"] ?? "",
+          enhancement: enhanced ? (f["enhancement"] ?? "") : "",
           vehicle: vehicleDesc,
           status: f["status"] ?? "unpaid",
           notes: f["notes"] ?? "",
