@@ -7,12 +7,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button, Modal } from "@/components/ui-bits";
 import { PersonLookupForm } from "@/components/person-lookup";
 import { createPoliceReport, createTrafficTicket, listPersonIncidents, ticketFormDefaults } from "@/lib/incidents.functions";
-import { incidentLabel, isSpeedingViolation, REPORT_ROLES, REPORT_STATUSES, REPORT_TYPES, TICKET_ENHANCEMENTS, TICKET_STATUSES, TRAFFIC_VIOLATIONS } from "@/lib/incident-input";
+import { combineAmPm, incidentLabel, isSpeedingViolation, REPORT_ROLES, REPORT_STATUSES, REPORT_TYPES, TICKET_ENHANCEMENTS, TICKET_STATUSES, toTimeAmPm, TRAFFIC_VIOLATIONS } from "@/lib/incident-input";
 import { listTicketTemplates } from "@/lib/ticket-templates.functions";
 import { ticketTemplateDefaults } from "@/lib/ticket-templates";
 
 type Kind = "ticket" | "report";
 const today = () => new Date().toISOString().slice(0, 10);
+const nowAmPm = () => {
+  const n = new Date();
+  const h = n.getHours();
+  return { hour: String(h % 12 === 0 ? 12 : h % 12), minute: String(n.getMinutes()).padStart(2, "0"), period: h < 12 ? "AM" : "PM" };
+};
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return <label className="block"><span className="field-label">{label}</span>{children}</label>;
@@ -23,6 +28,7 @@ type PrintedTicket = {
   person_name: string;
   violation: string;
   violation_date: string;
+  violation_time: string;
   location: string;
   plate_number: string;
   registration_number: string;
@@ -43,6 +49,7 @@ function TicketPrintView({ ticket, onClose }: { ticket: PrintedTicket; onClose: 
     ["Issued to", ticket.person_name],
     ["Violation", ticket.violation],
     ["Violation date", ticket.violation_date],
+    ["Violation time", ticket.violation_time],
     ["Location", ticket.location],
     ["Plate number", ticket.plate_number],
     ["Registration number", ticket.registration_number],
