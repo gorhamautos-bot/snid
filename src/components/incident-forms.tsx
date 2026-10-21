@@ -87,14 +87,14 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
         setPrinted({
           ticket_number: r.ticket_number,
           person_name: person?.full_name ?? "",
-          violation: f.violation ?? "",
-          violation_date: f.violation_date ?? "",
-          location: f.location ?? "",
-          plate_number: f.plate_number ?? "",
-          fine_amount: f.fine_amount ?? "",
-          officer_name: f.officer_name ?? "",
-          status: f.status ?? "unpaid",
-          notes: f.notes ?? "",
+          violation: f["violation"] ?? "",
+          violation_date: f["violation_date"] ?? "",
+          location: f["location"] ?? "",
+          plate_number: f["plate_number"] ?? "",
+          fine_amount: f["fine_amount"] ?? "",
+          officer_name: f["officer_name"] ?? "",
+          status: f["status"] ?? "unpaid",
+          notes: f["notes"] ?? "",
         });
       } else {
         const r = await saveReport({ data: { ...f, person_id: personId } as never });
