@@ -1,4 +1,6 @@
 # Roadmap
+ 
+- [ ] Support repeated tickets per person and 1–20 saved, printable violations per ticket; preserve ticket search, payments and role guards.
 
 - [x] Add a Courts-linked fines collection page using guarded payments and outstanding balances, plus staff-managed reusable ticket templates and one-click dashboard ticket prefilling. Verified saved template/reload, prefilled ticket creation, partial/full payments and saved balances; 31 tests passed, temporary records removed.
 - [x] Limit Search ticket processing to assignment and review; keep ticket closure and payments on court pages only. Verified Search cannot edit disposition or record payments, assignment/date save survives reload; court ledger payments and history verified, no browser errors.
