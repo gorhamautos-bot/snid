@@ -599,18 +599,21 @@ export type Database = {
       }
       profiles: {
         Row: {
+          badge_number: string | null
           created_at: string
           email: string | null
           full_name: string | null
           id: string
         }
         Insert: {
+          badge_number?: string | null
           created_at?: string
           email?: string | null
           full_name?: string | null
           id: string
         }
         Update: {
+          badge_number?: string | null
           created_at?: string
           email?: string | null
           full_name?: string | null
@@ -791,6 +794,7 @@ export type Database = {
           id: string
           location: string | null
           notes: string | null
+          officer_badge: string | null
           officer_name: string | null
           person_id: string
           plate_number: string | null
@@ -810,6 +814,7 @@ export type Database = {
           id?: string
           location?: string | null
           notes?: string | null
+          officer_badge?: string | null
           officer_name?: string | null
           person_id: string
           plate_number?: string | null
@@ -829,6 +834,7 @@ export type Database = {
           id?: string
           location?: string | null
           notes?: string | null
+          officer_badge?: string | null
           officer_name?: string | null
           person_id?: string
           plate_number?: string | null
