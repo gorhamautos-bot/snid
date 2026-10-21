@@ -52,7 +52,7 @@ type PrintedTicket = {
   notes: string;
 };
 
-function TicketPrintView({ ticket, onClose }: { ticket: PrintedTicket; onClose: () => void }) {
+function TicketPrintView({ ticket, onClose, onIssueAnother }: { ticket: PrintedTicket; onClose: () => void; onIssueAnother: () => void }) {
   const personRows: [string, string][] = [
     ["First name", ticket.first_name],
     ["Middle name", ticket.middle_name],
@@ -110,7 +110,8 @@ function TicketPrintView({ ticket, onClose }: { ticket: PrintedTicket; onClose: 
         {ticket.notes && <p className="mt-3 whitespace-pre-wrap text-sm"><span className="text-muted-foreground">Notes: </span>{ticket.notes}</p>}
         <p className="mt-4 text-xs text-muted-foreground">This ticket is attached to the person's record. Payment is made at the court.</p>
       </div>
-      <div className="mt-4 flex justify-end gap-2 print:hidden">
+      <div className="mt-4 flex flex-wrap justify-end gap-2 print:hidden">
+        <Button type="button" variant="outline" onClick={onIssueAnother}><Plus className="size-4" /> Issue another ticket</Button>
         <Button type="button" variant="outline" onClick={onClose}>Done</Button>
         <Button type="button" onClick={() => window.print()}><Printer className="size-4" aria-hidden="true" /> Print ticket</Button>
       </div>
@@ -186,7 +187,12 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
     } catch (err) { toast.error(err instanceof Error ? err.message : "Could not save"); }
     finally { setBusy(false); }
   }
-  if (printed) return <TicketPrintView ticket={printed} onClose={onClose} />;
+  if (printed) return <TicketPrintView ticket={printed} onClose={onClose} onIssueAnother={() => {
+    setPrinted(null);
+    setVehicleDesc("");
+    setViolationRows([{ id: 0, violation: "", enhanced: false }]);
+    setNextViolationId(1);
+  }} />;
   return (
     <Modal open title={kind === "ticket" ? "Issue traffic ticket" : "File police report"} onClose={onClose}>
       <form className="space-y-3" onSubmit={submit}>
@@ -239,7 +245,7 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
             <Field label="Plate number"><input name="plate_number" className="field-input" /></Field>
             <Field label="Registration number"><input name="registration_number" className="field-input" /></Field>
           </div>
-          <Field label="Fine amount ($)"><input name="fine_amount" type="number" min="0" step="0.01" className="field-input" /></Field>
+          <Field label="Total fine amount ($)"><input name="fine_amount" type="number" min="0" step="0.01" className="field-input" /></Field>
           <Field label="Issuing officer"><input key={defaults?.officer_name ?? "loading"} name="officer_name" className="field-input" defaultValue={defaults?.officer_name ?? ""} /></Field>
           <Field label="Badge number"><input key={defaults?.officer_badge ?? "loading"} name="officer_badge" className="field-input" defaultValue={defaults?.officer_badge ?? ""} placeholder="Your badge number" /></Field>
           <Field label="Notes"><textarea name="notes" rows={3} className="field-input" /></Field>
