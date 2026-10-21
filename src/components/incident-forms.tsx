@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button, Modal } from "@/components/ui-bits";
 import { PersonLookupForm } from "@/components/person-lookup";
 import { createPoliceReport, createTrafficTicket, listPersonIncidents, ticketFormDefaults } from "@/lib/incidents.functions";
-import { incidentLabel, REPORT_ROLES, REPORT_STATUSES, REPORT_TYPES, TICKET_STATUSES, TRAFFIC_VIOLATIONS } from "@/lib/incident-input";
+import { incidentLabel, isSpeedingViolation, REPORT_ROLES, REPORT_STATUSES, REPORT_TYPES, TICKET_ENHANCEMENTS, TICKET_STATUSES, TRAFFIC_VIOLATIONS } from "@/lib/incident-input";
 import { listTicketTemplates } from "@/lib/ticket-templates.functions";
 import { ticketTemplateDefaults } from "@/lib/ticket-templates";
 
@@ -28,6 +28,9 @@ type PrintedTicket = {
   fine_amount: string;
   officer_name: string;
   officer_badge: string;
+  speed_limit: string;
+  recorded_speed: string;
+  enhancement: string;
   vehicle: string;
   status: string;
   notes: string;
@@ -43,6 +46,9 @@ function TicketPrintView({ ticket, onClose }: { ticket: PrintedTicket; onClose: 
     ["Plate number", ticket.plate_number],
     ["Fine amount", ticket.fine_amount ? `$${ticket.fine_amount}` : ""],
     ["Vehicle", ticket.vehicle],
+    ["Speed limit", ticket.speed_limit ? `${ticket.speed_limit} km/h` : ""],
+    ["Recorded speed", ticket.recorded_speed ? `${ticket.recorded_speed} km/h` : ""],
+    ["Enhancement", ticket.enhancement],
     ["Issuing officer", ticket.officer_name],
     ["Badge number", ticket.officer_badge],
     ["Status", incidentLabel(ticket.status)],
