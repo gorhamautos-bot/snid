@@ -64,7 +64,6 @@ function TicketPrintView({ ticket, onClose }: { ticket: PrintedTicket; onClose: 
   ];
   const ticketRows: [string, string][] = [
     ["Ticket number", ticket.ticket_number],
-    ["Violation", ticket.violation],
     ["Violation date", ticket.violation_date],
     ["Violation time", ticket.violation_time],
     ["Location", ticket.location],

@@ -264,20 +264,35 @@
 
 /* Print only the saved ticket, not the whole page. */
 @media print {
-  body * {
-    visibility: hidden;
+  body:has(.ticket-print) *:not(:has(.ticket-print)):not(.ticket-print):not(.ticket-print *) {
+    display: none !important;
+  }
+  body:has(.ticket-print) *:has(.ticket-print) {
+    position: static !important;
+    display: block !important;
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+    width: auto !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
   }
   .ticket-print,
   .ticket-print * {
     visibility: visible;
   }
   .ticket-print {
-    position: fixed;
-    inset: 0;
+    position: static;
     margin: 0;
     border: none;
     border-radius: 0;
-    background: #fff;
-    color: #000;
+    background: var(--card);
+    color: var(--card-foreground);
+  }
+  .ticket-print li, .ticket-print dl > div {
+    break-inside: avoid;
   }
 }
