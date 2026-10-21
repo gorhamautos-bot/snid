@@ -5,9 +5,19 @@ export const REPORT_STATUSES = ["open", "under_investigation", "closed"] as cons
 export const REPORT_ROLES = ["subject", "suspect", "victim", "witness", "complainant"] as const;
 export const REPORT_TYPES = ["Theft", "Assault", "Traffic accident", "Disturbance", "Missing person", "Fraud", "Property damage", "Other"] as const;
 export const TRAFFIC_VIOLATIONS = ["Speeding", "Reckless driving", "Careless driving", "Running a red light", "No driver license", "Expired plate", "No seat belt", "Illegal parking", "Phone use while driving", "Driving without insurance", "Overloading", "Other"] as const;
+export const TICKET_ENHANCEMENTS = ["Reckless driving", "Careless driving", "Driving without insurance", "Overloading", "Phone use while driving"] as const;
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date");
 const optionalText = (max: number) => z.string().trim().max(max).optional().transform((v) => (v ? v : null));
+const optionalSpeed = z.union([z.number(), z.string()]).optional().transform((v, ctx) => {
+  if (v === undefined || v === "") return null;
+  const n = typeof v === "number" ? v : Number(v);
+  if (!Number.isInteger(n) || n <= 0 || n > 400) { ctx.addIssue({ code: "custom", message: "Speed must be a whole number between 1 and 400" }); return z.NEVER; }
+  return n;
+});
+
+/** Speeding tickets must record both the posted limit and the measured speed. */
+export const isSpeedingViolation = (violation: string) => /^speed/i.test(violation.trim());
 
 export const trafficTicketInputSchema = z.object({
   person_id: z.string().uuid(),
