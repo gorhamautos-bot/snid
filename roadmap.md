@@ -1,4 +1,5 @@
 # Roadmap
+ - [x] Add Police reports and Tickets search categories; remove the unrelated Search ticket register. Verified signed-in category selection, matching-only tickets and empty report results; 12 tests passed and build OK.
  
 - [x] Support repeated tickets per person and 1–20 saved, printable violations per ticket; preserved ticket search, payments and role guards. Verified 20-item cap/removal, saved ticket-number search/reload, another ticket for the same person and complete PDF printing; 31 tests passed, verification tickets removed.
 
