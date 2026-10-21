@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { Search, ShieldCheck, LockKeyhole, FolderSearch, UsersRound, Files, Car, FileText, X } from "lucide-react";
+import { Search, ShieldCheck, LockKeyhole, FolderSearch, UsersRound, Files, Car, FileText, X, ScanLine } from "lucide-react";
 
 import { AppHeader } from "@/components/app-header";
 import { PersonPhoto } from "@/components/person-photo";
@@ -17,6 +17,7 @@ import { PersonEditButton } from "@/components/person-edit-button";
 import { AddRecordActions, SavedRecordEditButton } from "@/components/record-actions";
 import { IncidentAddFlow } from "@/components/incident-forms";
 import { TicketRegister, ticketAccessQuery, ticketRegisterQuery } from "@/components/ticket-register";
+import { IdentificationScanDialog } from "@/components/identification-scan-dialog";
 
 type SearchSearch = { q?: string | undefined; scope?: "all" | "vehicles" | undefined };
 
@@ -60,6 +61,7 @@ function SearchPage() {
   const fetchSearch = useServerFn(globalSearch);
   const [input, setInput] = useState(q);
   const [selectedScope, setSelectedScope] = useState<"all" | "vehicles">(scope);
+  const [scanOpen, setScanOpen] = useState(false);
 
   const { data } = useSuspenseQuery({
     queryKey: ["global-search", q, scope],
@@ -134,6 +136,7 @@ function SearchPage() {
               </div>
             </div>
             <Button type="submit" className="h-11 px-5"><Search className="size-4" aria-hidden="true" />Search records</Button>
+            <Button type="button" variant="outline" className="h-11 px-5" onClick={() => setScanOpen(true)}><ScanLine className="size-4" aria-hidden="true" />Scan ID</Button>
             {q && (
               <Button
                 variant="ghost"
@@ -277,6 +280,17 @@ function SearchPage() {
           <TicketRegister />
         </div>
       </main>
+      {scanOpen && (
+        <IdentificationScanDialog
+          mode="search"
+          onClose={() => setScanOpen(false)}
+          onSearch={(_type, number) => {
+            setScanOpen(false);
+            setInput(number);
+            window.location.assign(`/search?scope=all&q=${encodeURIComponent(number)}`);
+          }}
+        />
+      )}
     </div>
   );
 }
