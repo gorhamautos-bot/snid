@@ -8,6 +8,7 @@ import { Button, Modal } from "@/components/ui-bits";
 import { PersonLookupForm } from "@/components/person-lookup";
 import { createPoliceReport, createTrafficTicket, listPersonIncidents, ticketFormDefaults } from "@/lib/incidents.functions";
 import { combineAmPm, incidentLabel, isSpeedingViolation, REPORT_ROLES, REPORT_STATUSES, REPORT_TYPES, TICKET_ENHANCEMENTS, TICKET_STATUSES, toTimeAmPm, TRAFFIC_VIOLATIONS } from "@/lib/incident-input";
+import { BANADIR_CITIES, BANADIR_STATE } from "@/lib/court-search";
 
 type Kind = "ticket" | "report";
 const today = () => new Date().toISOString().slice(0, 10);
@@ -98,11 +99,12 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const location = [f["location_city"], f["location_state"]].filter(Boolean).join(", ");
     setBusy(true);
     try {
       if (kind === "ticket") {
         const violation_time = combineAmPm(f["violation_hour"] ?? "", f["violation_minute"] ?? "", f["violation_ampm"] ?? "");
-        const r = await saveTicket({ data: { ...f, violation_time, person_id: personId } as never });
+        const r = await saveTicket({ data: { location, ...f, violation_time, person_id: personId } as never });
         toast.success(`Traffic ticket ${r.ticket_number} issued`);
         const { data: person } = await supabase.from("people").select("full_name").eq("id", personId).single();
         setPrinted({
@@ -111,7 +113,7 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
           violation: f["violation"] ?? "",
           violation_date: f["violation_date"] ?? "",
           violation_time: toTimeAmPm(violation_time) ?? "",
-          location: f["location"] ?? "",
+          location,
           plate_number: f["plate_number"] ?? "",
           registration_number: f["registration_number"] ?? "",
           fine_amount: f["fine_amount"] ?? "",
@@ -125,7 +127,7 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
           notes: f["notes"] ?? "",
         });
       } else {
-        const r = await saveReport({ data: { ...f, person_id: personId } as never });
+        const r = await saveReport({ data: { location, ...f, person_id: personId } as never });
         toast.success(`Police report ${r.report_number} filed`);
       }
       await Promise.all(["incidents", "traffic-tickets", "person", "record-changes"].map((k) => qc.invalidateQueries({ queryKey: [k] })));
@@ -156,7 +158,10 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
               </div>
             </div>
           </div>
-          <Field label="Location"><input name="location" className="field-input" /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="State"><select name="location_state" className="field-input" defaultValue={BANADIR_STATE}><option value={BANADIR_STATE}>{BANADIR_STATE}</option></select></Field>
+            <Field label="City"><select name="location_city" required className="field-input" defaultValue="">{[<option key="" value="" disabled>— Choose city —</option>, ...BANADIR_CITIES.map((c) => <option key={c} value={c}>{c}</option>)]}</select></Field>
+          </div>
           <Field label="Vehicle (saved on profile)"><select aria-label="Vehicle" className="field-input" defaultValue="" onChange={e => {
             const vehicle = defaults?.vehicles.find(v => v.id === e.target.value);
             const form = e.currentTarget.form;
@@ -179,7 +184,10 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
         </> : <>
           <Field label="Report type"><select name="report_type" required className="field-input" defaultValue="">{[<option key="" value="" disabled>— Choose type —</option>, ...REPORT_TYPES.map((v) => <option key={v}>{v}</option>)]}</select></Field>
           <Field label="Incident date"><input name="incident_date" type="date" required defaultValue={today()} className="field-input" /></Field>
-          <Field label="Location"><input name="location" className="field-input" /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="State"><select name="location_state" className="field-input" defaultValue={BANADIR_STATE}><option value={BANADIR_STATE}>{BANADIR_STATE}</option></select></Field>
+            <Field label="City"><select name="location_city" required className="field-input" defaultValue="">{[<option key="" value="" disabled>— Choose city —</option>, ...BANADIR_CITIES.map((c) => <option key={c} value={c}>{c}</option>)]}</select></Field>
+          </div>
           <Field label="Person's role"><select name="person_role" className="field-input" defaultValue="subject">{REPORT_ROLES.map((s) => <option key={s} value={s}>{incidentLabel(s)}</option>)}</select></Field>
           <Field label="Summary of incident"><textarea name="summary" required rows={5} className="field-input" /></Field>
           <Field label="Reporting officer"><input name="officer_name" className="field-input" /></Field>
