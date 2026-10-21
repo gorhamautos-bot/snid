@@ -25,6 +25,7 @@ type PrintedTicket = {
   violation_date: string;
   location: string;
   plate_number: string;
+  registration_number: string;
   fine_amount: string;
   officer_name: string;
   officer_badge: string;
@@ -44,6 +45,7 @@ function TicketPrintView({ ticket, onClose }: { ticket: PrintedTicket; onClose: 
     ["Violation date", ticket.violation_date],
     ["Location", ticket.location],
     ["Plate number", ticket.plate_number],
+    ["Registration number", ticket.registration_number],
     ["Fine amount", ticket.fine_amount ? `$${ticket.fine_amount}` : ""],
     ["Vehicle", ticket.vehicle],
     ["Speed limit", ticket.speed_limit ? `${ticket.speed_limit} km/h` : ""],
@@ -106,6 +108,7 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
           violation_date: f["violation_date"] ?? "",
           location: f["location"] ?? "",
           plate_number: f["plate_number"] ?? "",
+          registration_number: f["registration_number"] ?? "",
           fine_amount: f["fine_amount"] ?? "",
           officer_name: f["officer_name"] ?? "",
           officer_badge: f["officer_badge"] ?? "",
@@ -155,9 +158,14 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
             if (!form) return;
             const plate = form.elements.namedItem("plate_number");
             if (plate instanceof HTMLInputElement) plate.value = vehicle?.plate_number ?? "";
+            const registration = form.elements.namedItem("registration_number");
+            if (registration instanceof HTMLInputElement) registration.value = vehicle?.registration_number ?? "";
             setVehicleDesc(vehicle ? [vehicle.year, vehicle.make, vehicle.model, vehicle.color].filter(Boolean).join(" ") : "");
           }}><option value="">No linked vehicle</option>{(defaults?.vehicles ?? []).map(v => <option key={v.id} value={v.id}>{[v.year, v.make, v.model, v.color].filter(Boolean).join(" ")}{v.plate_number ? ` · ${v.plate_number}` : ""}</option>)}</select></Field>
-          <Field label="Plate / registration number"><input name="plate_number" className="field-input" /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Plate number"><input name="plate_number" className="field-input" /></Field>
+            <Field label="Registration number"><input name="registration_number" className="field-input" /></Field>
+          </div>
           <Field label="Fine amount ($)"><input name="fine_amount" type="number" min="0" step="0.01" className="field-input" /></Field>
           <Field label="Issuing officer"><input key={defaults?.officer_name ?? "loading"} name="officer_name" className="field-input" defaultValue={defaults?.officer_name ?? ""} /></Field>
           <Field label="Badge number"><input key={defaults?.officer_badge ?? "loading"} name="officer_badge" className="field-input" defaultValue={defaults?.officer_badge ?? ""} placeholder="Your badge number" /></Field>
