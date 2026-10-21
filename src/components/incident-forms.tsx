@@ -18,7 +18,18 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   return <label className="block"><span className="field-label">{label}</span>{children}</label>;
 }
 
-type PrintedTicket = { ticket_number: string; person_name: string } & Record<string, string>;
+type PrintedTicket = {
+  ticket_number: string;
+  person_name: string;
+  violation: string;
+  violation_date: string;
+  location: string;
+  plate_number: string;
+  fine_amount: string;
+  officer_name: string;
+  status: string;
+  notes: string;
+};
 
 function TicketPrintView({ ticket, onClose }: { ticket: PrintedTicket; onClose: () => void }) {
   const rows: [string, string][] = [
