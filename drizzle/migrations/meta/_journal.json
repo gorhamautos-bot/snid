@@ -267,6 +267,13 @@
       "when": 1792557574609,
       "tag": "0037_officer_badge_numbers",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1792558930723,
+      "tag": "0038_violation_time",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,1 @@
+ALTER TABLE public.traffic_tickets ADD COLUMN IF NOT EXISTS violation_time time;
