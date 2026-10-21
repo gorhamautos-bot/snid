@@ -6,7 +6,7 @@ import { Printer } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button, Modal } from "@/components/ui-bits";
 import { PersonLookupForm } from "@/components/person-lookup";
-import { createPoliceReport, createTrafficTicket, listPersonIncidents } from "@/lib/incidents.functions";
+import { createPoliceReport, createTrafficTicket, listPersonIncidents, ticketFormDefaults } from "@/lib/incidents.functions";
 import { incidentLabel, REPORT_ROLES, REPORT_STATUSES, REPORT_TYPES, TICKET_STATUSES, TRAFFIC_VIOLATIONS } from "@/lib/incident-input";
 import { listTicketTemplates } from "@/lib/ticket-templates.functions";
 import { ticketTemplateDefaults } from "@/lib/ticket-templates";
@@ -27,6 +27,8 @@ type PrintedTicket = {
   plate_number: string;
   fine_amount: string;
   officer_name: string;
+  officer_badge: string;
+  vehicle: string;
   status: string;
   notes: string;
 };
