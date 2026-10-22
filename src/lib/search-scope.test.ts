@@ -27,8 +27,8 @@ describe("mergeVehicleOwners", () => {
     expect(mergeVehicleOwners([], [{ person_id: "p1" }], [owner, other])).toEqual([owner]);
   });
 
-  it("keeps people already matched and skips owners without a matched vehicle", () => {
-    expect(mergeVehicleOwners([owner], [{ person_id: "p2" }], [owner, other])).toEqual([owner]);
+  it("adds owners of matched vehicles alongside already matched people", () => {
+    expect(mergeVehicleOwners([owner], [{ person_id: "p2" }], [owner, other])).toEqual([owner, other]);
   });
 
   it("returns people unchanged when no vehicle matched", () => {
