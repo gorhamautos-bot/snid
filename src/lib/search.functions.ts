@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { getSupabase } from "@/lib/supabase-user.server";
 import { searchIdentificationDocuments } from "@/lib/identification-search";
-import { searchScopeSchema, scopeSearchResults } from "@/lib/search-scope";
+import { mergeVehicleOwners, searchScopeSchema, scopeSearchResults } from "@/lib/search-scope";
 
 export type SearchPerson = {
   id: string;
@@ -83,6 +83,20 @@ export type GlobalSearchResults = {
 
 const escapeLike = (term: string) => term.replace(/[%_,()]/g, " ");
 
+const vehicleLikeFilter = (like: string) =>
+  `plate_number.ilike.${like},registration_number.ilike.${like},make.ilike.${like},model.ilike.${like},year.ilike.${like},color.ilike.${like}`;
+
+const loadOwners = async (supabase: ReturnType<typeof getSupabase>, personIds: string[]): Promise<SearchPerson[]> => {
+  if (!personIds.length) return [];
+  const { data, error } = await supabase
+    .from("people")
+    .select("id, full_name, city, national_id, wanted_level, photo_path")
+    .in("id", personIds)
+    .order("full_name");
+  if (error) throw error;
+  return (data ?? []) as SearchPerson[];
+};
+
 export const globalSearch = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ q: z.string().trim().max(120).default(""), scope: searchScopeSchema.default("all") }).parse(data))
   .handler(async ({ data }): Promise<GlobalSearchResults> => {
@@ -95,14 +109,17 @@ export const globalSearch = createServerFn({ method: "GET" })
     if (data.scope === "vehicles") {
       const { data: rows, error } = await supabase.from("vehicles")
         .select("id, person_id, plate_number, plate_expiry_date, make, model, year, color, people(full_name, photo_path, wanted_level, national_id_expiry_date, driver_license_expiry_date)")
-        .or(`plate_number.ilike.${like},make.ilike.${like},model.ilike.${like}`)
+        .or(vehicleLikeFilter(like))
         .order("created_at", { ascending: false }).limit(25);
       if (error) throw error;
-      return { people: [], cases: [], documents: [], reports: [], tickets: [], vehicles: (rows ?? []).map(({ people: owner, ...vehicle }) => ({
+      const vehicles = (rows ?? []).map(({ people: owner, ...vehicle }) => ({
         ...vehicle, person_name: owner?.full_name ?? "Unknown", photo_path: owner?.photo_path ?? null,
         wanted_level: owner?.wanted_level ?? null, national_id_expiry_date: owner?.national_id_expiry_date ?? null,
         driver_license_expiry_date: owner?.driver_license_expiry_date ?? null,
-      })) };
+      }));
+      // A plate or vehicle match also finds the owner as a person result.
+      const owners = await loadOwners(supabase, [...new Set(vehicles.map((v) => v.person_id))]);
+      return { people: mergeVehicleOwners([], vehicles, owners), cases: [], documents: [], reports: [], tickets: [], vehicles };
     }
 
     const typeTerm = term.toLowerCase().replace(/['’()]/g, "").replace(/\s+/g, " ").trim();
