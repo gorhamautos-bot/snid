@@ -146,7 +146,7 @@ export const globalSearch = createServerFn({ method: "GET" })
       supabase
         .from("vehicles")
         .select("id, person_id, plate_number, plate_expiry_date, make, model, year, color, people(full_name, photo_path, wanted_level, national_id_expiry_date, driver_license_expiry_date)")
-        .or(`plate_number.ilike.${like},make.ilike.${like},model.ilike.${like},color.ilike.${like}`)
+        .or(vehicleLikeFilter(like))
         .order("created_at", { ascending: false })
         .limit(25),
       supabase
@@ -249,8 +249,10 @@ export const globalSearch = createServerFn({ method: "GET" })
       person_name: (t.people as { full_name: string } | null)?.full_name ?? "Unknown",
     }));
 
+    // A plate or vehicle match also finds the owner as a person result.
+    const vehicleOwners = await loadOwners(supabase, [...new Set(vehicles.map((v) => v.person_id))]);
     return scopeSearchResults({
-      people: (peopleRes.data ?? []) as SearchPerson[],
+      people: mergeVehicleOwners((peopleRes.data ?? []) as SearchPerson[], vehicles, vehicleOwners),
       cases,
       vehicles,
       documents,
