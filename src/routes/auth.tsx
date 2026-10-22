@@ -92,7 +92,7 @@ function AuthPage() {
           ) : (
             <form onSubmit={submit} className="mt-5 space-y-3 text-left">
               <div>
-                <label className="field-label" htmlFor="au-email">Email</label>
+                <label className="field-label" htmlFor="au-email">BADGE NUMBER:</label>
                 <input id="au-email" type="email" required className="field-input" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
               <div>
