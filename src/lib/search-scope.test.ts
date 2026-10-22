@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseSearchScope, scopeSearchResults } from "./search-scope";
+import { mergeVehicleOwners, parseSearchScope, scopeSearchResults, type OwnerPerson } from "./search-scope";
 
 const results = { people: ["person"], cases: ["case"], vehicles: ["vehicle"], documents: ["document"], reports: ["report"], tickets: ["ticket"] };
 describe("search categories", () => {
@@ -16,5 +16,22 @@ describe("search categories", () => {
     expect(parseSearchScope("reports")).toBe("reports");
     expect(parseSearchScope("tickets")).toBe("tickets");
     expect(parseSearchScope("invalid")).toBe("all");
+  });
+});
+
+describe("mergeVehicleOwners", () => {
+  const owner: OwnerPerson = { id: "p1", full_name: "Owner Person", city: null, national_id: null, wanted_level: null, photo_path: null };
+  const other: OwnerPerson = { id: "p2", full_name: "Unrelated Person", city: null, national_id: null, wanted_level: null, photo_path: null };
+
+  it("adds the owner of a plate match to the people results", () => {
+    expect(mergeVehicleOwners([], [{ person_id: "p1" }], [owner, other])).toEqual([owner]);
+  });
+
+  it("adds owners of matched vehicles alongside already matched people", () => {
+    expect(mergeVehicleOwners([owner], [{ person_id: "p2" }], [owner, other])).toEqual([owner, other]);
+  });
+
+  it("returns people unchanged when no vehicle matched", () => {
+    expect(mergeVehicleOwners([owner], [], [other])).toEqual([owner]);
   });
 });
