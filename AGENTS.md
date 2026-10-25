@@ -37,4 +37,5 @@
 - Lazy-load browser OCR; never store scans. Use staff-validated type-scoped ID saves/matches; retain court filters.
 
 - Share tested browser-safe person-status and search-category helpers so manual/scanned filters, URL scopes and returned results agree; case status and public views stay unchanged.
-- Staff search loads explicitly selected person details and nested tickets/cases only for matched people or vehicle owners, so plate lookups show person-scoped history without unrelated profiles or invented warning states.
+- Staff search loads explicitly selected person details and nested tickets/cases/warnings only for matched people or vehicle owners, so plate lookups show person-scoped history without unrelated profiles.
+- Police warnings live in the staff-only police_warnings table with auto PW-YYYYMMDD-XXXXXX numbers; record them through the shared incident form (ticket/report/warning kinds) and keep them in the warnings search scope and person-card lists.
