@@ -56,8 +56,8 @@ export const Route = createFileRoute("/_authenticated/search")({
 });
 
 function SearchPage() {
-  const [incident, setIncident] = useState<"ticket" | "report" | null>(null);
-  const [personIncident, setPersonIncident] = useState<{ kind: "ticket" | "report"; personId: string } | null>(null);
+  const [incident, setIncident] = useState<"ticket" | "report" | "warning" | null>(null);
+  const [personIncident, setPersonIncident] = useState<{ kind: "ticket" | "report" | "warning"; personId: string } | null>(null);
   const { q = "", scope = "all" } = Route.useSearch();
   const fetchSearch = useServerFn(globalSearch);
   const [input, setInput] = useState(q);
@@ -73,7 +73,7 @@ function SearchPage() {
     () => typeof window !== "undefined" && window.sessionStorage.getItem("snid-search-agreed") === "1",
   );
 
-  const total = data.people.length + data.cases.length + data.vehicles.length + data.documents.length + data.reports.length + data.tickets.length;
+  const total = data.people.length + data.cases.length + data.vehicles.length + data.documents.length + data.reports.length + data.tickets.length + data.warnings.length;
 
   if (!agreed) {
     return (
@@ -103,7 +103,7 @@ function SearchPage() {
               <h1 className="text-3xl font-bold sm:text-4xl">Police records lookup</h1>
               <p className="mt-3 text-sm text-muted-foreground">Person records · Criminal cases · Vehicle registrations · Documents</p>
             </div>
-            <div className="flex flex-wrap gap-2 pt-1"><AddRecordActions /><button type="button" className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-secondary" onClick={() => setIncident("ticket")}>+ Traffic ticket</button><button type="button" className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-secondary" onClick={() => setIncident("report")}>+ Police report</button>{incident && <IncidentAddFlow kind={incident} onClose={() => setIncident(null)} />}</div>
+            <div className="flex flex-wrap gap-2 pt-1"><AddRecordActions /><button type="button" className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-secondary" onClick={() => setIncident("ticket")}>+ Traffic ticket</button><button type="button" className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-secondary" onClick={() => setIncident("report")}>+ Police report</button><button type="button" className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-secondary" onClick={() => setIncident("warning")}>+ Police warning</button>{incident && <IncidentAddFlow kind={incident} onClose={() => setIncident(null)} />}</div>
           </div>
 
           <form
@@ -118,7 +118,7 @@ function SearchPage() {
               <label className="field-label" id="record-category-label">Record category</label>
               <Select value={selectedScope} onValueChange={(value) => setSelectedScope(parseSearchScope(value))}>
                 <SelectTrigger className="h-11 w-full bg-card" aria-label="Search category"><SelectValue /></SelectTrigger>
-                <SelectContent><SelectItem value="all">All records</SelectItem><SelectItem value="vehicles">Vehicles only</SelectItem><SelectItem value="reports">Police reports</SelectItem><SelectItem value="tickets">Tickets</SelectItem></SelectContent>
+                <SelectContent><SelectItem value="all">All records</SelectItem><SelectItem value="vehicles">Vehicles only</SelectItem><SelectItem value="reports">Police reports</SelectItem><SelectItem value="tickets">Tickets</SelectItem><SelectItem value="warnings">Police warnings</SelectItem></SelectContent>
               </Select>
             </div>
             <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
@@ -129,7 +129,7 @@ function SearchPage() {
                   id="police-record-query"
                   className="field-input h-11 pl-10"
                   aria-label={selectedScope === "vehicles" ? "Plate number, vehicle make, model or registration number" : "Search registry"}
-                  placeholder={selectedScope === "vehicles" ? "Plate, registration, make or model" : selectedScope === "reports" ? "Report number, type, officer or location" : selectedScope === "tickets" ? "Ticket number, violation, plate or officer" : "Plate number, name, NIRA, license, case or ticket"}
+                  placeholder={selectedScope === "vehicles" ? "Plate, registration, make or model" : selectedScope === "reports" ? "Report number, type, officer or location" : selectedScope === "tickets" ? "Ticket number, violation, plate or officer" : selectedScope === "warnings" ? "Warning number, type, officer or location" : "Plate number, name, NIRA, license, case or ticket"}
                   maxLength={120}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
