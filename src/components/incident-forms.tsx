@@ -6,13 +6,13 @@ import { Plus, Printer, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button, Modal } from "@/components/ui-bits";
 import { PersonLookupForm } from "@/components/person-lookup";
-import { createPoliceReport, createTrafficTicket, listPersonIncidents, ticketFormDefaults } from "@/lib/incidents.functions";
-import { combineAmPm, incidentLabel, isSpeedingViolation, MAX_TICKET_VIOLATIONS, REPORT_ROLES, REPORT_STATUSES, REPORT_TYPES, TICKET_ENHANCEMENTS, toTimeAmPm, TRAFFIC_VIOLATIONS } from "@/lib/incident-input";
+import { createPoliceReport, createPoliceWarning, createTrafficTicket, listPersonIncidents, ticketFormDefaults } from "@/lib/incidents.functions";
+import { combineAmPm, incidentLabel, isSpeedingViolation, MAX_TICKET_VIOLATIONS, REPORT_ROLES, REPORT_STATUSES, REPORT_TYPES, TICKET_ENHANCEMENTS, toTimeAmPm, TRAFFIC_VIOLATIONS, WARNING_TYPES } from "@/lib/incident-input";
 import type { TicketViolation } from "@/lib/incident-input";
 import { BANADIR_CITIES, BANADIR_STATE } from "@/lib/court-search";
 import somaliPoliceForceAsset from "@/assets/somali-police-force.png.asset.json";
 
-type Kind = "ticket" | "report";
+type Kind = "ticket" | "report" | "warning";
 const today = () => new Date().toISOString().slice(0, 10);
 const nowAmPm = () => {
   const n = new Date();
@@ -123,6 +123,7 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
   const qc = useQueryClient();
   const saveTicket = useServerFn(createTrafficTicket);
   const saveReport = useServerFn(createPoliceReport);
+  const saveWarning = useServerFn(createPoliceWarning);
   const [busy, setBusy] = useState(false);
   const [printed, setPrinted] = useState<PrintedTicket | null>(null);
   const [vehicleDesc, setVehicleDesc] = useState("");
@@ -178,6 +179,9 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
           status: f["status"] ?? "unpaid",
           notes: f["notes"] ?? "",
         });
+      } else if (kind === "warning") {
+        const r = await saveWarning({ data: { location, ...f, person_id: personId } as never });
+        toast.success(`Police warning ${r.warning_number} issued`);
       } else {
         const r = await saveReport({ data: { location, ...f, person_id: personId } as never });
         toast.success(`Police report ${r.report_number} filed`);
@@ -194,7 +198,7 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
     setNextViolationId(1);
   }} />;
   return (
-    <Modal open title={kind === "ticket" ? "Issue traffic ticket" : "File police report"} onClose={onClose}>
+    <Modal open title={kind === "ticket" ? "Issue traffic ticket" : kind === "warning" ? "Issue police warning" : "File police report"} onClose={onClose}>
       <form className="space-y-3" onSubmit={submit}>
         {kind === "ticket" ? <>
           <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">Violations</h3><span className="text-sm text-muted-foreground">{violationRows.length} / {MAX_TICKET_VIOLATIONS}</span></div>
