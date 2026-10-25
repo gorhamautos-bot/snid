@@ -188,6 +188,12 @@ export const globalSearch = createServerFn({ method: "GET" })
         .or(`ticket_number.ilike.${like},violation.ilike.${like},plate_number.ilike.${like},officer_name.ilike.${like}`)
         .order("violation_date", { ascending: false, nullsFirst: false })
         .limit(25),
+      supabase
+        .from("police_warnings")
+        .select("id, person_id, warning_number, warning_type, issued_date, location, officer_name, people(full_name)")
+        .or(`warning_number.ilike.${like},warning_type.ilike.${like},location.ilike.${like},officer_name.ilike.${like},summary.ilike.${like}`)
+        .order("issued_date", { ascending: false, nullsFirst: false })
+        .limit(25),
     ]);
 
     if (peopleRes.error) throw peopleRes.error;
@@ -197,6 +203,7 @@ export const globalSearch = createServerFn({ method: "GET" })
     if (numberOwnersRes.error) throw numberOwnersRes.error;
     if (reportsRes.error) throw reportsRes.error;
     if (ticketsRes.error) throw ticketsRes.error;
+    if (warningsRes.error) throw warningsRes.error;
     const ownerIds = (numberOwnersRes.data ?? []).map((owner) => owner.id);
     const numberDocsRes = ownerIds.length
       ? await supabase.from("person_files").select(documentSelect).in("person_id", ownerIds)
