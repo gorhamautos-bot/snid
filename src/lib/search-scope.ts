@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const searchScopeSchema = z.enum(["all", "vehicles", "reports", "tickets"]);
+export const searchScopeSchema = z.enum(["all", "vehicles", "reports", "tickets", "warnings"]);
 export type SearchScope = z.infer<typeof searchScopeSchema>;
 export const parseSearchScope = (value: unknown): SearchScope => {
   const parsed = searchScopeSchema.safeParse(value);
@@ -22,7 +22,7 @@ export function mergeVehicleOwners<T extends OwnerPerson>(people: T[], vehicles:
   return [...people, ...owners.filter((owner) => matched.has(owner.id) && !known.has(owner.id))];
 }
 
-export function scopeSearchResults<T extends { people: unknown[]; cases: unknown[]; vehicles: unknown[]; documents: unknown[]; reports: unknown[]; tickets: unknown[] }>(results: T, scope: SearchScope): T {
+export function scopeSearchResults<T extends { people: unknown[]; cases: unknown[]; vehicles: unknown[]; documents: unknown[]; reports: unknown[]; tickets: unknown[]; warnings: unknown[] }>(results: T, scope: SearchScope): T {
   if (scope === "all") return results;
-  return { ...results, people: [], cases: [], documents: [], vehicles: scope === "vehicles" ? results.vehicles : [], reports: scope === "reports" ? results.reports : [], tickets: scope === "tickets" ? results.tickets : [] };
+  return { ...results, people: [], cases: [], documents: [], vehicles: scope === "vehicles" ? results.vehicles : [], reports: scope === "reports" ? results.reports : [], tickets: scope === "tickets" ? results.tickets : [], warnings: scope === "warnings" ? results.warnings : [] };
 }

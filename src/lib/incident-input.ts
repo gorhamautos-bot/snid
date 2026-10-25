@@ -6,6 +6,7 @@ export const REPORT_ROLES = ["subject", "suspect", "victim", "witness", "complai
 export const REPORT_TYPES = ["Theft", "Assault", "Traffic accident", "Disturbance", "Missing person", "Fraud", "Property damage", "Other"] as const;
 export const TRAFFIC_VIOLATIONS = ["Speeding", "Reckless driving", "Careless driving", "Running a red light", "No driver license", "Expired plate", "No seat belt", "Illegal parking", "Phone use while driving", "Driving without insurance", "Overloading", "Other"] as const;
 export const TICKET_ENHANCEMENTS = ["Reckless driving", "Careless driving", "Driving without insurance", "Overloading", "Phone use while driving"] as const;
+export const WARNING_TYPES = ["Traffic warning", "Verbal caution", "Disturbance", "Curfew violation", "Noise complaint", "Littering", "Other"] as const;
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date");
 const optionalText = (max: number) => z.string().trim().max(max).optional().transform((v) => (v ? v : null));
@@ -97,6 +98,15 @@ export const policeReportInputSchema = z.object({
   summary: z.string().trim().min(1, "Summary is required").max(5000),
   officer_name: optionalText(120),
   status: z.enum(REPORT_STATUSES).default("open"),
+});
+
+export const policeWarningInputSchema = z.object({
+  person_id: z.string().uuid(),
+  warning_type: z.string().trim().min(1, "Warning type is required").max(120),
+  issued_date: isoDate,
+  location: optionalText(200),
+  summary: z.string().trim().min(1, "Warning details are required").max(5000),
+  officer_name: optionalText(120),
 });
 
 export const incidentLabel = (value: string) => value.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
