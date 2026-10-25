@@ -540,6 +540,60 @@ export type Database = {
           },
         ]
       }
+      police_warnings: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          issued_date: string
+          location: string | null
+          officer_name: string | null
+          person_id: string
+          summary: string
+          warning_number: string
+          warning_type: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          issued_date?: string
+          location?: string | null
+          officer_name?: string | null
+          person_id: string
+          summary: string
+          warning_number?: string
+          warning_type: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          issued_date?: string
+          location?: string | null
+          officer_name?: string | null
+          person_id?: string
+          summary?: string
+          warning_number?: string
+          warning_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "police_warnings_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "police_warnings_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_directory_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profile_change_requests: {
         Row: {
           before_values: Json
