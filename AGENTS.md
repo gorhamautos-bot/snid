@@ -37,3 +37,4 @@
 - Lazy-load browser OCR; never store scans. Use staff-validated type-scoped ID saves/matches; retain court filters.
 
 - Share tested browser-safe person-status and search-category helpers so manual/scanned filters, URL scopes and returned results agree; case status and public views stay unchanged.
+- Staff search loads explicitly selected person details and nested tickets/cases only for matched people or vehicle owners, so plate lookups show person-scoped history without unrelated profiles or invented warning states.

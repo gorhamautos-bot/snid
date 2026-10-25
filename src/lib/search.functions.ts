@@ -12,6 +12,13 @@ export type SearchPerson = {
   national_id: string | null;
   wanted_level: number | null;
   photo_path: string | null;
+  date_of_birth?: string | null;
+  address?: string | null;
+  driver_license_number?: string | null;
+  national_id_expiry_date?: string | null;
+  driver_license_expiry_date?: string | null;
+  criminal_records?: { id: string; case_number: string | null; offense: string; status: string | null }[];
+  traffic_tickets?: { id: string; ticket_number: string; violation: string; status: string | null; violation_date: string | null }[];
 };
 
 export type SearchCase = {
@@ -90,7 +97,7 @@ const loadOwners = async (supabase: ReturnType<typeof getSupabase>, personIds: s
   if (!personIds.length) return [];
   const { data, error } = await supabase
     .from("people")
-    .select("id, full_name, city, national_id, wanted_level, photo_path")
+    .select("id, full_name, city, national_id, wanted_level, photo_path, date_of_birth, address, driver_license_number, national_id_expiry_date, driver_license_expiry_date, criminal_records(id, case_number, offense, status), traffic_tickets(id, ticket_number, violation, status, violation_date)")
     .in("id", personIds)
     .order("full_name");
   if (error) throw error;
@@ -249,10 +256,11 @@ export const globalSearch = createServerFn({ method: "GET" })
       person_name: (t.people as { full_name: string } | null)?.full_name ?? "Unknown",
     }));
 
-    // A plate or vehicle match also finds the owner as a person result.
-    const vehicleOwners = await loadOwners(supabase, [...new Set(vehicles.map((v) => v.person_id))]);
+    // Load the same person-scoped overview for name and matched vehicle owners.
+    const personIds = [...new Set([...(peopleRes.data ?? []).map((p) => p.id), ...vehicles.map((v) => v.person_id)])];
+    const matchedPeople = await loadOwners(supabase, personIds);
     return scopeSearchResults({
-      people: mergeVehicleOwners((peopleRes.data ?? []) as SearchPerson[], vehicles, vehicleOwners),
+      people: matchedPeople,
       cases,
       vehicles,
       documents,

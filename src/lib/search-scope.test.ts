@@ -34,4 +34,8 @@ describe("mergeVehicleOwners", () => {
   it("returns people unchanged when no vehicle matched", () => {
     expect(mergeVehicleOwners([owner], [], [other])).toEqual([owner]);
   });
+  it("preserves the matched owner's wanted level, tickets and criminal history", () => {
+    const detailed = { ...owner, wanted_level: 1, traffic_tickets: [{ id: "t1", status: "unpaid" }], criminal_records: [{ id: "c1", status: "CLOSED" }] };
+    expect(mergeVehicleOwners([], [{ person_id: "p1" }], [detailed, { ...detailed, id: "p2" }])).toEqual([detailed]);
+  });
 });
