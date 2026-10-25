@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Add police warnings: staff-only table with auto PW-YYYYMMDD-XXXXXX numbers, issue form and section on the person view, search category and person-card warning lists. Schema and scope tests added.
 - [x] Expand plate lookup with linked person information, explicit wanted level, tickets and criminal history. Signed-in saved plate returned its owner and OPEN case; 12 tests passed, no errors or mobile overflow. Existing expiry notices shown; separate police warning records are not currently stored.
  - [x] Add Police reports and Tickets search categories; remove the unrelated Search ticket register. Verified signed-in category selection, matching-only tickets and empty report results; 12 tests passed and build OK.
  

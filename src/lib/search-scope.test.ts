@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { mergeVehicleOwners, parseSearchScope, scopeSearchResults, type OwnerPerson } from "./search-scope";
 
-const results = { people: ["person"], cases: ["case"], vehicles: ["vehicle"], documents: ["document"], reports: ["report"], tickets: ["ticket"] };
+const results = { people: ["person"], cases: ["case"], vehicles: ["vehicle"], documents: ["document"], reports: ["report"], tickets: ["ticket"], warnings: ["warning"] };
 describe("search categories", () => {
   it("shows only police reports in the police reports category", () => {
-    expect(scopeSearchResults(results, "reports")).toEqual({ people: [], cases: [], vehicles: [], documents: [], reports: ["report"], tickets: [] });
+    expect(scopeSearchResults(results, "reports")).toEqual({ people: [], cases: [], vehicles: [], documents: [], reports: ["report"], tickets: [], warnings: [] });
   });
   it("shows only tickets in the tickets category", () => {
-    expect(scopeSearchResults(results, "tickets")).toEqual({ people: [], cases: [], vehicles: [], documents: [], reports: [], tickets: ["ticket"] });
+    expect(scopeSearchResults(results, "tickets")).toEqual({ people: [], cases: [], vehicles: [], documents: [], reports: [], tickets: ["ticket"], warnings: [] });
+  });
+  it("shows only police warnings in the police warnings category", () => {
+    expect(scopeSearchResults(results, "warnings")).toEqual({ people: [], cases: [], vehicles: [], documents: [], reports: [], tickets: [], warnings: ["warning"] });
   });
   it("retains all matching records for all records", () => {
     expect(scopeSearchResults(results, "all")).toEqual(results);
@@ -15,6 +18,7 @@ describe("search categories", () => {
   it("accepts added categories and safely defaults unknown ones", () => {
     expect(parseSearchScope("reports")).toBe("reports");
     expect(parseSearchScope("tickets")).toBe("tickets");
+    expect(parseSearchScope("warnings")).toBe("warnings");
     expect(parseSearchScope("invalid")).toBe("all");
   });
 });

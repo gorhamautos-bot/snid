@@ -19,6 +19,7 @@ export type SearchPerson = {
   driver_license_expiry_date?: string | null;
   criminal_records?: { id: string; case_number: string | null; offense: string; status: string | null }[];
   traffic_tickets?: { id: string; ticket_number: string; violation: string; status: string | null; violation_date: string | null }[];
+  police_warnings?: { id: string; warning_number: string; warning_type: string; issued_date: string | null; location: string | null; officer_name: string | null }[];
 };
 
 export type SearchCase = {
@@ -79,6 +80,17 @@ export type SearchTicket = {
   person_name: string;
 };
 
+export type SearchWarning = {
+  id: string;
+  warning_number: string;
+  warning_type: string;
+  issued_date: string | null;
+  location: string | null;
+  officer_name: string | null;
+  person_id: string;
+  person_name: string;
+};
+
 export type GlobalSearchResults = {
   people: SearchPerson[];
   cases: SearchCase[];
@@ -86,6 +98,7 @@ export type GlobalSearchResults = {
   documents: SearchDocument[];
   reports: SearchReport[];
   tickets: SearchTicket[];
+  warnings: SearchWarning[];
 };
 
 const escapeLike = (term: string) => term.replace(/[%_,()]/g, " ");
@@ -97,7 +110,7 @@ const loadOwners = async (supabase: ReturnType<typeof getSupabase>, personIds: s
   if (!personIds.length) return [];
   const { data, error } = await supabase
     .from("people")
-    .select("id, full_name, city, national_id, wanted_level, photo_path, date_of_birth, address, driver_license_number, national_id_expiry_date, driver_license_expiry_date, criminal_records(id, case_number, offense, status), traffic_tickets(id, ticket_number, violation, status, violation_date)")
+    .select("id, full_name, city, national_id, wanted_level, photo_path, date_of_birth, address, driver_license_number, national_id_expiry_date, driver_license_expiry_date, criminal_records(id, case_number, offense, status), traffic_tickets(id, ticket_number, violation, status, violation_date), police_warnings(id, warning_number, warning_type, issued_date, location, officer_name)")
     .in("id", personIds)
     .order("full_name");
   if (error) throw error;
@@ -108,7 +121,7 @@ export const globalSearch = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ q: z.string().trim().max(120).default(""), scope: searchScopeSchema.default("all") }).parse(data))
   .handler(async ({ data }): Promise<GlobalSearchResults> => {
     const term = data.q.trim();
-    if (!term) return { people: [], cases: [], vehicles: [], documents: [], reports: [], tickets: [] };
+    if (!term) return { people: [], cases: [], vehicles: [], documents: [], reports: [], tickets: [], warnings: [] };
 
     const supabase = getSupabase();
     const like = `%${escapeLike(term)}%`;
@@ -126,7 +139,7 @@ export const globalSearch = createServerFn({ method: "GET" })
       }));
       // A plate or vehicle match also finds the owner as a person result.
       const owners = await loadOwners(supabase, [...new Set(vehicles.map((v) => v.person_id))]);
-      return { people: mergeVehicleOwners([], vehicles, owners), cases: [], documents: [], reports: [], tickets: [], vehicles };
+      return { people: mergeVehicleOwners([], vehicles, owners), cases: [], documents: [], reports: [], tickets: [], warnings: [], vehicles };
     }
 
     const typeTerm = term.toLowerCase().replace(/['’()]/g, "").replace(/\s+/g, " ").trim();
@@ -135,7 +148,7 @@ export const globalSearch = createServerFn({ method: "GET" })
       : ["driver license", "drivers license", "driver license number", "drivers license number", "driving license"].includes(typeTerm) ? "Driver's license" : term;
     const documentLike = `%${escapeLike(documentTerm)}%`;
     const documentSelect = "id, person_id, file_name, document_type, replaced_at, people(full_name, national_id, driver_license_number)" as const;
-    const [peopleRes, casesRes, vehiclesRes, docsRes, numberOwnersRes, reportsRes, ticketsRes] = await Promise.all([
+    const [peopleRes, casesRes, vehiclesRes, docsRes, numberOwnersRes, reportsRes, ticketsRes, warningsRes] = await Promise.all([
       supabase
         .from("people")
         .select("id, full_name, city, national_id, wanted_level, photo_path")
@@ -175,6 +188,12 @@ export const globalSearch = createServerFn({ method: "GET" })
         .or(`ticket_number.ilike.${like},violation.ilike.${like},plate_number.ilike.${like},officer_name.ilike.${like}`)
         .order("violation_date", { ascending: false, nullsFirst: false })
         .limit(25),
+      supabase
+        .from("police_warnings")
+        .select("id, person_id, warning_number, warning_type, issued_date, location, officer_name, people(full_name)")
+        .or(`warning_number.ilike.${like},warning_type.ilike.${like},location.ilike.${like},officer_name.ilike.${like},summary.ilike.${like}`)
+        .order("issued_date", { ascending: false, nullsFirst: false })
+        .limit(25),
     ]);
 
     if (peopleRes.error) throw peopleRes.error;
@@ -184,6 +203,7 @@ export const globalSearch = createServerFn({ method: "GET" })
     if (numberOwnersRes.error) throw numberOwnersRes.error;
     if (reportsRes.error) throw reportsRes.error;
     if (ticketsRes.error) throw ticketsRes.error;
+    if (warningsRes.error) throw warningsRes.error;
     const ownerIds = (numberOwnersRes.data ?? []).map((owner) => owner.id);
     const numberDocsRes = ownerIds.length
       ? await supabase.from("person_files").select(documentSelect).in("person_id", ownerIds)
@@ -256,6 +276,17 @@ export const globalSearch = createServerFn({ method: "GET" })
       person_name: (t.people as { full_name: string } | null)?.full_name ?? "Unknown",
     }));
 
+    const warnings: SearchWarning[] = (warningsRes.data ?? []).map((w) => ({
+      id: w.id,
+      warning_number: w.warning_number,
+      warning_type: w.warning_type,
+      issued_date: w.issued_date,
+      location: w.location,
+      officer_name: w.officer_name,
+      person_id: w.person_id,
+      person_name: (w.people as { full_name: string } | null)?.full_name ?? "Unknown",
+    }));
+
     // Load the same person-scoped overview for name and matched vehicle owners.
     const personIds = [...new Set([...(peopleRes.data ?? []).map((p) => p.id), ...vehicles.map((v) => v.person_id)])];
     const matchedPeople = await loadOwners(supabase, personIds);
@@ -266,5 +297,6 @@ export const globalSearch = createServerFn({ method: "GET" })
       documents,
       reports,
       tickets,
+      warnings,
     }, data.scope);
   });

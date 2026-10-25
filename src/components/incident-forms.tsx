@@ -6,13 +6,13 @@ import { Plus, Printer, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button, Modal } from "@/components/ui-bits";
 import { PersonLookupForm } from "@/components/person-lookup";
-import { createPoliceReport, createTrafficTicket, listPersonIncidents, ticketFormDefaults } from "@/lib/incidents.functions";
-import { combineAmPm, incidentLabel, isSpeedingViolation, MAX_TICKET_VIOLATIONS, REPORT_ROLES, REPORT_STATUSES, REPORT_TYPES, TICKET_ENHANCEMENTS, toTimeAmPm, TRAFFIC_VIOLATIONS } from "@/lib/incident-input";
+import { createPoliceReport, createPoliceWarning, createTrafficTicket, listPersonIncidents, ticketFormDefaults } from "@/lib/incidents.functions";
+import { combineAmPm, incidentLabel, isSpeedingViolation, MAX_TICKET_VIOLATIONS, REPORT_ROLES, REPORT_STATUSES, REPORT_TYPES, TICKET_ENHANCEMENTS, toTimeAmPm, TRAFFIC_VIOLATIONS, WARNING_TYPES } from "@/lib/incident-input";
 import type { TicketViolation } from "@/lib/incident-input";
 import { BANADIR_CITIES, BANADIR_STATE } from "@/lib/court-search";
 import somaliPoliceForceAsset from "@/assets/somali-police-force.png.asset.json";
 
-type Kind = "ticket" | "report";
+type Kind = "ticket" | "report" | "warning";
 const today = () => new Date().toISOString().slice(0, 10);
 const nowAmPm = () => {
   const n = new Date();
@@ -123,6 +123,7 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
   const qc = useQueryClient();
   const saveTicket = useServerFn(createTrafficTicket);
   const saveReport = useServerFn(createPoliceReport);
+  const saveWarning = useServerFn(createPoliceWarning);
   const [busy, setBusy] = useState(false);
   const [printed, setPrinted] = useState<PrintedTicket | null>(null);
   const [vehicleDesc, setVehicleDesc] = useState("");
@@ -178,6 +179,9 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
           status: f["status"] ?? "unpaid",
           notes: f["notes"] ?? "",
         });
+      } else if (kind === "warning") {
+        const r = await saveWarning({ data: { location, ...f, person_id: personId } as never });
+        toast.success(`Police warning ${r.warning_number} issued`);
       } else {
         const r = await saveReport({ data: { location, ...f, person_id: personId } as never });
         toast.success(`Police report ${r.report_number} filed`);
@@ -194,7 +198,7 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
     setNextViolationId(1);
   }} />;
   return (
-    <Modal open title={kind === "ticket" ? "Issue traffic ticket" : "File police report"} onClose={onClose}>
+    <Modal open title={kind === "ticket" ? "Issue traffic ticket" : kind === "warning" ? "Issue police warning" : "File police report"} onClose={onClose}>
       <form className="space-y-3" onSubmit={submit}>
         {kind === "ticket" ? <>
           <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">Violations</h3><span className="text-sm text-muted-foreground">{violationRows.length} / {MAX_TICKET_VIOLATIONS}</span></div>
@@ -249,6 +253,15 @@ function IncidentForm({ kind, personId, onClose }: { kind: Kind; personId: strin
           <Field label="Issuing officer"><input key={defaults?.officer_name ?? "loading"} name="officer_name" className="field-input" defaultValue={defaults?.officer_name ?? ""} /></Field>
           <Field label="Badge number"><input key={defaults?.officer_badge ?? "loading"} name="officer_badge" className="field-input" defaultValue={defaults?.officer_badge ?? ""} placeholder="Your badge number" /></Field>
           <Field label="Notes"><textarea name="notes" rows={3} className="field-input" /></Field>
+        </> : kind === "warning" ? <>
+          <Field label="Warning type"><select name="warning_type" required className="field-input" defaultValue="">{[<option key="" value="" disabled>— Choose type —</option>, ...WARNING_TYPES.map((v) => <option key={v}>{v}</option>)]}</select></Field>
+          <Field label="Date issued"><input name="issued_date" type="date" required defaultValue={today()} className="field-input" /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="State"><select name="location_state" className="field-input" defaultValue={BANADIR_STATE}><option value={BANADIR_STATE}>{BANADIR_STATE}</option></select></Field>
+            <Field label="City"><select name="location_city" required className="field-input" defaultValue="">{[<option key="" value="" disabled>— Choose city —</option>, ...BANADIR_CITIES.map((c) => <option key={c} value={c}>{c}</option>)]}</select></Field>
+          </div>
+          <Field label="Warning details"><textarea name="summary" required rows={4} className="field-input" placeholder="What the person was warned about…" /></Field>
+          <Field label="Issuing officer"><input name="officer_name" className="field-input" /></Field>
         </> : <>
           <Field label="Report type"><select name="report_type" required className="field-input" defaultValue="">{[<option key="" value="" disabled>— Choose type —</option>, ...REPORT_TYPES.map((v) => <option key={v}>{v}</option>)]}</select></Field>
           <Field label="Incident date"><input name="incident_date" type="date" required defaultValue={today()} className="field-input" /></Field>
@@ -286,6 +299,10 @@ export function PersonIncidentSections({ personId }: { personId: string }) {
     <section className="mt-8 border-b border-border pb-6">
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Police reports</h2><Button onClick={() => setAdding("report")}>+ File report</Button></div>
       {data?.reports.length ? <ul className="mt-3 divide-y divide-border">{data.reports.map((r) => <li key={r.id} className="py-3 text-sm"><div className="flex flex-wrap justify-between gap-2"><span className="font-medium">{r.report_number} · {r.report_type}</span><span className="rounded-md bg-secondary px-2 py-0.5 text-xs">{incidentLabel(r.status)}</span></div><p className="text-muted-foreground">{r.incident_date}{r.location ? ` · ${r.location}` : ""} · Role: {incidentLabel(r.person_role)}{r.officer_name ? ` · Officer ${r.officer_name}` : ""}</p><p className="mt-1 whitespace-pre-wrap">{r.summary}</p></li>)}</ul> : <p className="mt-3 text-sm text-muted-foreground">No police reports.</p>}
+    </section>
+    <section className="mt-8 border-b border-border pb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Police warnings</h2><Button onClick={() => setAdding("warning")}>+ Issue warning</Button></div>
+      {data?.warnings.length ? <ul className="mt-3 divide-y divide-border">{data.warnings.map((w) => <li key={w.id} className="py-3 text-sm"><div className="flex flex-wrap justify-between gap-2"><span className="font-medium">{w.warning_number} · {w.warning_type}</span><span className="rounded-md bg-secondary px-2 py-0.5 text-xs">Warning</span></div><p className="text-muted-foreground">{w.issued_date}{w.location ? ` · ${w.location}` : ""}{w.officer_name ? ` · Officer ${w.officer_name}` : ""}</p><p className="mt-1 whitespace-pre-wrap">{w.summary}</p></li>)}</ul> : <p className="mt-3 text-sm text-muted-foreground">No police warnings.</p>}
     </section>
     {adding && <IncidentAddFlow kind={adding} personId={personId} onClose={() => setAdding(null)} />}
   </>;

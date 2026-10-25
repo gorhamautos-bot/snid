@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { combineAmPm, policeReportInputSchema, toTimeAmPm, trafficTicketInputSchema } from "./incident-input";
+import { combineAmPm, policeReportInputSchema, policeWarningInputSchema, toTimeAmPm, trafficTicketInputSchema } from "./incident-input";
 
 const pid = "7552d402-96ef-4067-bb9c-070acb48c25a";
 
@@ -59,6 +59,19 @@ describe("police report input", () => {
   it("defaults to open with the person as subject", () => {
     const r = policeReportInputSchema.parse({ person_id: pid, report_type: "Theft", incident_date: "2026-10-20", summary: "Stolen phone" });
     expect([r.status, r.person_role]).toEqual(["open", "subject"]);
+  });
+});
+
+describe("police warning input", () => {
+  it("requires a warning type, date and details", () => {
+    expect(policeWarningInputSchema.safeParse({ person_id: pid, warning_type: "", issued_date: "2026-10-25", summary: "Warned about noise" }).success).toBe(false);
+    expect(policeWarningInputSchema.safeParse({ person_id: pid, warning_type: "Traffic warning", issued_date: "2026-10-25", summary: " " }).success).toBe(false);
+    expect(policeWarningInputSchema.safeParse({ person_id: pid, warning_type: "Traffic warning", issued_date: "25/10/2026", summary: "Warned about noise" }).success).toBe(false);
+  });
+  it("accepts a complete warning and keeps optional fields nullable", () => {
+    const r = policeWarningInputSchema.parse({ person_id: pid, warning_type: "Verbal caution", issued_date: "2026-10-25", summary: "Cautioned about disturbance", location: "Hodan, Banadir", officer_name: "Officer Ali" });
+    expect([r.warning_type, r.location, r.officer_name]).toEqual(["Verbal caution", "Hodan, Banadir", "Officer Ali"]);
+    expect(policeWarningInputSchema.parse({ person_id: pid, warning_type: "Other", issued_date: "2026-10-25", summary: "General warning" }).location).toBeNull();
   });
 });
 

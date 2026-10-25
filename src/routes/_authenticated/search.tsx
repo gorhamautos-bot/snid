@@ -56,8 +56,8 @@ export const Route = createFileRoute("/_authenticated/search")({
 });
 
 function SearchPage() {
-  const [incident, setIncident] = useState<"ticket" | "report" | null>(null);
-  const [personIncident, setPersonIncident] = useState<{ kind: "ticket" | "report"; personId: string } | null>(null);
+  const [incident, setIncident] = useState<"ticket" | "report" | "warning" | null>(null);
+  const [personIncident, setPersonIncident] = useState<{ kind: "ticket" | "report" | "warning"; personId: string } | null>(null);
   const { q = "", scope = "all" } = Route.useSearch();
   const fetchSearch = useServerFn(globalSearch);
   const [input, setInput] = useState(q);
@@ -73,7 +73,7 @@ function SearchPage() {
     () => typeof window !== "undefined" && window.sessionStorage.getItem("snid-search-agreed") === "1",
   );
 
-  const total = data.people.length + data.cases.length + data.vehicles.length + data.documents.length + data.reports.length + data.tickets.length;
+  const total = data.people.length + data.cases.length + data.vehicles.length + data.documents.length + data.reports.length + data.tickets.length + data.warnings.length;
 
   if (!agreed) {
     return (
@@ -103,7 +103,7 @@ function SearchPage() {
               <h1 className="text-3xl font-bold sm:text-4xl">Police records lookup</h1>
               <p className="mt-3 text-sm text-muted-foreground">Person records · Criminal cases · Vehicle registrations · Documents</p>
             </div>
-            <div className="flex flex-wrap gap-2 pt-1"><AddRecordActions /><button type="button" className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-secondary" onClick={() => setIncident("ticket")}>+ Traffic ticket</button><button type="button" className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-secondary" onClick={() => setIncident("report")}>+ Police report</button>{incident && <IncidentAddFlow kind={incident} onClose={() => setIncident(null)} />}</div>
+            <div className="flex flex-wrap gap-2 pt-1"><AddRecordActions /><button type="button" className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-secondary" onClick={() => setIncident("ticket")}>+ Traffic ticket</button><button type="button" className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-secondary" onClick={() => setIncident("report")}>+ Police report</button><button type="button" className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-secondary" onClick={() => setIncident("warning")}>+ Police warning</button>{incident && <IncidentAddFlow kind={incident} onClose={() => setIncident(null)} />}</div>
           </div>
 
           <form
@@ -118,7 +118,7 @@ function SearchPage() {
               <label className="field-label" id="record-category-label">Record category</label>
               <Select value={selectedScope} onValueChange={(value) => setSelectedScope(parseSearchScope(value))}>
                 <SelectTrigger className="h-11 w-full bg-card" aria-label="Search category"><SelectValue /></SelectTrigger>
-                <SelectContent><SelectItem value="all">All records</SelectItem><SelectItem value="vehicles">Vehicles only</SelectItem><SelectItem value="reports">Police reports</SelectItem><SelectItem value="tickets">Tickets</SelectItem></SelectContent>
+                <SelectContent><SelectItem value="all">All records</SelectItem><SelectItem value="vehicles">Vehicles only</SelectItem><SelectItem value="reports">Police reports</SelectItem><SelectItem value="tickets">Tickets</SelectItem><SelectItem value="warnings">Police warnings</SelectItem></SelectContent>
               </Select>
             </div>
             <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
@@ -129,7 +129,7 @@ function SearchPage() {
                   id="police-record-query"
                   className="field-input h-11 pl-10"
                   aria-label={selectedScope === "vehicles" ? "Plate number, vehicle make, model or registration number" : "Search registry"}
-                  placeholder={selectedScope === "vehicles" ? "Plate, registration, make or model" : selectedScope === "reports" ? "Report number, type, officer or location" : selectedScope === "tickets" ? "Ticket number, violation, plate or officer" : "Plate number, name, NIRA, license, case or ticket"}
+                  placeholder={selectedScope === "vehicles" ? "Plate, registration, make or model" : selectedScope === "reports" ? "Report number, type, officer or location" : selectedScope === "tickets" ? "Ticket number, violation, plate or officer" : selectedScope === "warnings" ? "Warning number, type, officer or location" : "Plate number, name, NIRA, license, case or ticket"}
                   maxLength={120}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
@@ -200,6 +200,7 @@ function SearchPage() {
                   <div className="flex flex-wrap gap-2">
                     <Button type="button" variant="outline" onClick={() => setPersonIncident({ kind: "ticket", personId: p.id })}>Give ticket</Button>
                     <Button type="button" variant="outline" onClick={() => setPersonIncident({ kind: "report", personId: p.id })}>Police report</Button>
+                    <Button type="button" variant="outline" onClick={() => setPersonIncident({ kind: "warning", personId: p.id })}>Issue warning</Button>
                     <PersonEditButton personId={p.id} />
                   </div>
                   </div>
@@ -220,7 +221,12 @@ function SearchPage() {
                       <ul className="mt-2 space-y-2">{p.criminal_records?.map((record) => <li key={record.id} className="flex flex-wrap justify-between gap-2"><Link to="/cases/$id" params={{ id: record.id }} className="min-w-0 break-words text-primary hover:underline">{record.case_number || "Case"} · {record.offense}</Link>{record.status && <span className={caseStatusBadgeClass(record.status)}>{record.status}</span>}</li>)}</ul>
                       {!p.criminal_records?.length && <p className="mt-2 text-muted-foreground">No criminal records on file.</p>}
                     </details>
-                    <div><h3 className="font-semibold">Warnings</h3><p className="mt-1 text-xs text-muted-foreground">Separate warning records are not available.</p><ExpiryStatusNotice label="NIRA" date={p.national_id_expiry_date} /><ExpiryStatusNotice label="Driver License" date={p.driver_license_expiry_date} /></div>
+                    <details>
+                      <summary className="cursor-pointer font-semibold">Warnings · {p.police_warnings?.length ?? 0}</summary>
+                      <ul className="mt-2 space-y-2">{p.police_warnings?.map((warning) => <li key={warning.id} className="flex flex-wrap justify-between gap-2"><Link to="/people/$id" params={{ id: p.id }} className="min-w-0 break-words text-primary hover:underline">{warning.warning_number} · {warning.warning_type}{warning.issued_date ? ` · ${warning.issued_date}` : ""}</Link><span className="text-muted-foreground">{[warning.location, warning.officer_name ? `Officer ${warning.officer_name}` : null].filter(Boolean).join(" · ") || "Details not recorded"}</span></li>)}</ul>
+                      {!p.police_warnings?.length && <p className="mt-2 text-muted-foreground">No warnings on file.</p>}
+                    </details>
+                    <div><h3 className="font-semibold">Expiry notices</h3><ExpiryStatusNotice label="NIRA" date={p.national_id_expiry_date} /><ExpiryStatusNotice label="Driver License" date={p.driver_license_expiry_date} /></div>
                     <Link to="/people/$id" params={{ id: p.id }} className="inline-block font-medium text-primary hover:underline">Full profile and history →</Link>
                   </div>
                   </div>
@@ -297,6 +303,31 @@ function SearchPage() {
                     {r.status && <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-xs capitalize text-muted-foreground">{r.status.replace(/_/g, " ")}</span>}
                   </Link>
                   <PersonEditButton personId={r.person_id} />
+                  </div>
+                ))}
+              </ResultSection>
+
+              <ResultSection title="Police warnings" count={data.warnings.length}>
+                {data.warnings.map((w) => (
+                  <div key={w.id} className="flex items-center gap-2">
+                  <Link
+                    key={w.id}
+                    to="/people/$id"
+                    params={{ id: w.person_id }}
+                    className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium">{w.warning_number} · {w.warning_type}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {w.person_name}
+                        {w.issued_date ? ` · Issued ${w.issued_date}` : ""}
+                        {w.location ? ` · ${w.location}` : ""}
+                        {w.officer_name ? ` · Officer ${w.officer_name}` : ""}
+                      </span>
+                    </span>
+                    <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground">Warning</span>
+                  </Link>
+                  <PersonEditButton personId={w.person_id} />
                   </div>
                 ))}
               </ResultSection>
