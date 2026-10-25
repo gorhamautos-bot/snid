@@ -121,7 +121,7 @@ export const globalSearch = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ q: z.string().trim().max(120).default(""), scope: searchScopeSchema.default("all") }).parse(data))
   .handler(async ({ data }): Promise<GlobalSearchResults> => {
     const term = data.q.trim();
-    if (!term) return { people: [], cases: [], vehicles: [], documents: [], reports: [], tickets: [] };
+    if (!term) return { people: [], cases: [], vehicles: [], documents: [], reports: [], tickets: [], warnings: [] };
 
     const supabase = getSupabase();
     const like = `%${escapeLike(term)}%`;
@@ -139,7 +139,7 @@ export const globalSearch = createServerFn({ method: "GET" })
       }));
       // A plate or vehicle match also finds the owner as a person result.
       const owners = await loadOwners(supabase, [...new Set(vehicles.map((v) => v.person_id))]);
-      return { people: mergeVehicleOwners([], vehicles, owners), cases: [], documents: [], reports: [], tickets: [], vehicles };
+      return { people: mergeVehicleOwners([], vehicles, owners), cases: [], documents: [], reports: [], tickets: [], warnings: [], vehicles };
     }
 
     const typeTerm = term.toLowerCase().replace(/['’()]/g, "").replace(/\s+/g, " ").trim();
@@ -148,7 +148,7 @@ export const globalSearch = createServerFn({ method: "GET" })
       : ["driver license", "drivers license", "driver license number", "drivers license number", "driving license"].includes(typeTerm) ? "Driver's license" : term;
     const documentLike = `%${escapeLike(documentTerm)}%`;
     const documentSelect = "id, person_id, file_name, document_type, replaced_at, people(full_name, national_id, driver_license_number)" as const;
-    const [peopleRes, casesRes, vehiclesRes, docsRes, numberOwnersRes, reportsRes, ticketsRes] = await Promise.all([
+    const [peopleRes, casesRes, vehiclesRes, docsRes, numberOwnersRes, reportsRes, ticketsRes, warningsRes] = await Promise.all([
       supabase
         .from("people")
         .select("id, full_name, city, national_id, wanted_level, photo_path")
