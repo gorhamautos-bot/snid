@@ -19,6 +19,7 @@ export type SearchPerson = {
   driver_license_expiry_date?: string | null;
   criminal_records?: { id: string; case_number: string | null; offense: string; status: string | null }[];
   traffic_tickets?: { id: string; ticket_number: string; violation: string; status: string | null; violation_date: string | null }[];
+  police_warnings?: { id: string; warning_number: string; warning_type: string; issued_date: string | null; location: string | null; officer_name: string | null }[];
 };
 
 export type SearchCase = {
@@ -79,6 +80,17 @@ export type SearchTicket = {
   person_name: string;
 };
 
+export type SearchWarning = {
+  id: string;
+  warning_number: string;
+  warning_type: string;
+  issued_date: string | null;
+  location: string | null;
+  officer_name: string | null;
+  person_id: string;
+  person_name: string;
+};
+
 export type GlobalSearchResults = {
   people: SearchPerson[];
   cases: SearchCase[];
@@ -86,6 +98,7 @@ export type GlobalSearchResults = {
   documents: SearchDocument[];
   reports: SearchReport[];
   tickets: SearchTicket[];
+  warnings: SearchWarning[];
 };
 
 const escapeLike = (term: string) => term.replace(/[%_,()]/g, " ");
@@ -97,7 +110,7 @@ const loadOwners = async (supabase: ReturnType<typeof getSupabase>, personIds: s
   if (!personIds.length) return [];
   const { data, error } = await supabase
     .from("people")
-    .select("id, full_name, city, national_id, wanted_level, photo_path, date_of_birth, address, driver_license_number, national_id_expiry_date, driver_license_expiry_date, criminal_records(id, case_number, offense, status), traffic_tickets(id, ticket_number, violation, status, violation_date)")
+    .select("id, full_name, city, national_id, wanted_level, photo_path, date_of_birth, address, driver_license_number, national_id_expiry_date, driver_license_expiry_date, criminal_records(id, case_number, offense, status), traffic_tickets(id, ticket_number, violation, status, violation_date), police_warnings(id, warning_number, warning_type, issued_date, location, officer_name)")
     .in("id", personIds)
     .order("full_name");
   if (error) throw error;
