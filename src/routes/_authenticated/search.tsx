@@ -200,6 +200,7 @@ function SearchPage() {
                   <div className="flex flex-wrap gap-2">
                     <Button type="button" variant="outline" onClick={() => setPersonIncident({ kind: "ticket", personId: p.id })}>Give ticket</Button>
                     <Button type="button" variant="outline" onClick={() => setPersonIncident({ kind: "report", personId: p.id })}>Police report</Button>
+                    <Button type="button" variant="outline" onClick={() => setPersonIncident({ kind: "warning", personId: p.id })}>Issue warning</Button>
                     <PersonEditButton personId={p.id} />
                   </div>
                   </div>
@@ -220,7 +221,12 @@ function SearchPage() {
                       <ul className="mt-2 space-y-2">{p.criminal_records?.map((record) => <li key={record.id} className="flex flex-wrap justify-between gap-2"><Link to="/cases/$id" params={{ id: record.id }} className="min-w-0 break-words text-primary hover:underline">{record.case_number || "Case"} · {record.offense}</Link>{record.status && <span className={caseStatusBadgeClass(record.status)}>{record.status}</span>}</li>)}</ul>
                       {!p.criminal_records?.length && <p className="mt-2 text-muted-foreground">No criminal records on file.</p>}
                     </details>
-                    <div><h3 className="font-semibold">Warnings</h3><p className="mt-1 text-xs text-muted-foreground">Separate warning records are not available.</p><ExpiryStatusNotice label="NIRA" date={p.national_id_expiry_date} /><ExpiryStatusNotice label="Driver License" date={p.driver_license_expiry_date} /></div>
+                    <details>
+                      <summary className="cursor-pointer font-semibold">Warnings · {p.police_warnings?.length ?? 0}</summary>
+                      <ul className="mt-2 space-y-2">{p.police_warnings?.map((warning) => <li key={warning.id} className="flex flex-wrap justify-between gap-2"><Link to="/people/$id" params={{ id: p.id }} className="min-w-0 break-words text-primary hover:underline">{warning.warning_number} · {warning.warning_type}{warning.issued_date ? ` · ${warning.issued_date}` : ""}</Link><span className="text-muted-foreground">{[warning.location, warning.officer_name ? `Officer ${warning.officer_name}` : null].filter(Boolean).join(" · ") || "Details not recorded"}</span></li>)}</ul>
+                      {!p.police_warnings?.length && <p className="mt-2 text-muted-foreground">No warnings on file.</p>}
+                    </details>
+                    <div><h3 className="font-semibold">Expiry notices</h3><ExpiryStatusNotice label="NIRA" date={p.national_id_expiry_date} /><ExpiryStatusNotice label="Driver License" date={p.driver_license_expiry_date} /></div>
                     <Link to="/people/$id" params={{ id: p.id }} className="inline-block font-medium text-primary hover:underline">Full profile and history →</Link>
                   </div>
                   </div>
@@ -297,6 +303,31 @@ function SearchPage() {
                     {r.status && <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-xs capitalize text-muted-foreground">{r.status.replace(/_/g, " ")}</span>}
                   </Link>
                   <PersonEditButton personId={r.person_id} />
+                  </div>
+                ))}
+              </ResultSection>
+
+              <ResultSection title="Police warnings" count={data.warnings.length}>
+                {data.warnings.map((w) => (
+                  <div key={w.id} className="flex items-center gap-2">
+                  <Link
+                    key={w.id}
+                    to="/people/$id"
+                    params={{ id: w.person_id }}
+                    className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium">{w.warning_number} · {w.warning_type}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {w.person_name}
+                        {w.issued_date ? ` · Issued ${w.issued_date}` : ""}
+                        {w.location ? ` · ${w.location}` : ""}
+                        {w.officer_name ? ` · Officer ${w.officer_name}` : ""}
+                      </span>
+                    </span>
+                    <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground">Warning</span>
+                  </Link>
+                  <PersonEditButton personId={w.person_id} />
                   </div>
                 ))}
               </ResultSection>
