@@ -276,6 +276,17 @@ export const globalSearch = createServerFn({ method: "GET" })
       person_name: (t.people as { full_name: string } | null)?.full_name ?? "Unknown",
     }));
 
+    const warnings: SearchWarning[] = (warningsRes.data ?? []).map((w) => ({
+      id: w.id,
+      warning_number: w.warning_number,
+      warning_type: w.warning_type,
+      issued_date: w.issued_date,
+      location: w.location,
+      officer_name: w.officer_name,
+      person_id: w.person_id,
+      person_name: (w.people as { full_name: string } | null)?.full_name ?? "Unknown",
+    }));
+
     // Load the same person-scoped overview for name and matched vehicle owners.
     const personIds = [...new Set([...(peopleRes.data ?? []).map((p) => p.id), ...vehicles.map((v) => v.person_id)])];
     const matchedPeople = await loadOwners(supabase, personIds);
@@ -286,5 +297,6 @@ export const globalSearch = createServerFn({ method: "GET" })
       documents,
       reports,
       tickets,
+      warnings,
     }, data.scope);
   });
