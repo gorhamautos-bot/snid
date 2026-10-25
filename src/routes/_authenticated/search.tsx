@@ -6,6 +6,7 @@ import { Search, ShieldCheck, LockKeyhole, FolderSearch, UsersRound, Files, Car,
 
 import { AppHeader } from "@/components/app-header";
 import { PersonPhoto } from "@/components/person-photo";
+import { wantedLabel, wantedClass } from "@/lib/wanted";
 import somaliPoliceForceAsset from "@/assets/somali-police-force.png.asset.json";
 const emblemUrl = somaliPoliceForceAsset.url;
 import { Button } from "@/components/ui-bits";
@@ -121,14 +122,15 @@ function SearchPage() {
               </Select>
             </div>
             <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
-              <label className="field-label" htmlFor="police-record-query">Name or record number</label>
+              <label className="field-label" htmlFor="police-record-query">Plate number, name or record number</label>
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted-foreground" aria-hidden="true" />
                 <input
                   id="police-record-query"
                   className="field-input h-11 pl-10"
-                  aria-label={selectedScope === "vehicles" ? "Vehicle make, model or registration number" : "Search registry"}
-                  placeholder={selectedScope === "vehicles" ? "Make, model or registration number" : selectedScope === "reports" ? "Report number, type, officer or location" : selectedScope === "tickets" ? "Ticket number, violation, plate or officer" : "Name, NIRA, license, plate, case, report or ticket"}
+                  aria-label={selectedScope === "vehicles" ? "Plate number, vehicle make, model or registration number" : "Search registry"}
+                  placeholder={selectedScope === "vehicles" ? "Plate, registration, make or model" : selectedScope === "reports" ? "Report number, type, officer or location" : selectedScope === "tickets" ? "Ticket number, violation, plate or officer" : "Plate number, name, NIRA, license, case or ticket"}
+                  maxLength={120}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   autoFocus
@@ -177,16 +179,18 @@ function SearchPage() {
               </div>
               <ResultSection title="People" count={data.people.length}>
                 {data.people.map((p) => (
-                  <div key={p.id} className="flex items-center gap-2">
+                  <div key={p.id} className="rounded-lg border border-border bg-card p-4">
+                  <div className="flex flex-wrap items-center gap-3">
                   <Link
                     key={p.id}
                     to="/people/$id"
                     params={{ id: p.id }}
-                    className="flex min-w-0 flex-1 items-center gap-3 rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                    className="flex min-w-0 flex-1 items-center gap-3 hover:text-primary"
                   >
                     <PersonPhoto path={p.photo_path} name={p.full_name} size="sm" wantedLevel={p.wanted_level} />
                     <span className="min-w-0">
                       <span className="block truncate font-medium">{p.full_name}</span>
+                      <span className={`block text-sm font-semibold ${wantedClass(p.wanted_level)}`}>{wantedLabel(p.wanted_level)}</span>
                       <span className="block truncate text-xs text-muted-foreground">
                         {[p.city, p.national_id ? `NIRA ${p.national_id}` : null].filter(Boolean).join(" · ") ||
                           "No location on file"}
@@ -197,6 +201,27 @@ function SearchPage() {
                     <Button type="button" variant="outline" onClick={() => setPersonIncident({ kind: "ticket", personId: p.id })}>Give ticket</Button>
                     <Button type="button" variant="outline" onClick={() => setPersonIncident({ kind: "report", personId: p.id })}>Police report</Button>
                     <PersonEditButton personId={p.id} />
+                  </div>
+                  </div>
+                  <dl className="mt-4 grid gap-3 border-t border-border pt-4 text-sm sm:grid-cols-2">
+                    <div><dt className="text-xs text-muted-foreground">Date of birth</dt><dd>{p.date_of_birth || "Not recorded"}</dd></div>
+                    <div><dt className="text-xs text-muted-foreground">Address</dt><dd className="break-words">{[p.address, p.city].filter(Boolean).join(", ") || "Not recorded"}</dd></div>
+                    <div><dt className="text-xs text-muted-foreground">NIRA</dt><dd>{p.national_id || "Not recorded"}</dd></div>
+                    <div><dt className="text-xs text-muted-foreground">Driver license</dt><dd>{p.driver_license_number || "Not recorded"}</dd></div>
+                  </dl>
+                  <div className="mt-4 space-y-3 border-t border-border pt-4 text-sm">
+                    <details>
+                      <summary className="cursor-pointer font-semibold">Tickets · {p.traffic_tickets?.length ?? 0}</summary>
+                      <ul className="mt-2 space-y-2">{p.traffic_tickets?.map((ticket) => <li key={ticket.id} className="flex flex-wrap justify-between gap-2"><Link to="/people/$id" params={{ id: p.id }} className="min-w-0 break-words text-primary hover:underline">{ticket.ticket_number} · {ticket.violation}{ticket.violation_date ? ` · ${ticket.violation_date}` : ""}</Link><span className="capitalize text-muted-foreground">{ticket.status?.replace(/_/g, " ") || "Status not recorded"}</span></li>)}</ul>
+                      {!p.traffic_tickets?.length && <p className="mt-2 text-muted-foreground">No current tickets on file.</p>}
+                    </details>
+                    <details>
+                      <summary className="cursor-pointer font-semibold">Criminal history · {p.criminal_records?.length ?? 0}</summary>
+                      <ul className="mt-2 space-y-2">{p.criminal_records?.map((record) => <li key={record.id} className="flex flex-wrap justify-between gap-2"><Link to="/cases/$id" params={{ id: record.id }} className="min-w-0 break-words text-primary hover:underline">{record.case_number || "Case"} · {record.offense}</Link>{record.status && <span className={caseStatusBadgeClass(record.status)}>{record.status}</span>}</li>)}</ul>
+                      {!p.criminal_records?.length && <p className="mt-2 text-muted-foreground">No criminal records on file.</p>}
+                    </details>
+                    <div><h3 className="font-semibold">Warnings</h3><p className="mt-1 text-xs text-muted-foreground">Separate warning records are not available.</p><ExpiryStatusNotice label="NIRA" date={p.national_id_expiry_date} /><ExpiryStatusNotice label="Driver License" date={p.driver_license_expiry_date} /></div>
+                    <Link to="/people/$id" params={{ id: p.id }} className="inline-block font-medium text-primary hover:underline">Full profile and history →</Link>
                   </div>
                   </div>
                 ))}

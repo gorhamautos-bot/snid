@@ -15,7 +15,7 @@ export type OwnerVehicle = { person_id: string };
  * vehicle match) also finds the person, without duplicating people already
  * matched by name or identifier.
  */
-export function mergeVehicleOwners(people: OwnerPerson[], vehicles: OwnerVehicle[], owners: OwnerPerson[]): OwnerPerson[] {
+export function mergeVehicleOwners<T extends OwnerPerson>(people: T[], vehicles: OwnerVehicle[], owners: T[]): T[] {
   if (!vehicles.length) return people;
   const matched = new Set(vehicles.map((vehicle) => vehicle.person_id));
   const known = new Set(people.map((person) => person.id));
