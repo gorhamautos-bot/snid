@@ -6,6 +6,7 @@ import { Plus, Printer, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button, Modal } from "@/components/ui-bits";
 import { PersonLookupForm } from "@/components/person-lookup";
+import { useRecordPermissions } from "@/hooks/use-record-permissions";
 import { createPoliceReport, createPoliceWarning, createTrafficTicket, listPersonIncidents, ticketFormDefaults } from "@/lib/incidents.functions";
 import { combineAmPm, incidentLabel, isSpeedingViolation, MAX_TICKET_VIOLATIONS, REPORT_ROLES, REPORT_STATUSES, REPORT_TYPES, TICKET_ENHANCEMENTS, toTimeAmPm, TRAFFIC_VIOLATIONS, WARNING_TYPES } from "@/lib/incident-input";
 import type { TicketViolation } from "@/lib/incident-input";
@@ -291,17 +292,19 @@ export function PersonIncidentSections({ personId }: { personId: string }) {
   const load = useServerFn(listPersonIncidents);
   const { data } = useQuery({ queryKey: ["incidents", personId], queryFn: () => load({ data: { personId } }) });
   const [adding, setAdding] = useState<Kind | null>(null);
+  // Delegated access control: an "issue" restriction hides creation actions.
+  const { canIssue } = useRecordPermissions();
   return <>
     <section className="mt-8 border-b border-border pb-6">
-      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Traffic tickets</h2><Button onClick={() => setAdding("ticket")}>+ Issue ticket</Button></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Traffic tickets</h2>{canIssue && <Button onClick={() => setAdding("ticket")}>+ Issue ticket</Button>}</div>
       {data?.tickets.length ? <ul className="mt-3 divide-y divide-border">{data.tickets.map((t) => <li key={t.id} className="py-3 text-sm"><div className="flex flex-wrap justify-between gap-2"><span className="font-medium">{t.ticket_number} · {t.violation}</span><span className="rounded-md bg-secondary px-2 py-0.5 text-xs">{incidentLabel(t.status)}</span></div><p className="text-muted-foreground">{t.violation_date}{toTimeAmPm(t.violation_time) ? ` · ${toTimeAmPm(t.violation_time)}` : ""}{t.location ? ` · ${t.location}` : ""}{t.plate_number ? ` · Plate ${t.plate_number}` : ""}{t.registration_number ? ` · Reg ${t.registration_number}` : ""}{t.fine_amount != null ? ` · $${t.fine_amount}` : ""}{t.officer_name ? ` · Officer ${t.officer_name}` : ""}{t.speed_limit != null && t.recorded_speed != null ? ` · ${t.recorded_speed} in a ${t.speed_limit} km/h zone` : ""}{t.enhancement ? ` · Enhanced: ${t.enhancement}` : ""}</p>{t.notes && <p className="mt-1">{t.notes}</p>}</li>)}</ul> : <p className="mt-3 text-sm text-muted-foreground">No traffic tickets.</p>}
     </section>
     <section className="mt-8 border-b border-border pb-6">
-      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Police reports</h2><Button onClick={() => setAdding("report")}>+ File report</Button></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Police reports</h2>{canIssue && <Button onClick={() => setAdding("report")}>+ File report</Button>}</div>
       {data?.reports.length ? <ul className="mt-3 divide-y divide-border">{data.reports.map((r) => <li key={r.id} className="py-3 text-sm"><div className="flex flex-wrap justify-between gap-2"><span className="font-medium">{r.report_number} · {r.report_type}</span><span className="rounded-md bg-secondary px-2 py-0.5 text-xs">{incidentLabel(r.status)}</span></div><p className="text-muted-foreground">{r.incident_date}{r.location ? ` · ${r.location}` : ""} · Role: {incidentLabel(r.person_role)}{r.officer_name ? ` · Officer ${r.officer_name}` : ""}</p><p className="mt-1 whitespace-pre-wrap">{r.summary}</p></li>)}</ul> : <p className="mt-3 text-sm text-muted-foreground">No police reports.</p>}
     </section>
     <section className="mt-8 border-b border-border pb-6">
-      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Police warnings</h2><Button onClick={() => setAdding("warning")}>+ Issue warning</Button></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Police warnings</h2>{canIssue && <Button onClick={() => setAdding("warning")}>+ Issue warning</Button>}</div>
       {data?.warnings.length ? <ul className="mt-3 divide-y divide-border">{data.warnings.map((w) => <li key={w.id} className="py-3 text-sm"><div className="flex flex-wrap justify-between gap-2"><span className="font-medium">{w.warning_number} · {w.warning_type}</span><span className="rounded-md bg-secondary px-2 py-0.5 text-xs">Warning</span></div><p className="text-muted-foreground">{w.issued_date}{w.location ? ` · ${w.location}` : ""}{w.officer_name ? ` · Officer ${w.officer_name}` : ""}</p><p className="mt-1 whitespace-pre-wrap">{w.summary}</p></li>)}</ul> : <p className="mt-3 text-sm text-muted-foreground">No police warnings.</p>}
     </section>
     {adding && <IncidentAddFlow kind={adding} personId={personId} onClose={() => setAdding(null)} />}

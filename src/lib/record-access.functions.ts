@@ -5,9 +5,22 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export const getRecordPermissions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data, error } = await context.supabase.rpc("can_delete_records", { _user_id: context.userId });
+    const [{ data, error }, { data: privileges, error: pe }] = await Promise.all([
+      context.supabase.rpc("can_delete_records", { _user_id: context.userId }),
+      context.supabase.rpc("active_privilege_restrictions", { _user_id: context.userId }),
+    ]);
     if (error) throw new Error(error.message);
-    return { canDelete: data === true };
+    if (pe) throw new Error(pe.message);
+    const restricted = (privileges ?? []) as string[];
+    // Deny-overrides: a delegated restriction removes the privilege even when
+    // the role would normally allow it.
+    return {
+      canDelete: data === true,
+      restrictedPrivileges: restricted,
+      canEdit: !restricted.includes("edit"),
+      canIssue: !restricted.includes("issue"),
+      canDownload: !restricted.includes("download"),
+    };
   });
 
 export const listRecordChanges = createServerFn({ method: "GET" })

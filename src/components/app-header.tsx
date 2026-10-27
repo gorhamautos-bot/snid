@@ -76,6 +76,12 @@ export function AppHeader() {
               >
                 Renewals
               </Link>
+              <Link
+                to="/team-management"
+                className="text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
+              >
+                Team
+              </Link>
             </>
           ) : (
             <>

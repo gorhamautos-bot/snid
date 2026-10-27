@@ -4,12 +4,14 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui-bits";
 
-type S = { redirect?: string | undefined; pending?: boolean | undefined };
+type S = { redirect?: string | undefined; pending?: boolean | undefined; suspended?: boolean | undefined; restricted?: boolean | undefined };
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): S => ({
     redirect: typeof s["redirect"] === "string" && s["redirect"].startsWith("/") ? s["redirect"] : undefined,
     pending: s["pending"] === true || s["pending"] === "true" ? true : undefined,
+    suspended: s["suspended"] === true || s["suspended"] === "true" ? true : undefined,
+    restricted: s["restricted"] === true || s["restricted"] === "true" ? true : undefined,
   }),
   head: () => ({
     meta: [
@@ -25,7 +27,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { redirect, pending } = Route.useSearch();
+  const { redirect, pending, suspended, restricted } = Route.useSearch();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
@@ -60,6 +62,18 @@ function AuthPage() {
         {pending && (
           <p role="alert" className="mt-3 rounded-md bg-secondary p-3 text-sm">
             Your account is waiting for an admin to give you access.{" "}
+            <button className="underline" onClick={() => supabase.auth.signOut()}>Sign out</button>
+          </p>
+        )}
+        {suspended && (
+          <p role="alert" className="mt-3 rounded-md bg-secondary p-3 text-sm">
+            Your account access has been suspended by your manager or supervisor. Contact your administrator to restore it.{" "}
+            <button className="underline" onClick={() => supabase.auth.signOut()}>Sign out</button>
+          </p>
+        )}
+        {restricted && (
+          <p role="alert" className="mt-3 rounded-md bg-secondary p-3 text-sm">
+            Your access to that page has been restricted. Contact your manager or administrator.{" "}
             <button className="underline" onClick={() => supabase.auth.signOut()}>Sign out</button>
           </p>
         )}
