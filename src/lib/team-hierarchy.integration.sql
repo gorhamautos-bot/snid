@@ -54,11 +54,16 @@ BEGIN
   IF NOT public.has_active_privilege_restriction(actor, 'delete') THEN RAISE EXCEPTION 'Delete restriction must be detected'; END IF;
   IF public.can_delete_records(actor) THEN RAISE EXCEPTION 'Deny-overrides: delete restriction must remove deletion rights'; END IF;
 
-  -- Administrators need no manager or supervisor; any supplied values are cleared.
+  -- Administrators need no manager or supervisor, and self-assignment is rejected.
+  BEGIN
+    INSERT INTO public.org_assignments (user_id, employee_id, department, manager_id, supervisor_id)
+    VALUES (actor, 'REG-1', 'Regression', actor, NULL);
+    RAISE EXCEPTION 'Self-assignment must be rejected';
+  EXCEPTION WHEN check_violation THEN NULL; END;
   INSERT INTO public.org_assignments (user_id, employee_id, department, manager_id, supervisor_id)
-  VALUES (actor, 'REG-1', 'Regression', actor, actor);
+  VALUES (actor, 'REG-1', 'Regression', NULL, NULL);
   IF EXISTS (SELECT 1 FROM public.org_assignments WHERE user_id = actor AND (manager_id IS NOT NULL OR supervisor_id IS NOT NULL)) THEN
-    RAISE EXCEPTION 'Admin assignment must clear manager and supervisor';
+    RAISE EXCEPTION 'Admin assignment must keep manager and supervisor empty';
   END IF;
 END $$;
 ROLLBACK;
