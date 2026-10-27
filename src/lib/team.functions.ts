@@ -87,14 +87,19 @@ export const saveTeamAssignment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => assignmentInput.parse(data))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.rpc("assign_team_member", {
+    // The database function accepts nulls for the optional fields; the
+    // generated RPC types mark every argument as required, so cast here.
+    const args = {
       _target: data.userId,
       _employee_id: data.employeeId,
       _department: data.department,
       _manager: data.managerId,
       _supervisor: data.supervisorId,
       _schedule: data.schedule ? { note: data.schedule } : null,
-    });
+    } as unknown as {
+      _target: string; _employee_id: string; _department: string; _manager: string; _supervisor: string; _schedule: { note: string };
+    };
+    const { error } = await context.supabase.rpc("assign_team_member", args);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -112,14 +117,17 @@ export const restrictAccess = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => restrictionInput.parse(data))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.rpc("apply_access_restriction", {
+    // The database function accepts nulls for the optional fields; the
+    // generated RPC types mark every argument as required, so cast here.
+    const args = {
       _target: data.targetUserId,
       _type: data.restrictionType,
       _value: data.value,
       _reason: data.reason,
       _starts_at: data.startsAt,
       _ends_at: data.endsAt,
-    });
+    } as unknown as { _target: string; _type: string; _value: string; _reason: string; _starts_at: string; _ends_at: string };
+    const { error } = await context.supabase.rpc("apply_access_restriction", args);
     if (error) throw new Error(error.message);
     return { ok: true };
   });

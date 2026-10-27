@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getSupabase } from "@/lib/supabase-user.server";
 import { searchIdentificationDocuments } from "@/lib/identification-search";
 import { mergeVehicleOwners, searchScopeSchema, scopeSearchResults } from "@/lib/search-scope";
+import { activeTicketFilter, isActiveTicket } from "@/lib/ticket-lifecycle";
 
 export type SearchPerson = {
   id: string;
@@ -110,11 +111,19 @@ const loadOwners = async (supabase: ReturnType<typeof getSupabase>, personIds: s
   if (!personIds.length) return [];
   const { data, error } = await supabase
     .from("people")
-    .select("id, full_name, city, national_id, wanted_level, photo_path, date_of_birth, address, driver_license_number, national_id_expiry_date, driver_license_expiry_date, criminal_records(id, case_number, offense, status), traffic_tickets(id, ticket_number, violation, status, violation_date), police_warnings(id, warning_number, warning_type, issued_date, location, officer_name)")
+    .select("id, full_name, city, national_id, wanted_level, photo_path, date_of_birth, address, driver_license_number, national_id_expiry_date, driver_license_expiry_date, criminal_records(id, case_number, offense, status), traffic_tickets(id, ticket_number, violation, status, violation_date, created_at, removed_at, restored_at), police_warnings(id, warning_number, warning_type, issued_date, location, officer_name)")
     .in("id", personIds)
     .order("full_name");
   if (error) throw error;
-  return (data ?? []) as SearchPerson[];
+  // Search cards show only current tickets, matching the person profile:
+  // removed and aged-out tickets stay in the record but are not listed.
+  const now = new Date();
+  return (data ?? []).map((person) => ({
+    ...person,
+    traffic_tickets: ((person.traffic_tickets ?? []) as { id: string; ticket_number: string; violation: string; status: string | null; violation_date: string | null; created_at: string; removed_at: string | null; restored_at: string | null }[])
+      .filter((t) => isActiveTicket(t, now))
+      .map(({ created_at: _c, removed_at: _r, restored_at: _s, ...ticket }) => ticket),
+  })) as SearchPerson[];
 };
 
 export const globalSearch = createServerFn({ method: "GET" })
@@ -186,6 +195,8 @@ export const globalSearch = createServerFn({ method: "GET" })
         .from("traffic_tickets")
         .select("id, person_id, ticket_number, violation, violation_date, location, plate_number, officer_name, status, people(full_name)")
         .or(`ticket_number.ilike.${like},violation.ilike.${like},plate_number.ilike.${like},officer_name.ilike.${like}`)
+        .is("removed_at", null)
+        .or(activeTicketFilter(new Date()))
         .order("violation_date", { ascending: false, nullsFirst: false })
         .limit(25),
       supabase
