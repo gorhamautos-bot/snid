@@ -137,4 +137,4 @@
 
 ## Public Wanted Persons search
 - [x] Public wanted-persons search (no login) by name/partial name, case number, poster ID; advanced filters (age range, city, category, date published, department, plate, case status); poster page with photo, public details, QR code, print/download/share, unique link, last-verified date; staff-only create/edit/publish with cancel/disable removing posters from public search immediately; Wanted link on every page. Verified end to end: create → publish → public search hit → poster page (QR/print/share) → cancel removes from public search and withdraws the poster URL → admin delete; 325 tests passed, build OK.
-- [ ] Team page: admin-only creation of new team members (staff login account + role), then assign into the hierarchy with the existing editor.
+- [x] Team page: admin-only creation of new team members (staff login account + role), then assign into the hierarchy with the existing editor. Verified live: account created, appears in the tree, signs in successfully; weak passwords rejected with a clear message; test account removed.
