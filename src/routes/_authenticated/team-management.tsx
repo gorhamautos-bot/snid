@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
-import { getTeamOverview, restoreAccess, restrictAccess, saveTeamAssignment } from "@/lib/team.functions";
+import { createTeamMember, getTeamOverview, restoreAccess, restrictAccess, saveTeamAssignment } from "@/lib/team.functions";
 import {
   buildHierarchyTree,
   isRestrictionActive,
@@ -117,6 +117,8 @@ function TeamManagementPage() {
         </p>
       </div>
 
+      {overview.myRole === "admin" && <AddMemberForm onChanged={refresh} />}
+
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <section className="rounded-xl border border-border bg-card p-4">
           <input
@@ -163,6 +165,99 @@ function TeamManagementPage() {
       </div>
       </div>
     </div>
+  );
+}
+
+function AddMemberForm({ onChanged }: { onChanged: () => void }) {
+  const runCreate = useServerFn(createTeamMember);
+  const [open, setOpen] = useState(false);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [badgeNumber, setBadgeNumber] = useState("");
+  const [role, setRole] = useState<"admin" | "manager" | "supervisor" | "employee">("employee");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      await runCreate({
+        data: { fullName: fullName.trim(), email: email.trim(), password, badgeNumber: badgeNumber.trim() || null, role },
+      });
+      toast.success(`${fullName.trim()} added to the team — select them below to set their assignment`);
+      setFullName("");
+      setEmail("");
+      setPassword("");
+      setBadgeNumber("");
+      setRole("employee");
+      setOpen(false);
+      onChanged();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not add the team member");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!open)
+    return (
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        + Add team member
+      </Button>
+    );
+
+  return (
+    <form onSubmit={submit} className="space-y-3 rounded-xl border border-border bg-card p-4">
+      <h2 className="text-sm font-semibold">Add team member (administrators only)</h2>
+      <p className="text-xs text-muted-foreground">
+        Creates their staff sign-in account. After adding, select the person in the tree to set their employee ID, department and
+        reporting line.
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label className="field-label" htmlFor="am-name">Full name</label>
+          <input id="am-name" className="field-input" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+        </div>
+        <div>
+          <label className="field-label" htmlFor="am-email">Email</label>
+          <input id="am-email" type="email" className="field-input" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        </div>
+        <div>
+          <label className="field-label" htmlFor="am-pass">Temporary password</label>
+          <input
+            id="am-pass"
+            type="password"
+            className="field-input"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            minLength={8}
+            required
+          />
+        </div>
+        <div>
+          <label className="field-label" htmlFor="am-badge">Badge number (optional)</label>
+          <input id="am-badge" className="field-input" value={badgeNumber} onChange={(e) => setBadgeNumber(e.target.value)} />
+        </div>
+        <div>
+          <label className="field-label" htmlFor="am-role">Role</label>
+          <select id="am-role" className="field-input" value={role} onChange={(e) => setRole(e.target.value as typeof role)}>
+            <option value="employee">Employee</option>
+            <option value="supervisor">Supervisor</option>
+            <option value="manager">Manager</option>
+            <option value="admin">Administrator</option>
+          </select>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={busy}>
+          Create account
+        </Button>
+        <Button variant="outline" type="button" disabled={busy} onClick={() => setOpen(false)}>
+          Cancel
+        </Button>
+      </div>
+    </form>
   );
 }
 
