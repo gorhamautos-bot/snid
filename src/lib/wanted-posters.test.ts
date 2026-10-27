@@ -42,7 +42,7 @@ describe("wanted poster search", () => {
   });
 
   it("matches a poster number", () => {
-    expect(filterWantedPosters(posters, filters({ q: "WP-20261027" }), NOW).map((p) => p.id)).toEqual(["a"]);
+    expect(filterWantedPosters(posters, filters({ q: "WP-20261027-000001" }), NOW).map((p) => p.id)).toEqual(["a"]);
   });
 
   it("matches a case number", () => {
