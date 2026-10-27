@@ -244,7 +244,7 @@ function WantedPostersAdminPage() {
               {posters.map((poster) => (
                 <li key={poster.id} className="rounded-xl border border-border bg-card p-4">
                   <div className="flex flex-wrap items-center gap-4">
-                    <PersonPhoto path={poster.people?.photo_path ?? null} name={poster.people?.full_name ?? "Unknown"} size="sm" wantedLevel={poster.people?.wanted_level} />
+                    <PersonPhoto path={poster.people?.photo_path ?? null} name={poster.people?.full_name ?? "Unknown"} size="sm" wantedLevel={poster.people?.wanted_level ?? null} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">{poster.people?.full_name ?? "Unknown person"}</p>
                       <p className="truncate text-xs text-muted-foreground">
