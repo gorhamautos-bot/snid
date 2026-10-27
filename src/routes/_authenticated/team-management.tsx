@@ -161,6 +161,7 @@ function TeamManagementPage() {
           )}
         </section>
       </div>
+      </div>
     </div>
   );
 }
