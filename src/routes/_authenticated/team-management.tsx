@@ -117,6 +117,8 @@ function TeamManagementPage() {
         </p>
       </div>
 
+      {overview.myRole === "admin" && <AddMemberForm onChanged={refresh} />}
+
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <section className="rounded-xl border border-border bg-card p-4">
           <input
