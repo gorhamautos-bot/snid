@@ -140,3 +140,43 @@ export const restoreAccess = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+const createMemberInput = z.object({
+  fullName: z.string().trim().min(1, "Full name is required"),
+  email: z.string().trim().email("Enter a valid email address"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+  badgeNumber: z.string().trim().nullable(),
+  role: z.enum(["admin", "manager", "supervisor", "employee"]),
+});
+
+export const createTeamMember = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => createMemberInput.parse(data))
+  .handler(async ({ data, context }) => {
+    // Privileged operation: only administrators may create staff accounts.
+    const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (!isAdmin) throw new Error("Only administrators can add team members");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: created, error: createError } = await supabaseAdmin.auth.admin.createUser({
+      email: data.email,
+      password: data.password,
+      email_confirm: true,
+      user_metadata: { full_name: data.fullName },
+    });
+    if (createError) throw new Error(createError.message);
+    const userId = created.user?.id;
+    if (!userId) throw new Error("Account creation failed");
+
+    // The handle_new_user trigger creates the profile row; set name/badge and role.
+    const { error: profileError } = await supabaseAdmin
+      .from("profiles")
+      .update({ full_name: data.fullName, badge_number: data.badgeNumber })
+      .eq("id", userId);
+    if (profileError) throw new Error(profileError.message);
+    const { error: roleError } = await supabaseAdmin
+      .from("user_roles")
+      .insert({ user_id: userId, role: data.role === "employee" ? "user" : data.role });
+    if (roleError) throw new Error(roleError.message);
+    return { userId };
+  });

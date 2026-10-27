@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
-import { getTeamOverview, restoreAccess, restrictAccess, saveTeamAssignment } from "@/lib/team.functions";
+import { createTeamMember, getTeamOverview, restoreAccess, restrictAccess, saveTeamAssignment } from "@/lib/team.functions";
 import {
   buildHierarchyTree,
   isRestrictionActive,
