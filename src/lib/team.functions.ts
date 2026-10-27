@@ -64,9 +64,6 @@ export const getTeamOverview = createServerFn({ method: "GET" })
     }));
 
     const myRole = roleByUser.get(context.userId) ?? "employee";
-    const { data: manageableIds, error: me } = await context.supabase.rpc("can_manage_user", { _actor: context.userId, _target: context.userId });
-    void manageableIds;
-    void me;
     const manageable: string[] = [];
     for (const m of members) {
       if (m.userId === context.userId) continue;
