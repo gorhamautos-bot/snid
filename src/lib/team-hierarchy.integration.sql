@@ -34,7 +34,7 @@ BEGIN
   BEGIN
     UPDATE public.access_restrictions SET reason = 'Tampered' WHERE id = rid;
     RAISE EXCEPTION 'Restriction history must not be editable';
-  EXCEPTION WHEN raise_exception THEN NULL; END;
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 
   -- An active suspension is detected; after revocation it is not.
   IF NOT public.is_user_suspended(actor) THEN RAISE EXCEPTION 'Active suspension must be detected'; END IF;
