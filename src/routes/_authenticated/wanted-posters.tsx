@@ -105,15 +105,13 @@ function WantedPostersAdminPage() {
 
   const submit = () =>
     run(async () => {
-      await saveFn({
-        data: {
-          id: form.id || undefined,
-          person_id: form.person_id,
-          category: form.category,
-          issuing_department: form.issuing_department,
-          summary: form.summary,
-        },
-      });
+      const base = {
+        person_id: form.person_id,
+        category: form.category,
+        issuing_department: form.issuing_department,
+        summary: form.summary,
+      };
+      await saveFn({ data: form.id ? { ...base, id: form.id } : base });
       setForm(emptyForm);
       setPersonQuery("");
       setPersonName("");
