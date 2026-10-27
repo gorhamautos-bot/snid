@@ -26,6 +26,7 @@ import { Route as AuthenticatedPeopleRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
 import { Route as AuthenticatedTeamManagementRouteImport } from './routes/_authenticated/team-management'
 import { Route as AuthenticatedTicketTemplatesRouteImport } from './routes/_authenticated/ticket-templates'
+import { Route as AuthenticatedWantedPostersRouteImport } from './routes/_authenticated/wanted-posters'
 import { Route as ExploreIdRouteImport } from './routes/explore_.$id'
 import { Route as WantedPosterIdRouteImport } from './routes/wanted_.$posterId'
 import { Route as AuthenticatedCasesIdRouteImport } from './routes/_authenticated/cases_.$id'
@@ -124,6 +125,12 @@ const AuthenticatedTicketTemplatesRoute =
     path: '/ticket-templates',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedWantedPostersRoute =
+  AuthenticatedWantedPostersRouteImport.update({
+    id: '/wanted-posters',
+    path: '/wanted-posters',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ExploreIdRoute = ExploreIdRouteImport.update({
   id: '/explore_/$id',
   path: '/explore/$id',
@@ -186,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof AuthenticatedSearchRoute
   '/team-management': typeof AuthenticatedTeamManagementRoute
   '/ticket-templates': typeof AuthenticatedTicketTemplatesRoute
+  '/wanted-posters': typeof AuthenticatedWantedPostersRoute
   '/explore/$id': typeof ExploreIdRoute
   '/wanted/$posterId': typeof WantedPosterIdRoute
   '/cases/$id': typeof AuthenticatedCasesIdRoute
@@ -212,6 +220,7 @@ export interface FileRoutesByTo {
   '/search': typeof AuthenticatedSearchRoute
   '/team-management': typeof AuthenticatedTeamManagementRoute
   '/ticket-templates': typeof AuthenticatedTicketTemplatesRoute
+  '/wanted-posters': typeof AuthenticatedWantedPostersRoute
   '/explore/$id': typeof ExploreIdRoute
   '/wanted/$posterId': typeof WantedPosterIdRoute
   '/cases/$id': typeof AuthenticatedCasesIdRoute
@@ -240,6 +249,7 @@ export interface FileRoutesById {
   '/_authenticated/search': typeof AuthenticatedSearchRoute
   '/_authenticated/team-management': typeof AuthenticatedTeamManagementRoute
   '/_authenticated/ticket-templates': typeof AuthenticatedTicketTemplatesRoute
+  '/_authenticated/wanted-posters': typeof AuthenticatedWantedPostersRoute
   '/explore_/$id': typeof ExploreIdRoute
   '/wanted_/$posterId': typeof WantedPosterIdRoute
   '/_authenticated/cases_/$id': typeof AuthenticatedCasesIdRoute
@@ -268,6 +278,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/team-management'
     | '/ticket-templates'
+    | '/wanted-posters'
     | '/explore/$id'
     | '/wanted/$posterId'
     | '/cases/$id'
@@ -294,6 +305,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/team-management'
     | '/ticket-templates'
+    | '/wanted-posters'
     | '/explore/$id'
     | '/wanted/$posterId'
     | '/cases/$id'
@@ -321,6 +333,7 @@ export interface FileRouteTypes {
     | '/_authenticated/search'
     | '/_authenticated/team-management'
     | '/_authenticated/ticket-templates'
+    | '/_authenticated/wanted-posters'
     | '/explore_/$id'
     | '/wanted_/$posterId'
     | '/_authenticated/cases_/$id'
@@ -465,6 +478,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTicketTemplatesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/wanted-posters': {
+      id: '/_authenticated/wanted-posters'
+      path: '/wanted-posters'
+      fullPath: '/wanted-posters'
+      preLoaderRoute: typeof AuthenticatedWantedPostersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/explore_/$id': {
       id: '/explore_/$id'
       path: '/explore/$id'
@@ -534,6 +554,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSearchRoute: typeof AuthenticatedSearchRoute
   AuthenticatedTeamManagementRoute: typeof AuthenticatedTeamManagementRoute
   AuthenticatedTicketTemplatesRoute: typeof AuthenticatedTicketTemplatesRoute
+  AuthenticatedWantedPostersRoute: typeof AuthenticatedWantedPostersRoute
   AuthenticatedCasesIdRoute: typeof AuthenticatedCasesIdRoute
   AuthenticatedDocumentsIdRoute: typeof AuthenticatedDocumentsIdRoute
   AuthenticatedPeopleIdRoute: typeof AuthenticatedPeopleIdRoute
@@ -552,6 +573,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSearchRoute: AuthenticatedSearchRoute,
   AuthenticatedTeamManagementRoute: AuthenticatedTeamManagementRoute,
   AuthenticatedTicketTemplatesRoute: AuthenticatedTicketTemplatesRoute,
+  AuthenticatedWantedPostersRoute: AuthenticatedWantedPostersRoute,
   AuthenticatedCasesIdRoute: AuthenticatedCasesIdRoute,
   AuthenticatedDocumentsIdRoute: AuthenticatedDocumentsIdRoute,
   AuthenticatedPeopleIdRoute: AuthenticatedPeopleIdRoute,

@@ -88,6 +88,12 @@ export function AppHeader() {
               >
                 Team
               </Link>
+              <Link
+                to="/wanted-posters"
+                className="text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
+              >
+                Wanted posters
+              </Link>
             </>
           ) : (
             <>
