@@ -203,6 +203,13 @@ export type Database = {
             referencedRelation: "public_directory_people"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "criminal_records_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_wanted_posters"
+            referencedColumns: ["person_id"]
+          },
         ]
       }
       family_relationships: {
@@ -249,6 +256,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "family_relationships_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_wanted_posters"
+            referencedColumns: ["person_id"]
+          },
+          {
             foreignKeyName: "family_relationships_related_person_id_fkey"
             columns: ["related_person_id"]
             isOneToOne: false
@@ -261,6 +275,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "public_directory_people"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_relationships_related_person_id_fkey"
+            columns: ["related_person_id"]
+            isOneToOne: false
+            referencedRelation: "public_wanted_posters"
+            referencedColumns: ["person_id"]
           },
         ]
       }
@@ -327,6 +348,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "public_directory_people"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "file_deletion_requests_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_wanted_posters"
+            referencedColumns: ["person_id"]
           },
         ]
       }
@@ -589,6 +617,13 @@ export type Database = {
             referencedRelation: "public_directory_people"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "person_files_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_wanted_posters"
+            referencedColumns: ["person_id"]
+          },
         ]
       }
       police_reports: {
@@ -649,6 +684,13 @@ export type Database = {
             referencedRelation: "public_directory_people"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "police_reports_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_wanted_posters"
+            referencedColumns: ["person_id"]
+          },
         ]
       }
       police_warnings: {
@@ -702,6 +744,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "public_directory_people"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "police_warnings_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_wanted_posters"
+            referencedColumns: ["person_id"]
           },
         ]
       }
@@ -875,6 +924,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "ticket_payments_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_wanted_posters"
+            referencedColumns: ["person_id"]
+          },
+          {
             foreignKeyName: "ticket_payments_ticket_id_fkey"
             columns: ["ticket_id"]
             isOneToOne: false
@@ -1043,6 +1099,13 @@ export type Database = {
             referencedRelation: "public_directory_people"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "traffic_tickets_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_wanted_posters"
+            referencedColumns: ["person_id"]
+          },
         ]
       }
       user_roles: {
@@ -1127,6 +1190,90 @@ export type Database = {
             referencedRelation: "public_directory_people"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "vehicles_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_wanted_posters"
+            referencedColumns: ["person_id"]
+          },
+        ]
+      }
+      wanted_posters: {
+        Row: {
+          category: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_public: boolean
+          issuing_department: string
+          last_verified_at: string | null
+          person_id: string
+          poster_number: string
+          published_at: string | null
+          status: string
+          summary: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_public?: boolean
+          issuing_department?: string
+          last_verified_at?: string | null
+          person_id: string
+          poster_number: string
+          published_at?: string | null
+          status?: string
+          summary: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_public?: boolean
+          issuing_department?: string
+          last_verified_at?: string | null
+          person_id?: string
+          poster_number?: string
+          published_at?: string | null
+          status?: string
+          summary?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wanted_posters_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wanted_posters_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wanted_posters_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_directory_people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wanted_posters_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_wanted_posters"
+            referencedColumns: ["person_id"]
+          },
         ]
       }
     }
@@ -1157,6 +1304,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "public_directory_people"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "criminal_records_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_wanted_posters"
+            referencedColumns: ["person_id"]
           },
         ]
       }
@@ -1221,7 +1375,39 @@ export type Database = {
             referencedRelation: "public_directory_people"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "vehicles_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "public_wanted_posters"
+            referencedColumns: ["person_id"]
+          },
         ]
+      }
+      public_wanted_posters: {
+        Row: {
+          birth_year: number | null
+          case_numbers: string[] | null
+          case_statuses: string[] | null
+          category: string | null
+          city: string | null
+          first_name: string | null
+          full_name: string | null
+          id: string | null
+          issuing_department: string | null
+          last_name: string | null
+          last_verified_at: string | null
+          middle_name: string | null
+          offenses: string[] | null
+          person_id: string | null
+          photo_path: string | null
+          plate_numbers: string[] | null
+          poster_number: string | null
+          published_at: string | null
+          summary: string | null
+          wanted_level: number | null
+        }
+        Relationships: []
       }
     }
     Functions: {
