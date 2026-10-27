@@ -291,9 +291,11 @@ export function PersonIncidentSections({ personId }: { personId: string }) {
   const load = useServerFn(listPersonIncidents);
   const { data } = useQuery({ queryKey: ["incidents", personId], queryFn: () => load({ data: { personId } }) });
   const [adding, setAdding] = useState<Kind | null>(null);
+  // Delegated access control: an "issue" restriction hides creation actions.
+  const { canIssue } = useRecordPermissions();
   return <>
     <section className="mt-8 border-b border-border pb-6">
-      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Traffic tickets</h2><Button onClick={() => setAdding("ticket")}>+ Issue ticket</Button></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Traffic tickets</h2>{canIssue && <Button onClick={() => setAdding("ticket")}>+ Issue ticket</Button>}</div>
       {data?.tickets.length ? <ul className="mt-3 divide-y divide-border">{data.tickets.map((t) => <li key={t.id} className="py-3 text-sm"><div className="flex flex-wrap justify-between gap-2"><span className="font-medium">{t.ticket_number} · {t.violation}</span><span className="rounded-md bg-secondary px-2 py-0.5 text-xs">{incidentLabel(t.status)}</span></div><p className="text-muted-foreground">{t.violation_date}{toTimeAmPm(t.violation_time) ? ` · ${toTimeAmPm(t.violation_time)}` : ""}{t.location ? ` · ${t.location}` : ""}{t.plate_number ? ` · Plate ${t.plate_number}` : ""}{t.registration_number ? ` · Reg ${t.registration_number}` : ""}{t.fine_amount != null ? ` · $${t.fine_amount}` : ""}{t.officer_name ? ` · Officer ${t.officer_name}` : ""}{t.speed_limit != null && t.recorded_speed != null ? ` · ${t.recorded_speed} in a ${t.speed_limit} km/h zone` : ""}{t.enhancement ? ` · Enhanced: ${t.enhancement}` : ""}</p>{t.notes && <p className="mt-1">{t.notes}</p>}</li>)}</ul> : <p className="mt-3 text-sm text-muted-foreground">No traffic tickets.</p>}
     </section>
     <section className="mt-8 border-b border-border pb-6">
