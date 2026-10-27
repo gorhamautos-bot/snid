@@ -20,13 +20,14 @@ import { IncidentAddFlow } from "@/components/incident-forms";
 import { parseSearchScope, type SearchScope } from "@/lib/search-scope";
 import { IdentificationScanDialog } from "@/components/identification-scan-dialog";
 
-type SearchSearch = { q?: string | undefined; scope?: SearchScope | undefined };
+type SearchSearch = { q?: string | undefined; scope?: SearchScope | undefined; restricted?: boolean | undefined };
 
 export const Route = createFileRoute("/_authenticated/search")({
   validateSearch: (search: Record<string, unknown>): SearchSearch => {
     const q = typeof search["q"] === "string" && search["q"] !== "" ? search["q"] : undefined;
     const scope = parseSearchScope(search["scope"]);
-    return { q, scope };
+    const restricted = search["restricted"] === true || search["restricted"] === "true" ? true : undefined;
+    return { q, scope, restricted };
   },
   loaderDeps: ({ search }) => ({ q: search.q ?? "", scope: search.scope ?? "all" }),
   loader: async ({ context, deps }) => {
