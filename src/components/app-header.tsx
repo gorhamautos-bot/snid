@@ -37,6 +37,12 @@ export function AppHeader() {
           >
             Welcome
           </Link>
+          <Link
+            to="/wanted"
+            className="text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
+          >
+            Wanted
+          </Link>
           {authed ? (
             <>
               <Link

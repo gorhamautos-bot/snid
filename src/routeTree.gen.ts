@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as IdentityVerificationRouteImport } from './routes/identity-verification'
 import { Route as RenewalsRouteImport } from './routes/renewals'
+import { Route as WantedRouteImport } from './routes/wanted'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AuthenticatedCasesRouteImport } from './routes/_authenticated/cases'
 import { Route as AuthenticatedCourtDashboardRouteImport } from './routes/_authenticated/court-dashboard'
@@ -26,6 +27,7 @@ import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedTeamManagementRouteImport } from './routes/_authenticated/team-management'
 import { Route as AuthenticatedTicketTemplatesRouteImport } from './routes/_authenticated/ticket-templates'
 import { Route as ExploreIdRouteImport } from './routes/explore_.$id'
+import { Route as WantedPosterIdRouteImport } from './routes/wanted_.$posterId'
 import { Route as AuthenticatedCasesIdRouteImport } from './routes/_authenticated/cases_.$id'
 import { Route as AuthenticatedDocumentsIdRouteImport } from './routes/_authenticated/documents.$id'
 import { Route as AuthenticatedPeopleIdRouteImport } from './routes/_authenticated/people_.$id'
@@ -60,6 +62,11 @@ const IdentityVerificationRoute = IdentityVerificationRouteImport.update({
 const RenewalsRoute = RenewalsRouteImport.update({
   id: '/renewals',
   path: '/renewals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WantedRoute = WantedRouteImport.update({
+  id: '/wanted',
+  path: '/wanted',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -122,6 +129,11 @@ const ExploreIdRoute = ExploreIdRouteImport.update({
   path: '/explore/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WantedPosterIdRoute = WantedPosterIdRouteImport.update({
+  id: '/wanted_/$posterId',
+  path: '/wanted/$posterId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedCasesIdRoute = AuthenticatedCasesIdRouteImport.update({
   id: '/cases_/$id',
   path: '/cases/$id',
@@ -163,6 +175,7 @@ export interface FileRoutesByFullPath {
   '/explore': typeof ExploreRoute
   '/identity-verification': typeof IdentityVerificationRoute
   '/renewals': typeof RenewalsRoute
+  '/wanted': typeof WantedRoute
   '/welcome': typeof WelcomeRoute
   '/cases': typeof AuthenticatedCasesRoute
   '/court-dashboard': typeof AuthenticatedCourtDashboardRoute
@@ -174,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/team-management': typeof AuthenticatedTeamManagementRoute
   '/ticket-templates': typeof AuthenticatedTicketTemplatesRoute
   '/explore/$id': typeof ExploreIdRoute
+  '/wanted/$posterId': typeof WantedPosterIdRoute
   '/cases/$id': typeof AuthenticatedCasesIdRoute
   '/documents/$id': typeof AuthenticatedDocumentsIdRoute
   '/people/$id': typeof AuthenticatedPeopleIdRoute
@@ -187,6 +201,7 @@ export interface FileRoutesByTo {
   '/explore': typeof ExploreRoute
   '/identity-verification': typeof IdentityVerificationRoute
   '/renewals': typeof RenewalsRoute
+  '/wanted': typeof WantedRoute
   '/welcome': typeof WelcomeRoute
   '/cases': typeof AuthenticatedCasesRoute
   '/court-dashboard': typeof AuthenticatedCourtDashboardRoute
@@ -198,6 +213,7 @@ export interface FileRoutesByTo {
   '/team-management': typeof AuthenticatedTeamManagementRoute
   '/ticket-templates': typeof AuthenticatedTicketTemplatesRoute
   '/explore/$id': typeof ExploreIdRoute
+  '/wanted/$posterId': typeof WantedPosterIdRoute
   '/cases/$id': typeof AuthenticatedCasesIdRoute
   '/documents/$id': typeof AuthenticatedDocumentsIdRoute
   '/people/$id': typeof AuthenticatedPeopleIdRoute
@@ -213,6 +229,7 @@ export interface FileRoutesById {
   '/explore': typeof ExploreRoute
   '/identity-verification': typeof IdentityVerificationRoute
   '/renewals': typeof RenewalsRoute
+  '/wanted': typeof WantedRoute
   '/welcome': typeof WelcomeRoute
   '/_authenticated/cases': typeof AuthenticatedCasesRoute
   '/_authenticated/court-dashboard': typeof AuthenticatedCourtDashboardRoute
@@ -224,6 +241,7 @@ export interface FileRoutesById {
   '/_authenticated/team-management': typeof AuthenticatedTeamManagementRoute
   '/_authenticated/ticket-templates': typeof AuthenticatedTicketTemplatesRoute
   '/explore_/$id': typeof ExploreIdRoute
+  '/wanted_/$posterId': typeof WantedPosterIdRoute
   '/_authenticated/cases_/$id': typeof AuthenticatedCasesIdRoute
   '/_authenticated/documents/$id': typeof AuthenticatedDocumentsIdRoute
   '/_authenticated/people_/$id': typeof AuthenticatedPeopleIdRoute
@@ -239,6 +257,7 @@ export interface FileRouteTypes {
     | '/explore'
     | '/identity-verification'
     | '/renewals'
+    | '/wanted'
     | '/welcome'
     | '/cases'
     | '/court-dashboard'
@@ -250,6 +269,7 @@ export interface FileRouteTypes {
     | '/team-management'
     | '/ticket-templates'
     | '/explore/$id'
+    | '/wanted/$posterId'
     | '/cases/$id'
     | '/documents/$id'
     | '/people/$id'
@@ -263,6 +283,7 @@ export interface FileRouteTypes {
     | '/explore'
     | '/identity-verification'
     | '/renewals'
+    | '/wanted'
     | '/welcome'
     | '/cases'
     | '/court-dashboard'
@@ -274,6 +295,7 @@ export interface FileRouteTypes {
     | '/team-management'
     | '/ticket-templates'
     | '/explore/$id'
+    | '/wanted/$posterId'
     | '/cases/$id'
     | '/documents/$id'
     | '/people/$id'
@@ -288,6 +310,7 @@ export interface FileRouteTypes {
     | '/explore'
     | '/identity-verification'
     | '/renewals'
+    | '/wanted'
     | '/welcome'
     | '/_authenticated/cases'
     | '/_authenticated/court-dashboard'
@@ -299,6 +322,7 @@ export interface FileRouteTypes {
     | '/_authenticated/team-management'
     | '/_authenticated/ticket-templates'
     | '/explore_/$id'
+    | '/wanted_/$posterId'
     | '/_authenticated/cases_/$id'
     | '/_authenticated/documents/$id'
     | '/_authenticated/people_/$id'
@@ -314,8 +338,10 @@ export interface RootRouteChildren {
   ExploreRoute: typeof ExploreRoute
   IdentityVerificationRoute: typeof IdentityVerificationRoute
   RenewalsRoute: typeof RenewalsRoute
+  WantedRoute: typeof WantedRoute
   WelcomeRoute: typeof WelcomeRoute
   ExploreIdRoute: typeof ExploreIdRoute
+  WantedPosterIdRoute: typeof WantedPosterIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -360,6 +386,13 @@ declare module '@tanstack/react-router' {
       path: '/renewals'
       fullPath: '/renewals'
       preLoaderRoute: typeof RenewalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wanted': {
+      id: '/wanted'
+      path: '/wanted'
+      fullPath: '/wanted'
+      preLoaderRoute: typeof WantedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/welcome': {
@@ -437,6 +470,13 @@ declare module '@tanstack/react-router' {
       path: '/explore/$id'
       fullPath: '/explore/$id'
       preLoaderRoute: typeof ExploreIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wanted_/$posterId': {
+      id: '/wanted_/$posterId'
+      path: '/wanted/$posterId'
+      fullPath: '/wanted/$posterId'
+      preLoaderRoute: typeof WantedPosterIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/cases_/$id': {
@@ -530,8 +570,10 @@ const rootRouteChildren: RootRouteChildren = {
   ExploreRoute: ExploreRoute,
   IdentityVerificationRoute: IdentityVerificationRoute,
   RenewalsRoute: RenewalsRoute,
+  WantedRoute: WantedRoute,
   WelcomeRoute: WelcomeRoute,
   ExploreIdRoute: ExploreIdRoute,
+  WantedPosterIdRoute: WantedPosterIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

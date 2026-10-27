@@ -96,12 +96,20 @@ function PublicRecordsPage() {
           <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold uppercase tracking-wide text-secondary-foreground">
             Public
           </span>
-          <Link
-            to="/auth"
-            className="ml-auto text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Staff sign in
-          </Link>
+          <nav className="ml-auto flex items-center gap-5 text-sm font-medium">
+            <Link
+              to="/wanted"
+              className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Wanted persons
+            </Link>
+            <Link
+              to="/auth"
+              className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Staff sign in
+            </Link>
+          </nav>
         </div>
       </header>
 
