@@ -59,7 +59,7 @@ export const Route = createFileRoute("/_authenticated/search")({
 function SearchPage() {
   const [incident, setIncident] = useState<"ticket" | "report" | "warning" | null>(null);
   const [personIncident, setPersonIncident] = useState<{ kind: "ticket" | "report" | "warning"; personId: string } | null>(null);
-  const { q = "", scope = "all" } = Route.useSearch();
+  const { q = "", scope = "all", restricted } = Route.useSearch();
   const fetchSearch = useServerFn(globalSearch);
   const [input, setInput] = useState(q);
   const [selectedScope, setSelectedScope] = useState<SearchScope>(scope);
@@ -92,6 +92,12 @@ function SearchPage() {
       <AppHeader />
       <main className="flex-1">
         <div className="page-shell">
+          {restricted && (
+            <p role="alert" className="mt-4 rounded-md bg-secondary p-3 text-sm">
+              Your access to that page has been restricted by your manager or supervisor. Contact your administrator if you
+              believe this is a mistake.
+            </p>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase text-muted-foreground">
               <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
