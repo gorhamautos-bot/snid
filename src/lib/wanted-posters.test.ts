@@ -34,7 +34,7 @@ const filters = (overrides: Partial<typeof emptyWantedFilters>) => ({ ...emptyWa
 describe("wanted poster search", () => {
   const posters = [
     poster({ id: "a" }),
-    poster({ id: "b", full_name: "Fadumo Warsame", city: "Karaan", birth_year: 2000, case_numbers: ["BAN-2025-0007"], case_statuses: ["CLOSED"], plate_numbers: ["XYZ-900"], category: "Missing person" }),
+    poster({ id: "b", poster_number: "WP-20261027-000002", full_name: "Fadumo Warsame", city: "Karaan", birth_year: 2000, case_numbers: ["BAN-2025-0007"], case_statuses: ["CLOSED"], plate_numbers: ["XYZ-900"], category: "Missing person" }),
   ];
 
   it("matches a partial name", () => {
