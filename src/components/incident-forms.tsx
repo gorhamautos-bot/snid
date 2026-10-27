@@ -6,6 +6,7 @@ import { Plus, Printer, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button, Modal } from "@/components/ui-bits";
 import { PersonLookupForm } from "@/components/person-lookup";
+import { useRecordPermissions } from "@/hooks/use-record-permissions";
 import { createPoliceReport, createPoliceWarning, createTrafficTicket, listPersonIncidents, ticketFormDefaults } from "@/lib/incidents.functions";
 import { combineAmPm, incidentLabel, isSpeedingViolation, MAX_TICKET_VIOLATIONS, REPORT_ROLES, REPORT_STATUSES, REPORT_TYPES, TICKET_ENHANCEMENTS, toTimeAmPm, TRAFFIC_VIOLATIONS, WARNING_TYPES } from "@/lib/incident-input";
 import type { TicketViolation } from "@/lib/incident-input";
