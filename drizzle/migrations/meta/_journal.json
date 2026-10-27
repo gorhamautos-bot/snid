@@ -295,6 +295,13 @@
       "when": 1792919155673,
       "tag": "0041_create_police_warnings",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1793064399128,
+      "tag": "0042_team_hierarchy_access_control",
+      "breakpoints": true
     }
   ]
 }

@@ -14,6 +14,59 @@ export type Database = {
   }
   public: {
     Tables: {
+      access_restrictions: {
+        Row: {
+          created_at: string
+          created_by: string
+          created_by_name: string
+          ends_at: string | null
+          id: string
+          reason: string
+          restriction_type: string
+          revoked_at: string | null
+          revoked_by: string | null
+          starts_at: string
+          target_user_id: string
+          value: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          created_by_name: string
+          ends_at?: string | null
+          id?: string
+          reason: string
+          restriction_type: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          starts_at?: string
+          target_user_id: string
+          value?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          created_by_name?: string
+          ends_at?: string | null
+          id?: string
+          reason?: string
+          restriction_type?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          starts_at?: string
+          target_user_id?: string
+          value?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "access_restrictions_target_user_id_fkey"
+            columns: ["target_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       case_status_history: {
         Row: {
           created_at: string
@@ -273,6 +326,64 @@ export type Database = {
             columns: ["person_id"]
             isOneToOne: false
             referencedRelation: "public_directory_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      org_assignments: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          department: string
+          employee_id: string
+          manager_id: string | null
+          schedule: Json | null
+          supervisor_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          department: string
+          employee_id: string
+          manager_id?: string | null
+          schedule?: Json | null
+          supervisor_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          department?: string
+          employee_id?: string
+          manager_id?: string | null
+          schedule?: Json | null
+          supervisor_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_assignments_manager_id_fkey"
+            columns: ["manager_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "org_assignments_supervisor_id_fkey"
+            columns: ["supervisor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "org_assignments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1114,11 +1225,45 @@ export type Database = {
       }
     }
     Functions: {
+      active_privilege_restrictions: {
+        Args: { _user_id: string }
+        Returns: string[]
+      }
+      apply_access_restriction: {
+        Args: {
+          _ends_at: string
+          _reason: string
+          _starts_at: string
+          _target: string
+          _type: string
+          _value: string
+        }
+        Returns: string
+      }
+      assign_team_member: {
+        Args: {
+          _department: string
+          _employee_id: string
+          _manager: string
+          _schedule: Json
+          _supervisor: string
+          _target: string
+        }
+        Returns: undefined
+      }
       can_delete_records: { Args: { _user_id: string }; Returns: boolean }
+      can_manage_user: {
+        Args: { _actor: string; _target: string }
+        Returns: boolean
+      }
       can_process_tickets: { Args: { _user_id: string }; Returns: boolean }
       claim_first_admin: { Args: never; Returns: undefined }
       cleanup_expired_traffic_tickets: { Args: never; Returns: number }
       grant_staff_access: { Args: { _target: string }; Returns: undefined }
+      has_active_privilege_restriction: {
+        Args: { _privilege: string; _user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1126,7 +1271,12 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_page_restricted: {
+        Args: { _path: string; _user_id: string }
+        Returns: boolean
+      }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      is_user_suspended: { Args: { _user_id: string }; Returns: boolean }
       record_ticket_payment: {
         Args: {
           _amount: number
@@ -1138,7 +1288,9 @@ export type Database = {
         Returns: string
       }
       restore_traffic_ticket: { Args: { _ticket_id: string }; Returns: string }
+      revoke_access_restriction: { Args: { _id: string }; Returns: undefined }
       revoke_staff_access: { Args: { _target: string }; Returns: undefined }
+      staff_role: { Args: { _user_id: string }; Returns: string }
       ticket_officer_options: {
         Args: never
         Returns: {
