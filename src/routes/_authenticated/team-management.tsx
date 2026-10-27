@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
+import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 import { getTeamOverview, restoreAccess, restrictAccess, saveTeamAssignment } from "@/lib/team.functions";
 import {
@@ -89,11 +90,25 @@ function TeamManagementPage() {
     queryClient.invalidateQueries({ queryKey: ["team-overview"] });
   }
 
-  if (isLoading) return <div className="page-shell py-10 text-sm text-muted-foreground">Loading team…</div>;
-  if (error || !overview) return <div className="page-shell py-10 text-sm text-destructive">Could not load the team overview.</div>;
+  if (isLoading)
+    return (
+      <div className="min-h-screen bg-background">
+        <AppHeader />
+        <div className="page-shell py-10 text-sm text-muted-foreground">Loading team…</div>
+      </div>
+    );
+  if (error || !overview)
+    return (
+      <div className="min-h-screen bg-background">
+        <AppHeader />
+        <div className="page-shell py-10 text-sm text-destructive">Could not load the team overview.</div>
+      </div>
+    );
 
   return (
-    <div className="page-shell space-y-6 py-8">
+    <div className="min-h-screen bg-background">
+      <AppHeader />
+      <div className="page-shell space-y-6 py-8">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Team Management &amp; Access Control</h1>
         <p className="mt-1 text-sm text-muted-foreground">
