@@ -133,3 +133,4 @@
 ## Ticket numbers
 - [x] Auto ticket numbers in YYYY-MM-#### style (like case numbers), searchable by ticket number to find the person
 - [x] Add employee reporting hierarchy (Administrator → Manager → Supervisor → Employee) with validated assignments, delegated access restrictions (suspend/page/privilege/schedule, reason + dates required, immutable history), deny-overrides enforcement in the staff gate and deletion rights, and the Team Management & Access Control page. 11 helper tests and rollback-only database checks passed; 318 tests total, build OK.
+- [x] Fix search cards listing removed/aged-out tickets as current: person-card ticket lists and the ticket search branch now apply the same retention filter as the profile page. Verified live — a plate search shows "Tickets · 0" for a person whose old ticket was removed; 21 ticket/search tests passed, build OK.
