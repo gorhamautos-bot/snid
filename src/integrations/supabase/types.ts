@@ -29,6 +29,7 @@ export type Database = {
           target_user_id: string
           value: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -78,6 +79,7 @@ export type Database = {
           status: string | null
           status_date: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           criminal_record_id: string
@@ -123,6 +125,7 @@ export type Database = {
           jurisdiction: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           case_prefix: string
           created_at?: string
@@ -156,6 +159,7 @@ export type Database = {
           sentence: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           case_number?: string | null
           closed_at?: string | null
@@ -222,6 +226,7 @@ export type Database = {
           related_person_id: string
           relationship: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           divorce_date?: string | null
@@ -302,6 +307,7 @@ export type Database = {
           reviewer_name: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           file_id: string
           file_name: string
@@ -370,6 +376,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -452,6 +459,7 @@ export type Database = {
           wanted_level: number | null
           zip_code: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           apartment_number?: string | null
@@ -549,6 +557,7 @@ export type Database = {
           person_id: string
           replaced_at: string | null
         }
+        ComputedFields: never
         Insert: {
           case_status?: string | null
           created_at?: string
@@ -641,6 +650,7 @@ export type Database = {
           status: string
           summary: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -706,6 +716,7 @@ export type Database = {
           warning_number: string
           warning_type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -756,11 +767,11 @@ export type Database = {
       }
       profile_change_requests: {
         Row: {
-          before_values: Json
+          before_values: NonNullable<Json>
           id: string
           person_id: string
           person_name: string
-          proposed_values: Json
+          proposed_values: NonNullable<Json>
           reason: string
           record_id: string
           requested_at: string
@@ -773,12 +784,13 @@ export type Database = {
           status: string
           target_table: string
         }
+        ComputedFields: never
         Insert: {
-          before_values: Json
+          before_values: NonNullable<Json>
           id?: string
           person_id: string
           person_name: string
-          proposed_values: Json
+          proposed_values: NonNullable<Json>
           reason: string
           record_id: string
           requested_at?: string
@@ -792,11 +804,11 @@ export type Database = {
           target_table: string
         }
         Update: {
-          before_values?: Json
+          before_values?: NonNullable<Json>
           id?: string
           person_id?: string
           person_name?: string
-          proposed_values?: Json
+          proposed_values?: NonNullable<Json>
           reason?: string
           record_id?: string
           requested_at?: string
@@ -819,6 +831,7 @@ export type Database = {
           full_name: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           badge_number?: string | null
           created_at?: string
@@ -849,6 +862,7 @@ export type Database = {
           record_id: string
           table_name: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           after_values?: Json | null
@@ -888,6 +902,7 @@ export type Database = {
           reference: string
           ticket_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -949,6 +964,7 @@ export type Database = {
           ticket_id: string
           ticket_number: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           event_type: string
@@ -981,6 +997,7 @@ export type Database = {
           notes: string
           violation: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -1032,6 +1049,7 @@ export type Database = {
           violation_time: string | null
           violations: Json | null
         }
+        ComputedFields: never
         Insert: {
           assigned_officer_id?: string | null
           created_at?: string
@@ -1114,6 +1132,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -1143,6 +1162,7 @@ export type Database = {
           registration_number: string | null
           year: string | null
         }
+        ComputedFields: never
         Insert: {
           case_number?: string | null
           color?: string | null
@@ -1215,6 +1235,7 @@ export type Database = {
           summary: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -1290,6 +1311,7 @@ export type Database = {
           status: string | null
           wanted_level: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "criminal_records_person_id_fkey"
@@ -1325,6 +1347,7 @@ export type Database = {
           photo_path: string | null
           wanted_level: number | null
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           first_name?: string | null
@@ -1360,6 +1383,7 @@ export type Database = {
           wanted_level: number | null
           year: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "vehicles_person_id_fkey"
@@ -1407,6 +1431,7 @@ export type Database = {
           summary: string | null
           wanted_level: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
@@ -1443,8 +1468,14 @@ export type Database = {
         Returns: boolean
       }
       can_process_tickets: { Args: { _user_id: string }; Returns: boolean }
-      claim_first_admin: { Args: never; Returns: undefined }
-      cleanup_expired_traffic_tickets: { Args: never; Returns: number }
+      claim_first_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_expired_traffic_tickets: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       grant_staff_access: { Args: { _target: string }; Returns: undefined }
       has_active_privilege_restriction: {
         Args: { _privilege: string; _user_id: string }
@@ -1478,7 +1509,7 @@ export type Database = {
       revoke_staff_access: { Args: { _target: string }; Returns: undefined }
       staff_role: { Args: { _user_id: string }; Returns: string }
       ticket_officer_options: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           id: string
           name: string
