@@ -67,7 +67,7 @@ function WantedPosterPage() {
       <header className="border-b border-border bg-card print:hidden">
         <div className="page-shell flex flex-wrap items-center justify-between gap-4 py-4">
           <Link to="/wanted" className="font-semibold text-primary">← Wanted persons</Link>
-          <Link to="/auth" className="text-sm text-muted-foreground">Staff sign in</Link>
+          <Link to="/explore" className="text-sm text-muted-foreground">Public records</Link>
         </div>
       </header>
 

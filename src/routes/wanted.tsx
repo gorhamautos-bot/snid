@@ -98,8 +98,8 @@ function WantedSearchPage() {
             <Link to="/explore" className="text-muted-foreground transition-colors hover:text-foreground">
               Public records
             </Link>
-            <Link to="/auth" className="text-muted-foreground transition-colors hover:text-foreground">
-              Staff sign in
+            <Link to="/renewals" className="text-muted-foreground transition-colors hover:text-foreground">
+              Renewals
             </Link>
           </nav>
         </div>

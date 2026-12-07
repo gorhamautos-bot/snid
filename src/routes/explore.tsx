@@ -104,10 +104,10 @@ function PublicRecordsPage() {
               Wanted persons
             </Link>
             <Link
-              to="/auth"
+              to="/renewals"
               className="text-muted-foreground transition-colors hover:text-foreground"
             >
-              Staff sign in
+              Renewals
             </Link>
           </nav>
         </div>

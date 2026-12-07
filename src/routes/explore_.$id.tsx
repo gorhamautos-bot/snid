@@ -41,7 +41,7 @@ function PublicPersonPage() {
       <header className="border-b border-border bg-card">
         <div className="page-shell flex flex-wrap items-center justify-between gap-4 py-4">
           <Link to="/explore" className="font-semibold text-primary">← Public records</Link>
-          <Link to="/auth" className="text-sm text-muted-foreground">Staff sign in</Link>
+          <Link to="/wanted" className="text-sm text-muted-foreground">Wanted persons</Link>
         </div>
       </header>
       <main className="page-shell py-8">
