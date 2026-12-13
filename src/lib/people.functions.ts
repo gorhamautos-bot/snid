@@ -44,7 +44,7 @@ export const personInputSchema = z.object({
   military_status: optionalText(120),
 });
 
-function withFullName(v: PersonInput) {
+function withFullName(v: Omit<PersonInput, "marital_status" | "military_status"> & Partial<PersonInput>) {
   const { wanted_level, ...fields } = v;
   return {
     ...Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)),

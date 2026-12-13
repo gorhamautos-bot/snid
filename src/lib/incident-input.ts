@@ -81,7 +81,7 @@ export const trafficTicketInputSchema = z.object({
 }).superRefine((data, ctx) => {
   if (!data.violations) {
     const result = ticketViolationSchema.safeParse({ ...data, speed_limit: data.speed_limit ?? undefined, recorded_speed: data.recorded_speed ?? undefined, enhancement: data.enhancement ?? undefined });
-    if (!result.success) result.error.issues.forEach((issue) => ctx.addIssue(issue));
+    if (!result.success) result.error.issues.forEach((issue) => ctx.addIssue({ code: "custom", message: issue.message, path: issue.path }));
   }
 }).transform((data) => {
   const violations = data.violations ?? [{ violation: data.violation ?? "", speed_limit: data.speed_limit, recorded_speed: data.recorded_speed, enhancement: data.enhancement }];
