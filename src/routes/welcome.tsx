@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AppHeader } from "@/components/app-header";
+import { AppHeader, useVisitorSession } from "@/components/app-header";
 
 export const Route = createFileRoute("/welcome")({
   ssr: false,
@@ -9,13 +9,13 @@ export const Route = createFileRoute("/welcome")({
       {
         name: "description",
         content:
-          "Welcome to People Registry — how the app works and where to start with records, cases, courts and documents.",
+          "Welcome to SNID Registry — search public records, find wanted persons and access public services without signing in.",
       },
       { property: "og:title", content: "Welcome — People Registry" },
       {
         property: "og:description",
         content:
-          "Welcome to People Registry — how the app works and where to start with records, cases, courts and documents.",
+          "Welcome to SNID Registry — search public records, find wanted persons and access public services without signing in.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -64,7 +64,15 @@ const WHATS_INSIDE = [
   "Search people, cases and documents from one place",
 ];
 
+const PUBLIC_STEPS = [
+  { n: "1", title: "Search public records", body: "Find people by name or city and view approved public profile information.", to: "/explore", cta: "Search public records" },
+  { n: "2", title: "Find wanted persons", body: "Search published notices by name, case number or poster ID.", to: "/wanted", cta: "Find wanted persons" },
+  { n: "3", title: "Start a renewal", body: "Access renewal services without creating a staff account. Identity and payment verification still apply.", to: "/renewals", cta: "View renewals" },
+  { n: "4", title: "Verify identity", body: "Open the identity verification form without signing in.", to: "/identity-verification", cta: "Open verification" },
+];
+
 function WelcomePage() {
+  const authed = useVisitorSession();
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <AppHeader />
@@ -79,21 +87,21 @@ function WelcomePage() {
                 Welcome to SNID Registry
               </h1>
               <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-                This is your records office on the web. Keep every person's details, criminal cases
-                and court documents together — searchable, dated and ready to print.
+                Explore public records, wanted notices and renewal services. Everyone can browse
+                without an account or sign-in.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
-                  to="/people"
+                  to={authed ? "/people" : "/explore"}
                   className="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                 >
-                  Get started — open the registry
+                  {authed ? "Get started — open the registry" : "Get started — search public records"}
                 </Link>
                 <Link
-                  to="/cases"
+                  to={authed ? "/cases" : "/wanted"}
                   className="inline-flex items-center justify-center rounded-lg border border-input bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
                 >
-                  See the cases page
+                  {authed ? "See the cases page" : "Search wanted persons"}
                 </Link>
               </div>
             </div>
@@ -103,10 +111,10 @@ function WelcomePage() {
         <section className="page-shell py-12">
           <h2 className="text-xl font-bold tracking-tight">Getting started</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Four steps to have your records working for you.
+            Choose a service to get started.
           </p>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            {STEPS.map((s) => (
+            {(authed ? STEPS : PUBLIC_STEPS).map((s) => (
               <div key={s.n} className="rounded-xl border border-border bg-card p-6">
                 <div className="flex items-center gap-3">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
@@ -130,7 +138,7 @@ function WelcomePage() {
           <div className="rounded-xl border border-border bg-card p-6 sm:p-8">
             <h2 className="text-xl font-bold tracking-tight">What's inside</h2>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-              {WHATS_INSIDE.map((item) => (
+              {(authed ? WHATS_INSIDE : ["Public profiles with names, cities, photos and wanted levels", "Officially published wanted notices and public case information", "Printable and shareable wanted posters", "Renewal and identity verification forms without a staff account"]).map((item) => (
                 <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed">
                   <span
                     aria-hidden="true"
@@ -145,7 +153,7 @@ function WelcomePage() {
       </main>
       <footer className="border-t border-border bg-card">
         <div className="page-shell py-6 text-sm text-muted-foreground">
-          This website is for government use only. Public access is available; please visit the{" "}
+          Everyone can browse without signing in. Visit the{" "}
           <Link to="/explore" className="font-semibold text-primary hover:underline">
             Public Page
           </Link>{" "}

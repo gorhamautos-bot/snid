@@ -40,3 +40,5 @@
 - Staff search loads explicitly selected person details and nested tickets/cases/warnings only for matched people or vehicle owners, so plate lookups show person-scoped history without unrelated profiles.
 - Police warnings live in the staff-only police_warnings table with auto PW-YYYYMMDD-XXXXXX numbers; record them through the shared incident form (ticket/report/warning kinds) and keep them in the warnings search scope and person-card lists.
 - Team hierarchy lives in org_assignments (validated by trigger: employees need a supervisor, supervisors a manager, managers/admins neither; no self or circular reporting) and access_restrictions (immutable, deny-overrides). All writes go through the security definer functions assign_team_member, apply_access_restriction and revoke_access_restriction; can_delete_records already applies delete restrictions. The _authenticated gate blocks suspended users and restricted pages; keep new privileged checks behind can_manage_user.
+
+- Home/Welcome visitors use public views and links; staff tools stay protected.

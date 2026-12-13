@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 
-export function AppHeader() {
+export function useVisitorSession() {
   // Signed-out visitors never hit the sign-in screen from the header:
   // staff-only links are hidden and Search opens the public directory.
   const [authed, setAuthed] = useState(false);
@@ -21,6 +21,11 @@ export function AppHeader() {
     };
   }, []);
 
+  return authed;
+}
+
+export function AppHeader() {
+  const authed = useVisitorSession();
   return (
     <header className="border-b border-border bg-card">
       <div className="page-shell flex flex-wrap items-center gap-4 py-4">

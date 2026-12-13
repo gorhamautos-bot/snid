@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { AppHeader } from "@/components/app-header";
+import { AppHeader, useVisitorSession } from "@/components/app-header";
 import { summarizePeopleAges } from "@/lib/person-age";
 
 export const Route = createFileRoute("/")({
@@ -12,13 +12,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "People Registry home: browse personal records, track criminal cases, manage courts and documents.",
+          "Browse SNID public records, officially published wanted notices and renewal services without an account.",
       },
       { property: "og:title", content: "Home — People Registry" },
       {
         property: "og:description",
         content:
-          "People Registry home: browse personal records, track criminal cases, manage courts and documents.",
+          "Browse SNID public records, officially published wanted notices and renewal services without an account.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -27,13 +27,16 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-async function countRows(table: "people" | "criminal_records" | "courts" | "person_files") {
-  const { count, error } = await supabase.from(table).select("id", { count: "exact", head: true });
+async function countRows(table: "people" | "criminal_records" | "courts" | "person_files" | "public_directory_people" | "public_directory_cases" | "public_wanted_posters") {
+  const query = table === "public_directory_people" || table === "public_directory_cases" || table === "public_wanted_posters"
+    ? supabase.from(table).select("*", { count: "exact", head: true })
+    : supabase.from(table).select("id", { count: "exact", head: true });
+  const { count, error } = await query;
   if (error) throw error;
   return count ?? 0;
 }
 
-function useCount(key: string, table: "people" | "criminal_records" | "courts" | "person_files") {
+function useCount(key: string, table: "people" | "criminal_records" | "courts" | "person_files" | "public_directory_people" | "public_directory_cases" | "public_wanted_posters") {
   return useQuery({
     queryKey: ["home-count", key],
     queryFn: () => countRows(table),
@@ -131,10 +134,18 @@ const SECTIONS = [
   },
 ];
 
+const PUBLIC_SECTIONS = [
+  { to: "/explore", title: "Public records", description: "Search people by name or city and open their publicly available profiles.", cta: "Search public records" },
+  { to: "/wanted", title: "Wanted persons", description: "Search officially published wanted notices and view, print or share public posters.", cta: "Find wanted persons" },
+  { to: "/renewals", title: "Renewals", description: "Start a plate, driver license or NIRA renewal without a staff account.", cta: "View renewals" },
+  { to: "/identity-verification", title: "Identity verification", description: "Access the identity verification form without signing in.", cta: "Open verification" },
+];
+
 function HomePage() {
-  const people = useCount("people", "people");
-  const cases = useCount("cases", "criminal_records");
-  const courts = useCount("courts", "courts");
+  const authed = useVisitorSession();
+  const people = useCount(authed ? "people" : "public-people", authed ? "people" : "public_directory_people");
+  const cases = useCount(authed ? "cases" : "public-cases", authed ? "criminal_records" : "public_directory_cases");
+  const courts = useCount(authed ? "courts" : "public-notices", authed ? "courts" : "public_wanted_posters");
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -144,27 +155,27 @@ function HomePage() {
           <div className="page-shell py-14 sm:py-20">
             <div className="max-w-2xl">
               <span className="inline-block rounded-full bg-secondary px-3 py-1 text-xs font-semibold uppercase tracking-wide text-secondary-foreground">
-                Records · Cases · Courts
+                Public records · Wanted persons · Renewals
               </span>
               <h1 className="mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl">
                 People Registry SNID
               </h1>
               <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-                One place for personal records, family relationships, criminal cases and court
-                documents — searchable, dated and always up to date.
+                Search public records, browse wanted notices and access renewal services.
+                Everyone is welcome — no account or sign-in is needed to browse.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
-                  to="/people"
+                  to={authed ? "/people" : "/explore"}
                   className="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                 >
-                  Open the registry
+                  {authed ? "Open the registry" : "Search public records"}
                 </Link>
                 <Link
-                  to="/cases"
+                  to={authed ? "/cases" : "/wanted"}
                   className="inline-flex items-center justify-center rounded-lg border border-input bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
                 >
-                  View cases
+                  {authed ? "View cases" : "Wanted persons"}
                 </Link>
               </div>
             </div>
@@ -175,14 +186,14 @@ function HomePage() {
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <StatCard label="People" value={people.data} />
             <StatCard label="Cases" value={cases.data} />
-            <StatCard label="Courts" value={courts.data} />
-            <PeopleAgeCard />
+            <StatCard label={authed ? "Courts" : "Wanted notices"} value={courts.data} />
+            {authed ? <PeopleAgeCard /> : <div className="rounded-xl border border-border bg-card px-5 py-4"><p className="text-2xl font-bold tracking-tight">Everyone</p><p className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Public access</p><p className="mt-2 text-sm text-muted-foreground">No account needed</p></div>}
           </div>
         </section>
 
         <section className="page-shell pb-16">
           <div className="grid gap-4 sm:grid-cols-2">
-            {SECTIONS.map((s) => (
+            {(authed ? SECTIONS : PUBLIC_SECTIONS).map((s) => (
               <Link
                 key={s.title}
                 to={s.to}
