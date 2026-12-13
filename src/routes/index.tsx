@@ -95,7 +95,7 @@ function HomePage() {
                 Records · Cases · Courts
               </span>
               <h1 className="mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl">
-                People Registry
+                People Registry SNID
               </h1>
               <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
                 One place for personal records, family relationships, criminal cases and court
