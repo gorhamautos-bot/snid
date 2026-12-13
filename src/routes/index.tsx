@@ -76,6 +76,20 @@ const SECTIONS = [
       "Manage your court list and see pending, open and closed cases per court, with documents sorted by expiry date.",
     cta: "Open dashboard",
   },
+  {
+    to: "/people",
+    title: "Documents",
+    description:
+      "Find a person, open their profile and view attached documents. Available to authorized staff only.",
+    cta: "Find person documents",
+  },
+  {
+    to: "/people",
+    title: "People’s ages",
+    description:
+      "See each person’s age alongside their date of birth in the staff registry, then open their full profile.",
+    cta: "View people’s ages",
+  },
 ];
 
 function HomePage() {
@@ -132,7 +146,7 @@ function HomePage() {
           <div className="grid gap-4 sm:grid-cols-2">
             {SECTIONS.map((s) => (
               <Link
-                key={s.to}
+                key={s.title}
                 to={s.to}
                 className="group rounded-xl border border-border bg-card p-6 transition-colors hover:border-ring/50"
               >

@@ -13,6 +13,7 @@ import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui-bits";
 import { formatProfilePhone } from "@/lib/phone-entry";
 import { personStatusLabel } from "@/lib/person-status";
+import { personAge } from "@/lib/person-age";
 import { canDeleteProfiles, personRefreshKeys } from "@/lib/editing-location";
 
 type PeopleSearch = { q?: string | undefined; page?: number | undefined };
@@ -177,6 +178,7 @@ function PeoplePage() {
                 <th className="px-4 py-3">Last Name</th>
                 <th className="px-4 py-3">Person status</th>
                 <th className="hidden px-4 py-3 md:table-cell">Date of birth</th>
+                <th className="px-4 py-3">Age</th>
                 <th className="hidden px-4 py-3 sm:table-cell">Phone</th>
                 <th className="hidden px-4 py-3 lg:table-cell">ID Number (NIRA)</th>
                 <th className="px-4 py-3">Renewal alerts</th>
@@ -210,6 +212,10 @@ function PeoplePage() {
                   <td className="px-4 py-3 text-muted-foreground">{personStatusLabel(row.person_status)}</td>
                   <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">
                     {formatDate(row.date_of_birth)}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
+                    {personAge(row.date_of_birth, row.date_of_death) ?? "Not set"}
+                    {row.date_of_death && personAge(row.date_of_birth, row.date_of_death) !== null && " at death"}
                   </td>
                   <td className="hidden px-4 py-3 text-muted-foreground sm:table-cell">
                     {formatProfilePhone(row.phone) || "—"}
