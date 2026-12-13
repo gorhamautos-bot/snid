@@ -18,3 +18,17 @@ export function personAge(
     (end.getUTCMonth() === birth.getUTCMonth() && end.getUTCDate() < birth.getUTCDate())) age--;
   return age;
 }
+
+export function summarizePeopleAges(
+  people: readonly { date_of_birth: string | null; date_of_death: string | null }[],
+  now = new Date(),
+) {
+  const ages = people.map((person) => personAge(person.date_of_birth, person.date_of_death, now))
+    .filter((age): age is number => age !== null);
+  return {
+    total: people.length,
+    unknown: people.length - ages.length,
+    youngest: ages.length ? Math.min(...ages) : null,
+    oldest: ages.length ? Math.max(...ages) : null,
+  };
+}

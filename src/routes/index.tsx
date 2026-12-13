@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AppHeader } from "@/components/app-header";
+import { summarizePeopleAges } from "@/lib/person-age";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -54,6 +55,44 @@ function StatCard({ label, value }: { label: string; value: number | undefined }
   );
 }
 
+async function loadPeopleAgeSummary() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
+  const { data: roles, error: roleError } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
+  if (roleError) throw roleError;
+  if (!roles?.some(({ role }) => ["admin", "manager", "supervisor", "user"].includes(role))) return null;
+  const people: { date_of_birth: string | null; date_of_death: string | null }[] = [];
+  for (let offset = 0; ; offset += 500) {
+    const { data, error } = await supabase.from("people")
+      .select("date_of_birth, date_of_death").order("id").range(offset, offset + 499);
+    if (error) throw error;
+    people.push(...data);
+    if (data.length < 500) break;
+  }
+  return summarizePeopleAges(people);
+}
+
+function PeopleAgeCard() {
+  const { data, isPending, isError } = useQuery({
+    queryKey: ["home-people-age-summary"],
+    queryFn: loadPeopleAgeSummary,
+    staleTime: 60_000,
+    retry: 1,
+  });
+  return (
+    <div className="rounded-xl border border-border bg-card px-5 py-4" aria-label="People and ages summary">
+      <p className="text-2xl font-bold tabular-nums tracking-tight">{data ? data.total.toLocaleString() : "—"}</p>
+      <p className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">People & ages</p>
+      <p className="mt-2 text-sm text-muted-foreground" role="status">
+        {isPending ? "Loading ages…" : isError ? "Summary unavailable" : !data ? "Staff only" :
+          data.youngest === null ? "No ages recorded" : `Ages ${data.youngest}–${data.oldest} years`}
+      </p>
+      {data && <p className="mt-1 text-xs text-muted-foreground">Total registered people{data.unknown > 0 ? ` · ${data.unknown} ages not set` : ""}</p>}
+      <Link to="/people" className="mt-2 inline-block text-sm font-semibold text-primary hover:underline">View people and ages →</Link>
+    </div>
+  );
+}
+
 const SECTIONS = [
   {
     to: "/people",
@@ -96,7 +135,6 @@ function HomePage() {
   const people = useCount("people", "people");
   const cases = useCount("cases", "criminal_records");
   const courts = useCount("courts", "courts");
-  const documents = useCount("documents", "person_files");
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -138,7 +176,7 @@ function HomePage() {
             <StatCard label="People" value={people.data} />
             <StatCard label="Cases" value={cases.data} />
             <StatCard label="Courts" value={courts.data} />
-            <StatCard label="Documents" value={documents.data} />
+            <PeopleAgeCard />
           </div>
         </section>
 
